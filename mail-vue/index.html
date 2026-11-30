@@ -4,22 +4,30 @@
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <meta name="theme-color" content="#F1F1F1" id="theme-color-meta">
-  <meta name="description" content="Kite Mail 是一个 Serverless 响应式邮箱服务，支持邮件发送，可部署到 Cloudflare 平台，降低服务器成本。Kite Mail is a serverless responsive email service that supports email sending and can be deployed on Cloudflare to reduce server costs.">
-  <title>Kite Mail</title>
+  <meta name="description" content="Dovailo 是一个基于 Cloudflare 的一站式 Serverless 响应式邮箱服务，如信鸽般轻盈迅捷地送达每一封邮件。Dovailo is a serverless responsive email service powered by Cloudflare, delivering every message with the grace and speed of a carrier dove.">
+  <title>Dovailo</title>
   <link rel="icon" href="/public/mail.png" type="image/png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
   <script>
-    const uiStoreStr =  localStorage.getItem('ui')
+    const uiStoreStr = localStorage.getItem('ui')
     let isDark = false
     if (uiStoreStr) {
-      const uiStore =  JSON.parse(uiStoreStr)
-      isDark = uiStore.dark
+      const uiStore = JSON.parse(uiStoreStr)
+      if (uiStore.themeMode === 'auto') {
+        isDark = window.matchMedia('(prefers-color-scheme: dark)').matches
+      } else if (uiStore.themeMode === 'dark') {
+        isDark = true
+      } else if (uiStore.themeMode === 'light') {
+        isDark = false
+      } else {
+        isDark = Boolean(uiStore.dark)
+      }
       const root = document.documentElement
       root.setAttribute('class', isDark ? 'dark' : '');
     }
     const metaTag = document.getElementById('theme-color-meta');
-    const isMobile =  !window.matchMedia("(pointer: fine) and (hover: hover)").matches;
+    const isMobile = !window.matchMedia("(pointer: fine) and (hover: hover)").matches;
     metaTag.setAttribute('content', isDark ? (isMobile ? '#141414' : '#000000') : (isMobile ? '#FFFFFF' : '#F1F1F1'));
   </script>
 </head>
@@ -131,7 +139,7 @@
 <body>
 <div id="loading-first" >
   <div class="loading-icon">
-    <img class="loading-image" src="/mail-pwa.png" alt="Kite Mail">
+    <img class="loading-image" src="/mail-pwa.png" alt="Dovailo">
     <div class="loading-progress" aria-hidden="true"></div>
   </div>
 </div>

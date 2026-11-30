@@ -1,154 +1,140 @@
 <p align="center">
-    <img src="doc/demo/logo.png" width="80px" />
-    <h1 align="center">Kite Mail</h1>
-    <p align="center">An all-in-one email service platform powered by Cloudflare</p>
+    <img src="doc/demo/logo.png" width="96px" alt="Dovailo" />
+    <h1 align="center">Dovailo</h1>
+    <p align="center"><strong>Swift as a carrier dove, light as the cloud — an all-in-one Serverless email platform powered by Cloudflare</strong></p>
     <p align="center">
         <a href="https://www.cloudflare.com/" target="_blank">
             <img src="https://img.shields.io/badge/Cloudflare-F38020?labelColor=F38020&amp;color=F38020&amp;logo=cloudflare&amp;logoColor=white" alt="Cloudflare" />
         </a>
-        <a href="https://github.com/XMing673/Kite-Mail/releases" target="_blank" >
-            <img src="https://img.shields.io/github/v/release/XMing673/Kite-Mail?logo=github&amp;logoColor=white" alt="releases" />
+        <a href="https://github.com/Dovailo/Dovailo/releases" target="_blank">
+            <img src="https://img.shields.io/github/v/release/Dovailo/Dovailo?logo=github&amp;logoColor=white" alt="Releases" />
         </a>
-        <a href="https://github.com/XMing673/Kite-Mail/tree/main?tab=MIT-1-ov-file" target="_blank" >
-            <img src="https://img.shields.io/badge/license-MIT-green" />
+        <a href="https://github.com/Dovailo/Dovailo/stargazers" target="_blank">
+            <img src="https://img.shields.io/github/stars/Dovailo/Dovailo?logo=github&amp;color=2563EB" alt="Stars" />
+        </a>
+        <a href="https://github.com/Dovailo/Dovailo/blob/main/LICENSE" target="_blank">
+            <img src="https://img.shields.io/badge/license-MIT-green" alt="MIT License" />
         </a>
     </p>
     <p align="center">
-        <a href="https://skymail.ink">Live Demo</a> · <a href="https://docs.skymail.ink/en/">Deployment Guide</a> ·
-        <a href="/README.md">简体中文</a> | English | <a href="/README-ja.md">日本語</a>
-    </p>
-    <p align="center">
-        <a href="https://trendshift.io/repositories/20459" target="_blank" >
-            <img src="https://trendshift.io/api/badge/repositories/20459" alt="trendshift" >
-        </a>
-        <a href="https://hellogithub.com/repository/1b1da1f9ae4c4175baa3d762b4e0ba41" target="_blank">
-            <img src="https://api.hellogithub.com/v1/widgets/recommend.svg?rid=1b1da1f9ae4c4175baa3d762b4e0ba41" alt="HelloGitHub" />
-        </a>
+        <a href="README.md">简体中文</a> | English | <a href="README-ja.md">日本語</a>
     </p>
 </p>
 
-## Description
-With only one domain, you can create multiple different email addresses, similar to major email platforms. This project can be deployed on Cloudflare Workers to reduce server costs and build your own email service.
-## Project Showcase
+## About
+
+**Dovailo** blends **Dove** (carrier pigeon) and **Mail** — built with the vision that every message should glide across the cloud swiftly, reliably, and effortlessly.
+
+With just a single custom domain, you can create and manage multiple email addresses like a full-featured mail provider. Powered entirely by the **Cloudflare Workers** ecosystem, Dovailo lets you run a modern, responsive email service with minimal cost and zero servers to maintain.
+
+## Showcase
 
 | ![](/doc/demo/en/demo.jpg)  | ![](/doc/demo/en/demo1.jpg) |
 |-----------------------------|-----------------------------|
 | ![](/doc/demo/en/demo2.jpg) | ![](/doc/demo/en/demo3.jpg) |
 
-## Recommended Project
-
-<table>
-  <tr>
-    <td valign="middle">
-      <a href="https://github.com/pixtalelab/pixtale">
-        <img width="30" src="https://img.022335.xyz/logo.png" alt="Pixtale" align="middle">
-      </a>
-    </td>
-    <td valign="middle">
-      <a href="https://github.com/pixtalelab/pixtale">Pixtale</a>
-    </td>
-    <td valign="middle">
-      A self-hosted cloud storage photo album app
-    </td>
-  </tr>
-</table>
-
 ## Features
 
-- **💰 Low-Cost Usage**: No server required — deploy to Cloudflare Workers to reduce costs.
-
-- **💻 Responsive Design**: Automatically adapts to both desktop and most mobile browsers.
-
-- **📧 Email Sending**: Integrated with Cloudflare Email and Resend for sending email.
-
-- **🛡️ Admin Features**: Admin controls for user and email management with RBAC-based access control.
-
-- **📦 Attachment Support**: Send and receive attachments, stored and downloaded via R2 object storage.
-
-- **🔔 Email Push**: Forward received emails to Telegram bots or other email providers, with new-email notifications in browsers and the iOS Home Screen web app.
-
-- **📡 Open API**: Supports batch user creation via API and multi-condition email queries
-
-- **🔢 Verification Code Recognition**: Auto-detect codes via Workers AI
-
-- **📈 Data Visualization**: Use ECharts to visualize system data, including user email growth.
-
-- **🎨 Personalization**: Customize website title, login background, and transparency.
-
-- **🤖 CAPTCHA**: Integrated with Turnstile CAPTCHA to prevent automated registration.
-
-- **📜 More Features**: Under development...
+- **🕊️ Serverless & Low-Cost**: Runs natively on Cloudflare Workers with no dedicated server required; supports automated deployment via GitHub Actions.
+- **⚡ Real-Time Inbox & Unread Badges**: Instant email delivery over Durable Objects WebSockets, with per-mailbox and total unread counts.
+- **📱 Responsive UI & Web App Push**: Adapts seamlessly to desktop and mobile browsers, with PWA support and new-email push notifications in browsers and the iOS Home Screen Web App.
+- **📧 Flexible Email Sending**: Integrated with Cloudflare Email and Resend, supporting multiple domains, aliases, and batch sending.
+- **📦 Attachments via R2**: Send and receive email attachments backed by Cloudflare R2 object storage.
+- **🤖 AI Verification Code Extraction**: Powered by Cloudflare Workers AI to automatically detect verification codes and surface them in notifications.
+- **🔔 Multi-Channel Forwarding**: Automatically forward incoming mail to Telegram bots or external email providers.
+- **🛡️ Admin Console & RBAC**: Manage users, mailboxes, invite keys, and all emails with role-based access control and resource quotas.
+- **📡 Open API**: Create users in batches and query emails with flexible filters via REST API.
+- **📈 Data Visualization**: Built-in ECharts dashboard for system metrics and user/email growth trends.
+- **🎨 Personalization & Security**: Customize site title, login background, opacity, and dark mode, protected by Cloudflare Turnstile CAPTCHA.
 
 ## Tech Stack
 
-- **Platform**: [Cloudflare Workers](https://developers.cloudflare.com/workers/)
-
-- **Web Framework**: [Hono](https://hono.dev/)
-
-- **ORM**: [Drizzle](https://orm.drizzle.team/)
-
-- **Frontend Framework**: [Vue3](https://vuejs.org/)
-
-- **UI Framework**: [Element Plus](https://element-plus.org/)
-
-- **Email Sending**: [Cloudflare Email](https://developers.cloudflare.com/email-service/) / [Resend](https://resend.com/)
-
-- **Cache**: [Cloudflare KV](https://developers.cloudflare.com/kv/)
-
-- **Database**: [Cloudflare D1](https://developers.cloudflare.com/d1/)
-
-- **File Storage**: [Cloudflare R2](https://developers.cloudflare.com/r2/)
+| Category | Technology |
+| --- | --- |
+| Platform | [Cloudflare Workers](https://developers.cloudflare.com/workers/) & Durable Objects |
+| Backend Framework | [Hono](https://hono.dev/) |
+| ORM | [Drizzle ORM](https://orm.drizzle.team/) |
+| Frontend | [Vue 3](https://vuejs.org/) & [Element Plus](https://element-plus.org/) |
+| Email Delivery | [Cloudflare Email](https://developers.cloudflare.com/email-service/) / [Resend](https://resend.com/) |
+| Storage & Cache | [Cloudflare D1](https://developers.cloudflare.com/d1/) · [Cloudflare KV](https://developers.cloudflare.com/kv/) · [Cloudflare R2](https://developers.cloudflare.com/r2/) |
+| AI | [Cloudflare Workers AI](https://developers.cloudflare.com/workers-ai/) |
 
 ## Project Structure
 
-```
-kite-mail
-├── mail-worker                    # Backend worker project
+```text
+Dovailo
+├── mail-worker                    # Cloudflare Worker backend
 │   ├── src
-│   │   ├── api                    # API layer
-│   │   ├── const                  # Project constants
+│   │   ├── api                    # API endpoints
+│   │   ├── const                  # Constants
 │   │   ├── dao                    # Data access layer
-│   │   ├── email                  # Email processing and handling
+│   │   ├── email                  # Inbound email processing
 │   │   ├── entity                 # Database entities
 │   │   ├── error                  # Custom exceptions
-│   │   ├── hono                   # Web framework, middleware, error handling
+│   │   ├── hono                   # Web framework, middleware & error handling
 │   │   ├── i18n                   # Internationalization
-│   │   ├── init                   # Database and cache initialization
-│   │   ├── model                  # Response data models
-│   │   ├── security               # Authentication and authorization
+│   │   ├── init                   # Database & cache initialization
+│   │   ├── model                  # Response models
+│   │   ├── push                   # Web Push / iOS notifications
+│   │   ├── security               # Authentication & authorization
 │   │   ├── service                # Business logic layer
-│   │   ├── template               # Message templates
+│   │   ├── template               # Message & email templates
 │   │   ├── utils                  # Utility functions
-│   │   └── index.js               # Entry point
-│   ├── package.json               # Project dependencies
-│   └── wrangler.toml              # Project configuration
+│   │   ├── websocket              # Durable Objects WebSocket hub
+│   │   └── index.js               # Worker entry point
+│   ├── package.json               # Backend dependencies
+│   └── wrangler.toml              # Cloudflare Worker configuration
 │
-├── mail-vue                       # Frontend Vue project
+├── mail-vue                       # Vue 3 frontend
+│   ├── public                     # Static assets, PWA icons & push service worker
 │   ├── src
-│   │   ├── axios                  # Axios configuration
-│   │   ├── components             # Custom components
+│   │   ├── axios                  # Axios HTTP client
+│   │   ├── components             # Reusable UI components
 │   │   ├── echarts                # ECharts integration
 │   │   ├── i18n                   # Internationalization
-│   │   ├── init                   # Startup initialization
+│   │   ├── init                   # App bootstrap
 │   │   ├── layout                 # Main layout components
-│   │   ├── perm                   # Permissions and access control
-│   │   ├── request                # API request layer
-│   │   ├── router                 # Router configuration
-│   │   ├── store                  # Global state management
-│   │   ├── utils                  # Utility functions
-│   │   ├── views                  # Page components
-│   │   ├── app.vue                # Root component
-│   │   ├── main.js                # Entry JS file
+│   │   ├── perm                   # Permission directives & helpers
+│   │   ├── push                   # Browser / Web App push subscription
+│   │   ├── request                # API request modules
+│   │   ├── router                 # Vue Router configuration
+│   │   ├── store                  # Pinia stores
+│   │   ├── utils                  # Utilities
+│   │   ├── views                  # Page views
+│   │   ├── websocket              # WebSocket client
+│   │   ├── App.vue                # Root component
+│   │   ├── main.js                # Entry point
 │   │   └── style.css              # Global styles
-│   ├── package.json               # Project dependencies
-└── └── env.release                # Environment configuration
-
+│   ├── package.json               # Frontend dependencies
+│   └── .env.release               # Release environment config
 ```
+
+## Quick Start
+
+```bash
+# Clone the repository
+git clone https://github.com/Dovailo/Dovailo.git
+cd Dovailo
+
+# Install dependencies and build the frontend
+cd mail-vue
+pnpm install
+pnpm run build
+
+# Deploy the Cloudflare Worker
+cd ../mail-worker
+pnpm install
+pnpm wrangler deploy
+```
+
+> You can also fork this repository and configure Cloudflare Secrets in GitHub Actions to deploy automatically with [`.github/workflows/deploy-cloudflare.yml`](.github/workflows/deploy-cloudflare.yml).
+>
+> Upgrading from `cloud-mail`? See the **[Migration Guide (doc/MIGRATION.md)](doc/MIGRATION.md)** for zero-data-loss database and Wrangler migration steps.
 
 ## License
 
-This project is licensed under the [MIT](LICENSE) license.
+This project is licensed under the [MIT](LICENSE) License.
 
-## Communication
+## Community & Feedback
 
-[Telegram](https://t.me/cloud_mail_tg)
+Feel free to open an issue or pull request on [GitHub](https://github.com/Dovailo/Dovailo/issues).

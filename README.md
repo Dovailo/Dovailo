@@ -1,163 +1,140 @@
 <p align="center">
-    <img src="doc/demo/logo.png" width="80px" />
-    <h1 align="center">Kite Mail</h1>
-    <p align="center"><strong>基于 Cloudflare 的一站式邮箱服务平台</strong></p>
+    <img src="doc/demo/logo.png" width="96px" alt="Dovailo" />
+    <h1 align="center">Dovailo</h1>
+    <p align="center"><strong>轻盈如信鸽，迅捷如云端 —— 基于 Cloudflare 的一站式 Serverless 邮箱服务平台</strong></p>
     <p align="center">
         <a href="https://www.cloudflare.com/" target="_blank">
             <img src="https://img.shields.io/badge/Cloudflare-F38020?labelColor=F38020&amp;color=F38020&amp;logo=cloudflare&amp;logoColor=white" alt="Cloudflare" />
         </a>
-        <a href="https://github.com/XMing673/Kite-Mail/releases" target="_blank" >
-            <img src="https://img.shields.io/github/v/release/XMing673/Kite-Mail?logo=github&amp;logoColor=white" alt="releases" />
+        <a href="https://github.com/Dovailo/Dovailo/releases" target="_blank">
+            <img src="https://img.shields.io/github/v/release/Dovailo/Dovailo?logo=github&amp;logoColor=white" alt="Releases" />
         </a>
-        <a href="https://github.com/XMing673/Kite-Mail/tree/main?tab=MIT-1-ov-file" target="_blank" >
-            <img src="https://img.shields.io/badge/license-MIT-green" />
-        </a>  
-    </p>
-    <p align="center" >
-        <a href="https://skymail.ink">在线演示</a> · <a href="https://docs.skymail.ink">部署文档</a> ·
-        <a align="center"><a href="README-en.md">English</a> | 简体中文 | <a href="README-ja.md">日本語</a></a>
+        <a href="https://github.com/Dovailo/Dovailo/stargazers" target="_blank">
+            <img src="https://img.shields.io/github/stars/Dovailo/Dovailo?logo=github&amp;color=2563EB" alt="Stars" />
+        </a>
+        <a href="https://github.com/Dovailo/Dovailo/blob/main/LICENSE" target="_blank">
+            <img src="https://img.shields.io/badge/license-MIT-green" alt="MIT License" />
+        </a>
     </p>
     <p align="center">
-        <a href="https://trendshift.io/repositories/20459" target="_blank" >
-            <img src="https://trendshift.io/api/badge/repositories/20459" alt="trendshift" >
-        </a>
-        <a href="https://hellogithub.com/repository/1b1da1f9ae4c4175baa3d762b4e0ba41" target="_blank">
-            <img src="https://api.hellogithub.com/v1/widgets/recommend.svg?rid=1b1da1f9ae4c4175baa3d762b4e0ba41" alt="HelloGitHub" />
-        </a>
+        简体中文 | <a href="README-en.md">English</a> | <a href="README-ja.md">日本語</a>
     </p>
 </p>
 
-
 ## 项目简介
 
-只需要一个域名，就可以创建多个不同的邮箱，类似各大邮箱平台，本项目支持部署到 Cloudflare Workers ，降低服务器成本，搭建自己的邮箱服务
+**Dovailo** 取意自 **Dove（信鸽）** 与 **Mail（邮箱）** —— 希望每一封往来信件，都能如信鸽般轻盈、可靠、迅捷地跨越云端送达。
 
-## 项目展示
+只需一个自有域名，即可像主流邮箱平台一样自由创建和管理多个邮箱地址。项目完全基于 **Cloudflare Workers** 生态构建，无需独立服务器即可低成本搭建属于自己的现代化响应式邮箱服务。
+
+## 界面预览
 
 | ![](/doc/demo/demo.jpg)  | ![](/doc/demo/demo1.jpg) |
 |--------------------------|--------------------------|
 | ![](/doc/demo/demo2.jpg) | ![](/doc/demo/demo3.jpg) |
 
+## 核心特性
 
-## 推荐项目
-
-<table>
-  <tr>
-    <td valign="middle">
-      <a href="https://github.com/pixtalelab/pixtale">
-        <img width="30" src="https://img.022335.xyz/logo.png" alt="Pixtale" align="middle">
-      </a>
-    </td>
-    <td valign="middle">
-      <a href="https://github.com/pixtalelab/pixtale">Pixtale</a>
-    </td>
-    <td valign="middle">
-      一个自托管云存储相册应用
-    </td>
-  </tr>
-</table>
-
-## 功能介绍
-
-- **💰 低成本使用**： 可部署到 Cloudflare Workers 降低服务器成本
-
-- **💻 响应式设计**：响应式布局自动适配PC和大部分手机端浏览器
-
-- **📧 邮件发送**：集成 Cloudflare Email 和 Resend 发送邮件，支持群发
-
-- **🛡️ 管理员功能**：可以对用户，邮件进行管理，RABC权限控制对功能及使用资源限制
-
-- **📦 附件收发**：支持收发附件，使用R2对象存储保存和下载文件
-
-- **🔔 邮件推送**：接收邮件后可以转发到TG机器人或其他服务商邮箱，支持浏览器 / iOS 主屏幕 Web App 新邮件通知
-
-- **📡 开放API**：支持使用API批量生成用户，多条件查询邮件 
-
-- **🔢 验证码识别**：使用Workers AI，自动识别邮件验证码 
-
-- **📈 数据可视化**：使用ECharts对系统数据详情，用户邮件增长可视化显示
-
-- **🎨 个性化设置**：可以自定义网站标题，登录背景，透明度
-
-- **🤖 人机验证**：集成Turnstile人机验证，防止人机批量注册
-
-- **📜 更多功能**：正在开发中...
-
-
+- **🕊️ Serverless 低成本部署**：原生运行于 Cloudflare Workers，无需购置和维护传统服务器，支持 GitHub Actions 一键部署
+- **⚡ 实时收信与未读提醒**：基于 Durable Objects WebSocket 实时推送新邮件，收件箱与各子邮箱独立展示未读角标
+- **📱 全端响应式与 Web App 推送**：自适应桌面端与移动端浏览器，支持 PWA 及 iOS 主屏幕 Web App 新邮件推送通知
+- **📧 灵活的邮件收发**：集成 Cloudflare Email 与 Resend 发件通道，支持多域名、多邮箱与群发
+- **📦 附件存储与管理**：支持收发邮件附件，通过 Cloudflare R2 对象存储安全保存与下载
+- **🤖 AI 验证码识别**：内置 Cloudflare Workers AI，自动提取邮件中的验证码并在推送中直观呈现
+- **🔔 多渠道转发推送**：收到新邮件后可自动转发至 Telegram 机器人或其他外部邮箱
+- **🛡️ 完善的权限与管理**：内置管理员后台与 RBAC 细粒度权限控制，支持用户管理、全站邮件检索、邀请码与资源配额限制
+- **📡 开放 API**：提供开放接口，支持批量创建用户与多条件邮件查询
+- **📈 数据可视化**：集成 ECharts 统计面板，清晰呈现系统运行指标与用户/邮件增长趋势
+- **🎨 高度个性化**：支持自定义站点名称、登录背景、透明度与深色模式，内置 Turnstile 人机验证防护
 
 ## 技术栈
 
-- **平台**：[Cloudflare Workers](https://developers.cloudflare.com/workers/)
-
-- **Web框架**：[Hono](https://hono.dev/)
-
-- **ORM：**[Drizzle](https://orm.drizzle.team/)
-
-- **前端框架**：[Vue3](https://vuejs.org/) 
-
-- **UI框架**：[Element Plus](https://element-plus.org/) 
-
-- **邮件发送：** [Cloudflare Email](https://developers.cloudflare.com/email-service/) / [Resend](https://resend.com/)
-
-- **缓存**：[Cloudflare KV](https://developers.cloudflare.com/kv/)
-
-- **数据库**：[Cloudflare D1](https://developers.cloudflare.com/d1/)
-
-- **文件存储**：[Cloudflare R2](https://developers.cloudflare.com/r2/)
+| 类别 | 技术选型 |
+| --- | --- |
+| 运行平台 | [Cloudflare Workers](https://developers.cloudflare.com/workers/) & Durable Objects |
+| 后端框架 | [Hono](https://hono.dev/) |
+| ORM | [Drizzle ORM](https://orm.drizzle.team/) |
+| 前端框架 | [Vue 3](https://vuejs.org/) & [Element Plus](https://element-plus.org/) |
+| 邮件通道 | [Cloudflare Email](https://developers.cloudflare.com/email-service/) / [Resend](https://resend.com/) |
+| 数据与存储 | [Cloudflare D1](https://developers.cloudflare.com/d1/) · [Cloudflare KV](https://developers.cloudflare.com/kv/) · [Cloudflare R2](https://developers.cloudflare.com/r2/) |
+| 智能能力 | [Cloudflare Workers AI](https://developers.cloudflare.com/workers-ai/) |
 
 ## 目录结构
 
-```
-kite-mail
-├── mail-worker                    # worker后端项目
+```text
+Dovailo
+├── mail-worker                    # Cloudflare Worker 后端项目
 │   ├── src
-│   │   ├── api                    # api接口层
+│   │   ├── api                    # API 接口层
 │   │   ├── const                  # 项目常量
 │   │   ├── dao                    # 数据访问层
-│   │   ├── email                  # 邮件处理接收
-│   │   ├── entity                 # 数据库实体
-│   │   ├── error                  # 自定义异常
-│   │   ├── hono                   # web框架配置、拦截器、全局异常等
-│   │   ├── i18n                   # 语言国际化
-│   │   ├── init                   # 数据库缓存初始化
+│   │   ├── email                  # 邮件接收与解析处理
+│   │   ├── entity                 # 数据库实体定义
+│   │   ├── error                  # 自定义业务异常
+│   │   ├── hono                   # Web 框架配置、拦截器与全局异常处理
+│   │   ├── i18n                   # 国际化语言包
+│   │   ├── init                   # 数据库与缓存初始化迁移
 │   │   ├── model                  # 响应体数据封装
-│   │   ├── security               # 身份权限认证
+│   │   ├── push                   # Web Push / iOS 推送实现
+│   │   ├── security               # 身份与权限认证
 │   │   ├── service                # 业务服务层
-│   │   ├── template               # 消息模板
-│   │   ├── utils                  # 工具类
-│   │   └── index.js               # 入口文件
-│   ├── pageckge.json              # 项目依赖
-│   └── wrangler.toml              # 项目配置
+│   │   ├── template               # 邮件与通知消息模板
+│   │   ├── utils                  # 通用工具类
+│   │   ├── websocket              # Durable Objects WebSocket 实时通信
+│   │   └── index.js               # Worker 入口文件
+│   ├── package.json               # 后端依赖配置
+│   └── wrangler.toml              # Cloudflare Worker 配置
 │
-├── mail-vue                       # vue前端项目
+├── mail-vue                       # Vue 3 前端项目
+│   ├── public                     # 静态资源、PWA 图标与 Push Service Worker
 │   ├── src
-│   │   ├── axios                  # axios配置
-│   │   ├── components             # 自定义组件
-│   │   ├── echarts                # echarts组件导入
-│   │   ├── i18n                   # 语言国际化
-│   │   ├── init                   # 入站初始化
-│   │   ├── layout                 # 主体布局组件
-│   │   ├── perm                   # 权限认证
-│   │   ├── request                # api接口
+│   │   ├── axios                  # Axios 请求封装
+│   │   ├── components             # 公共组件
+│   │   ├── echarts                # ECharts 图表配置
+│   │   ├── i18n                   # 国际化语言包
+│   │   ├── init                   # 前端启动初始化
+│   │   ├── layout                 # 页面主体布局
+│   │   ├── perm                   # 前端权限控制
+│   │   ├── push                   # 浏览器 / Web App 推送订阅管理
+│   │   ├── request                # API 请求模块
 │   │   ├── router                 # 路由配置
-│   │   ├── store                  # 全局状态管理
-│   │   ├── utils                  # 工具类
-│   │   ├── views                  # 页面组件
-│   │   ├── app.vue                # 入口组件
-│   │   ├── main.js                # 入口js
-│   │   └── style.css              # 全局css
-│   ├── package.json               # 项目依赖
-└── └── env.release                # 项目配置
+│   │   ├── store                  # Pinia 状态管理
+│   │   ├── utils                  # 工具函数
+│   │   ├── views                  # 页面视图组件
+│   │   ├── websocket              # WebSocket 客户端
+│   │   ├── App.vue                # 根组件
+│   │   ├── main.js                # 入口文件
+│   │   └── style.css              # 全局样式
+│   ├── package.json               # 前端依赖配置
+│   └── .env.release               # 发布环境变量配置
 ```
 
-## 许可证
+## 快速开始
 
-本项目采用 [MIT](LICENSE) 许可证	
+```bash
+# 克隆仓库
+git clone https://github.com/Dovailo/Dovailo.git
+cd Dovailo
 
+# 安装并构建前端
+cd mail-vue
+pnpm install
+pnpm run build
 
-## 交流
+# 启动 Worker 本地开发或部署到 Cloudflare
+cd ../mail-worker
+pnpm install
+pnpm wrangler deploy
+```
 
-[Telegram](https://t.me/cloud_mail_tg)
+> 也可以 Fork 本仓库并在 GitHub Actions 中配置 Cloudflare 相关 Secrets，通过 [`.github/workflows/deploy-cloudflare.yml`](.github/workflows/deploy-cloudflare.yml) 自动构建与部署。
+>
+> 从原 `cloud-mail` 项目升级？请查看 **[无损迁移指南（doc/MIGRATION.md）](doc/MIGRATION.md)**。
 
+## 开源协议
 
+本项目基于 [MIT](LICENSE) 协议开源。
 
+## 反馈与交流
+
+欢迎通过 [GitHub Issues](https://github.com/Dovailo/Dovailo/issues) 提交建议、反馈问题或参与贡献。

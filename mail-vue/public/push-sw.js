@@ -14,7 +14,7 @@ self.addEventListener('push', (event) => {
 
 	// 每条推送都必须展示通知：Safari 对收到推送却不展示的订阅会直接吊销。
 	event.waitUntil(
-		self.registration.showNotification(notification.title || 'Kite Mail', {
+		self.registration.showNotification(notification.title || 'Dovailo', {
 			body: notification.body || '',
 			tag: notification.tag,
 			icon: new URL('mail-pwa.png', self.registration.scope).href,

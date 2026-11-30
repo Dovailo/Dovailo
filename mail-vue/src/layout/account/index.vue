@@ -14,15 +14,35 @@
           </div>
           <div class="opt">
             <div class="send-email" @click.stop>
-              <Icon @click="setAllReceive(item)" v-if="!item.allReceive" icon="eva:email-fill" width="22" height="22" color="#fccb1a"/>
-              <Icon @click="setAllReceive(item)" v-else icon="flat-color-icons:folder" width="22" height="22" color="#23c4f1" />
+              <el-tooltip
+                  effect="dark"
+                  :content="!item.allReceive ? $t('enableAllReceiveTip') : $t('disableAllReceiveTip')"
+                  placement="bottom"
+                  :show-after="250"
+              >
+                <span class="opt-icon-wrap" @click="setAllReceive(item)">
+                  <Icon v-if="!item.allReceive" icon="eva:email-fill" width="22" height="22" color="#fccb1a"/>
+                  <Icon v-else icon="flat-color-icons:folder" width="22" height="22" color="#23c4f1" />
+                </span>
+              </el-tooltip>
             </div>
             <div class="settings" @click.stop>
-              <Icon icon="fluent-color:clipboard-24" width="22" height="22" @click.stop="copyAccount(item.email)"/>
-              <Icon icon="fluent:settings-24-filled" width="21" height="21" color="#909399"
-                    v-if="showNullSetting(item)"/>
+              <el-tooltip effect="dark" :content="$t('copyEmailTip')" placement="bottom" :show-after="250">
+                <span class="opt-icon-wrap" @click.stop="copyAccount(item.email)">
+                  <Icon icon="fluent-color:clipboard-24" width="22" height="22"/>
+                </span>
+              </el-tooltip>
+              <el-tooltip v-if="showNullSetting(item)" effect="dark" :content="$t('noMailboxActionTip')" placement="bottom" :show-after="250">
+                <span class="opt-icon-wrap disabled">
+                  <Icon icon="fluent:settings-24-filled" width="21" height="21" color="#909399"/>
+                </span>
+              </el-tooltip>
               <el-dropdown v-else>
-                <Icon icon="fluent:settings-24-filled" width="21" height="21" color="#909399"/>
+                <el-tooltip effect="dark" :content="$t('mailboxSettingTip')" placement="bottom" :show-after="250">
+                  <span class="opt-icon-wrap">
+                    <Icon icon="fluent:settings-24-filled" width="21" height="21" color="#909399"/>
+                  </span>
+                </el-tooltip>
                 <template #dropdown>
                   <el-dropdown-menu>
                     <el-dropdown-item v-if="hasPerm('email:send')" @click="openSetName(item)">{{ $t('rename') }}</el-dropdown-item>
@@ -556,40 +576,45 @@ path[fill="#ffdda1"] {
 </style>
 <style scoped lang="scss">
 .account-box {
-
-  border-right: 1px solid var(--el-border-color) !important;
-  background-color: var(--el-bg-color);
+  border-right: 1px solid var(--light-border-color) !important;
+  background-color: var(--extra-light-fill);
   height: 100%;
   overflow: hidden;
 
   .head-opt {
     display: flex;
     align-items: center;
-    height: 38px;
+    gap: 6px;
+    height: 40px;
     box-shadow: var(--header-actions-border);
-    padding-left: 10px;
-    padding-right: 10px;
+    padding: 0 12px;
+    background: var(--el-bg-color);
 
     .icon {
       cursor: pointer;
+      padding: 4px;
+      border-radius: 8px;
+      color: var(--regular-text-color);
+      transition: background-color 0.2s ease, color 0.2s ease;
+
+      &:hover {
+        background: var(--base-fill);
+        color: var(--el-color-primary);
+      }
     }
 
     .refresh {
-      margin-left: 10px;
+      margin-left: 0;
     }
 
     .add {
-      margin-left: 2px;
-    }
-
-    .head-opt:not(.add) .refresh {
-      margin-left: 5px;
+      margin-left: 0;
     }
   }
 
   .scrollbar {
     width: 100%;
-    height: calc(100% - 38px);
+    height: calc(100% - 40px);
     overflow: auto;
     @media (max-width: 767px) {
       height: calc(100% - 98px);
@@ -606,7 +631,8 @@ path[fill="#ffdda1"] {
       display: flex;
       justify-content: center;
       align-items: center;
-      padding: 10px 0;
+      padding: 12px 0;
+      font-size: 12.5px;
       color: var(--secondary-text-color);
     }
   }
@@ -618,20 +644,26 @@ path[fill="#ffdda1"] {
 
   .item {
     background-color: var(--el-bg-color);
-    border-radius: 8px;
-    padding: 10px;
-    margin-bottom: 11px;
-    margin-left: 10px;
-    margin-right: 10px;
+    border-radius: 12px;
+    border: 1px solid var(--light-border-color);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+    padding: 12px;
+    margin: 0 10px 10px;
     cursor: pointer;
+    transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
+
+    &:hover {
+      border-color: rgba(37, 99, 235, 0.28);
+      box-shadow: 0 4px 12px -4px rgba(15, 23, 42, 0.08);
+    }
 
     .account {
       display: flex;
       align-items: center;
       gap: 8px;
-      font-weight: 400;
-      font-size: 15px;
-      margin-bottom: 20px;
+      font-weight: 500;
+      font-size: 14px;
+      margin-bottom: 14px;
 
       .account-email {
         min-width: 0;
@@ -643,15 +675,15 @@ path[fill="#ffdda1"] {
 
       .unread-badge {
         flex-shrink: 0;
-        min-width: 18px;
-        height: 18px;
-        padding: 0 5px;
-        border-radius: 9px;
-        background: #1890ff;
+        min-width: 20px;
+        height: 20px;
+        padding: 0 6px;
+        border-radius: 999px;
+        background: linear-gradient(135deg, #38bdf8, #2563eb);
         color: #fff;
-        font-size: 12px;
-        font-weight: 600;
-        line-height: 18px;
+        font-size: 11.5px;
+        font-weight: 700;
+        line-height: 20px;
         text-align: center;
       }
     }
@@ -660,7 +692,7 @@ path[fill="#ffdda1"] {
       display: flex;
       justify-content: space-between;
       font-size: 12px;
-      color: #888;
+      color: var(--secondary-text-color);
 
       .settings {
         display: flex;
@@ -671,6 +703,30 @@ path[fill="#ffdda1"] {
       .send-email {
         display: flex;
         align-items: center;
+      }
+
+      .opt-icon-wrap {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 6px;
+        padding: 2px;
+        transition: background-color 0.15s ease, transform 0.15s ease;
+
+        &:hover {
+          background: rgba(37, 99, 235, 0.08);
+          transform: translateY(-1px);
+        }
+
+        &.disabled {
+          opacity: 0.55;
+          cursor: not-allowed;
+
+          &:hover {
+            background: transparent;
+            transform: none;
+          }
+        }
       }
     }
 
@@ -685,6 +741,13 @@ path[fill="#ffdda1"] {
 
   .item-choose {
     background: var(--choose-account-background);
+    border-color: rgba(37, 99, 235, 0.38);
+    box-shadow: 0 4px 14px -6px rgba(37, 99, 235, 0.25);
+
+    .account {
+      font-weight: 600;
+      color: var(--el-color-primary);
+    }
   }
 }
 

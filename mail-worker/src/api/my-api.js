@@ -13,6 +13,16 @@ app.put('/my/resetPassword', async (c) => {
 	return c.json(result.ok());
 });
 
+app.put('/my/setAvatar', async (c) => {
+	const avatar = await userService.setAvatar(c, await c.req.json(), userContext.getUserId(c));
+	return c.json(result.ok(avatar));
+});
+
+app.delete('/my/deleteAvatar', async (c) => {
+	await userService.deleteAvatar(c, userContext.getUserId(c));
+	return c.json(result.ok());
+});
+
 app.delete('/my/delete', async (c) => {
 	await userService.delete(c, userContext.getUserId(c));
 	return c.json(result.ok());

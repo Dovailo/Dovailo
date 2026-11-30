@@ -48,14 +48,16 @@
       >
         <div class="avatar">
           <div class="avatar-text">
-            <div>{{ formatName(userStore.user.email) }}</div>
+            <img v-if="userAvatarUrl && !avatarLoadError" class="avatar-img" :src="userAvatarUrl" alt="" @error="avatarLoadError = true"/>
+            <div v-else>{{ formatName(userStore.user.email) }}</div>
           </div>
           <Icon class="setting-icon" icon="mingcute:down-small-fill" width="24" height="24"/>
         </div>
         <template #dropdown>
           <div class="user-details">
             <div class="details-avatar">
-              {{ formatName(userStore.user.email) }}
+              <img v-if="userAvatarUrl && !avatarLoadError" class="avatar-img" :src="userAvatarUrl" alt="" @error="avatarLoadError = true"/>
+              <span v-else>{{ formatName(userStore.user.email) }}</span>
             </div>
             <div class="user-name">
               {{ userStore.user.name }}
@@ -67,24 +69,23 @@
               <el-tag>{{ userStore.user.role.name }}</el-tag>
             </div>
             <div class="action-info">
-              <div>
-                <span style="margin-right: 10px">{{ $t('sendCount') }}</span>
-                <span style="margin-right: 10px">{{ $t('accountCount') }}</span>
-              </div>
-              <div>
-                <div>
-                  <span v-if="sendCount" style="margin-right: 5px">{{ sendCount }}</span>
-                  <el-tag v-if="!hasPerm('email:send')">{{ sendType }}</el-tag>
-                  <el-tag v-else>{{ sendType }}</el-tag>
+              <div class="action-row">
+                <span class="action-label">{{ $t('sendCount') }}</span>
+                <div class="action-val">
+                  <span v-if="sendCount" class="action-num">{{ sendCount }}</span>
+                  <el-tag size="small">{{ sendType }}</el-tag>
                 </div>
-                <div>
-                  <el-tag v-if="settingStore.settings.manyEmail || settingStore.settings.addEmail">
+              </div>
+              <div class="action-row">
+                <span class="action-label">{{ $t('accountCount') }}</span>
+                <div class="action-val">
+                  <el-tag size="small" v-if="settingStore.settings.manyEmail || settingStore.settings.addEmail">
                     {{ $t('disabled') }}
                   </el-tag>
                   <span v-else-if="accountCount && hasPerm('account:add')"
-                        style="margin-right: 5px">{{ $t('totalUserAccount', {msg: accountCount}) }}</span>
-                  <el-tag v-else-if="!accountCount && hasPerm('account:add')">{{ $t('unlimited') }}</el-tag>
-                  <el-tag v-else-if="!hasPerm('account:add')">{{ $t('unauthorized') }}</el-tag>
+                        class="action-num">{{ $t('totalUserAccount', {msg: accountCount}) }}</span>
+                  <el-tag size="small" v-else-if="!accountCount && hasPerm('account:add')">{{ $t('unlimited') }}</el-tag>
+                  <el-tag size="small" v-else-if="!hasPerm('account:add')">{{ $t('unauthorized') }}</el-tag>
                 </div>
               </div>
             </div>
@@ -107,7 +108,7 @@ import {Icon} from "@iconify/vue";
 import {useUiStore} from "@/store/ui.js";
 import {useUserStore} from "@/store/user.js";
 import {useRoute} from "vue-router";
-import {computed, onBeforeUnmount, onMounted, ref} from "vue";
+import {computed, onBeforeUnmount, onMounted, ref, watch} from "vue";
 import {useSettingStore} from "@/store/setting.js";
 import {hasPerm} from "@/perm/perm.js"
 import {useI18n} from "vue-i18n";
@@ -116,6 +117,7 @@ import emailSearch from '@/components/email-search/index.vue'
 import allEmailSearch from '@/components/all-email-search/index.vue'
 import {useEmailStore} from '@/store/email.js'
 import {useSendStore} from '@/store/send.js'
+import {cvtR2Url} from "@/utils/convert.js";
 
 const {t} = useI18n();
 const route = useRoute();
@@ -162,6 +164,14 @@ function returnToList(listName) {
 
 const accountCount = computed(() => {
   return userStore.user.role.accountCount
+})
+
+const avatarLoadError = ref(false)
+const userAvatarUrl = computed(() => {
+  return userStore.user.avatar ? cvtR2Url(userStore.user.avatar) : ''
+})
+watch(userAvatarUrl, () => {
+  avatarLoadError.value = false
 })
 
 const sendType = computed(() => {
@@ -317,22 +327,26 @@ onBeforeUnmount(() => {
 <style lang="scss" scoped>
 
 :deep(.el-popper.is-pure) {
-  border-radius: 6px;
+  border-radius: 16px;
+  border: 1px solid var(--light-border-color);
+  box-shadow: 0 18px 40px -12px rgba(15, 23, 42, 0.16);
 }
 
 .user-details {
-  width: 250px;
+  width: 264px;
+  padding: 4px 6px;
   font-size: 14px;
   display: grid;
   grid-template-columns: 1fr;
   justify-items: center;
 
   .user-name {
-    font-weight: bold;
+    font-weight: 700;
+    font-size: 15px;
     margin-top: 10px;
-    padding-left: 20px;
-    padding-right: 20px;
-    width: 250px;
+    padding-left: 16px;
+    padding-right: 16px;
+    width: 100%;
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
@@ -340,71 +354,103 @@ onBeforeUnmount(() => {
   }
 
   .detail-user-type {
-    margin-top: 10px;
+    margin-top: 8px;
   }
 
   .action-info {
-    width: 100%;
-    display: grid;
-    grid-template-columns: auto auto;
-    margin-top: 10px;
+    width: calc(100% - 16px);
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: var(--extra-light-fill);
+    border: 1px solid var(--light-border-color);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 12px;
 
-    > div:first-child {
-      display: grid;
+    .action-row {
+      display: flex;
       align-items: center;
+      justify-content: space-between;
       gap: 10px;
+      min-height: 24px;
     }
 
-    > div:last-child {
-      display: grid;
-      gap: 10px;
-      text-align: center;
+    .action-label {
+      font-size: 13px;
+      color: var(--regular-text-color);
+      white-space: nowrap;
+    }
 
-      > div {
-        display: flex;
-        align-items: center;
-      }
+    .action-val {
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .action-num {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--el-text-color-primary);
     }
   }
 
   .detail-email {
-    padding-left: 20px;
-    padding-right: 20px;
-    width: 250px;
+    margin-top: 2px;
+    padding-left: 16px;
+    padding-right: 16px;
+    width: 100%;
+    font-size: 12.5px;
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
     text-align: center;
     color: var(--regular-text-color);
     cursor: pointer;
+
+    &:hover {
+      color: var(--el-color-primary);
+    }
   }
 
   .logout {
-    margin-top: 20px;
+    margin-top: 14px;
     width: 100%;
-    padding-left: 10px;
-    padding-right: 10px;
-    padding-bottom: 10px;
+    padding: 0 8px 8px;
 
     .el-button {
-      border-radius: 6px;
-      height: 28px;
+      border-radius: 10px;
+      height: 34px;
       width: 100%;
+      font-weight: 600;
+      border: none;
+      background: linear-gradient(135deg, #38bdf8 0%, #2563eb 55%, #6366f1 100%);
     }
   }
 
   .details-avatar {
-    margin-top: 20px;
-    height: 40px;
-    width: 40px;
-    background: var(--el-bg-color);
-    color: var(--el-text-color-primary);
-    border: 1px solid var(--dark-border);
-    font-size: 18px;
+    margin-top: 16px;
+    height: 52px;
+    width: 52px;
+    background: linear-gradient(135deg, rgba(56, 189, 248, 0.16), rgba(99, 102, 241, 0.18));
+    color: var(--el-color-primary);
+    border: 1.5px solid rgba(37, 99, 235, 0.22);
+    font-size: 20px;
+    font-weight: 700;
     display: flex;
     align-items: center;
     justify-content: center;
-    border-radius: 10px;
+    border-radius: 50%;
+    overflow: hidden;
+  }
+
+  .avatar-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
   }
 }
 
@@ -472,8 +518,9 @@ onBeforeUnmount(() => {
 }
 
 .breadcrumb-item {
-  font-weight: bold;
-  font-size: 14px;
+  font-weight: 600;
+  font-size: 15px;
+  letter-spacing: -0.01em;
   color: var(--el-text-color-primary);
   overflow: hidden;
   white-space: nowrap;
@@ -491,13 +538,14 @@ onBeforeUnmount(() => {
 
   .icon-item {
     align-self: center;
-    width: 30px;
-    height: 30px;
-    border-radius: 4px;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
     display: flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
+    transition: background-color 0.2s ease;
   }
 
   .icon-item:hover {
@@ -507,26 +555,44 @@ onBeforeUnmount(() => {
   .avatar {
     display: flex;
     align-items: center;
+    gap: 2px;
+    padding: 3px 4px 3px 3px;
+    border-radius: 12px;
     cursor: pointer;
+    transition: background-color 0.2s ease;
+
+    &:hover {
+      background: var(--base-fill);
+    }
 
     .avatar-text {
       box-sizing: border-box;
-      background: var(--el-bg-color);
-      color: var(--el-text-color-primary);
-      height: 32px;
-      width: 32px;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.15), rgba(99, 102, 241, 0.18));
+      color: var(--el-color-primary);
+      font-weight: 700;
+      font-size: 13.5px;
+      height: 34px;
+      width: 34px;
       display: flex;
       justify-content: center;
       align-items: center;
-      border-radius: 8px;
-      border: 1px solid var(--dark-border);
+      border-radius: 50%;
+      border: 1.5px solid rgba(37, 99, 235, 0.22);
+      overflow: hidden;
+
+      .avatar-img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
     }
 
     .setting-icon {
       position: relative;
       top: 0;
-      margin-right: 10px;
-      bottom: 10px;
+      margin-right: 6px;
+      color: var(--regular-text-color);
     }
   }
 

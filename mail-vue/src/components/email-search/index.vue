@@ -303,29 +303,32 @@ onBeforeUnmount(() => {
 .search-placeholder {
   width: 100%;
   height: 36px;
-  border-radius: 6px;
+  border-radius: 10px;
   box-sizing: border-box;
-}
-
-.search-placeholder {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 0 10px;
-  background: var(--el-fill-color-light);
-  color: var(--el-text-color-secondary);
+  padding: 0 12px;
+  background: var(--base-fill);
+  border: 1px solid transparent;
+  color: var(--secondary-text-color);
   text-align: left;
   white-space: nowrap;
   cursor: text;
   position: relative;
   z-index: 0;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+
+  &:hover {
+    border-color: rgba(37, 99, 235, 0.25);
+  }
 }
 
 .search-placeholder-text {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
-  font-size: 15px;
+  font-size: 13.5px;
 }
 
 .search-placeholder-text.has-search-text {

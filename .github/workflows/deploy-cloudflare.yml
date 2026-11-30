@@ -1,4 +1,4 @@
-name: 🚀 Deploy kite-mail to Cloudflare Workers
+name: 🚀 Deploy Dovailo to Cloudflare Workers
 
 on:
   push:
@@ -9,12 +9,12 @@ on:
   workflow_dispatch:
 
 jobs:
-  Deploy-kite-mail:
+  Deploy-dovailo:
     name: 🏗️ Build and Deploy
     runs-on: ubuntu-latest
 
     env:
-      NAME: ${{ secrets.NAME || vars.NAME || 'kite-mail' }}
+      NAME: ${{ secrets.NAME || vars.NAME || 'dovailo' }}
       CUSTOM_DOMAIN: ${{ secrets.CUSTOM_DOMAIN || vars.CUSTOM_DOMAIN }}
       DOMAIN: ${{ secrets.DOMAIN || vars.DOMAIN }}
       ADMIN: ${{ secrets.ADMIN || vars.ADMIN }}

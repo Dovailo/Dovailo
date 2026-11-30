@@ -8,11 +8,19 @@ import {VitePWA} from 'vite-plugin-pwa';
 
 export default defineConfig(({mode}) => {
     const env = loadEnv(mode, process.cwd(), 'VITE')
+    const devProxyTarget = env.VITE_BASE_URL?.startsWith('http')
+        ? new URL(env.VITE_BASE_URL).origin
+        : 'http://127.0.0.1:8787'
     return {
         server: {
             host: true,
             port: 3001,
             hmr: true,
+            proxy: {
+                '/static': { target: devProxyTarget, changeOrigin: true },
+                '/attachments': { target: devProxyTarget, changeOrigin: true },
+                '/oss': { target: devProxyTarget, changeOrigin: true },
+            },
         },
         base: env.VITE_STATIC_URL || '/',
         plugins: [vue(),

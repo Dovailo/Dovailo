@@ -1,103 +1,268 @@
 <template>
   <div class="settings-page">
     <el-scrollbar height="100%">
-  <div class="box">
-    <div class="container">
-      <div class="title">{{$t('profile')}}</div>
-      <div class="item setting-row">
-        <div>{{$t('username')}}</div>
-        <div>
-          <span v-if="setNameShow" class="edit-name-input">
-            <el-input v-model="accountName"  ></el-input>
-            <span class="edit-name" @click="setName">
-             {{$t('save')}}
-            </span>
-          </span>
-          <span v-else class="user-name">
-            <span >{{ userStore.user.name }}</span>
-            <span class="edit-name" @click="showSetName">
-             {{$t('change')}}
-            </span>
-          </span>
-        </div>
+      <div class="box">
+        <!-- 卡片 1：账户与安全 -->
+        <section class="setting-card">
+          <div class="card-header">
+            <div class="card-heading">
+              <Icon class="card-icon" icon="fluent:person-24-regular" width="18" height="18"/>
+              <span class="title">{{$t('profile')}}</span>
+            </div>
+          </div>
+          <div class="card-body">
+            <!-- 个人资料头栏：圆形大头像 + 用户名/邮箱 + 更换头像 -->
+            <div class="profile-hero">
+              <div class="profile-identity">
+                <div class="setting-avatar" @click="triggerAvatarSelect" :title="$t('changeAvatar')">
+                  <img v-if="userAvatarUrl && !avatarLoadError" :src="userAvatarUrl" alt="" @error="avatarLoadError = true"/>
+                  <span v-else>{{ formatInitial(userStore.user.email) }}</span>
+                  <div class="avatar-hover-mask">
+                    <Icon icon="fluent:camera-24-regular" width="18" height="18"/>
+                  </div>
+                </div>
+                <div class="identity-text">
+                  <div class="identity-name-row">
+                    <template v-if="setNameShow">
+                      <el-input v-model="accountName" size="small" class="name-input" @keyup.enter="setName"/>
+                      <el-button size="small" type="primary" @click="setName">{{$t('save')}}</el-button>
+                      <el-button size="small" @click="setNameShow = false">{{$t('cancel')}}</el-button>
+                    </template>
+                    <template v-else>
+                      <span class="identity-name">{{ userStore.user.name }}</span>
+                      <button type="button" class="inline-edit-btn" @click="showSetName">
+                        <Icon icon="fluent:edit-16-regular" width="14" height="14"/>
+                        <span>{{$t('change')}}</span>
+                      </button>
+                    </template>
+                  </div>
+                  <div class="identity-email">{{ userStore.user.email }}</div>
+                </div>
+              </div>
+              <div class="avatar-actions">
+                <el-button size="small" type="primary" plain :loading="avatarLoading" @click="triggerAvatarSelect">
+                  {{$t('changeAvatar')}}
+                </el-button>
+                <el-button v-if="userAvatarUrl && !avatarLoadError" size="small" text type="danger" :loading="avatarLoading" @click="removeAvatar">
+                  {{$t('removeAvatar')}}
+                </el-button>
+                <input ref="avatarInputRef" type="file" accept="image/*" class="avatar-file-input" @change="onAvatarChange"/>
+              </div>
+            </div>
+
+            <div class="setting-row">
+              <div class="row-meta">
+                <div class="row-label">{{$t('password')}}</div>
+              </div>
+              <div class="row-action">
+                <el-button size="default" @click="pwdShow = true">{{$t('changePwdBtn')}}</el-button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 卡片 2：通行密钥 -->
+        <section class="setting-card">
+          <div class="card-header">
+            <div class="card-heading">
+              <Icon class="card-icon" icon="fluent:key-24-regular" width="18" height="18"/>
+              <span class="title">{{$t('passkeyTitle')}}</span>
+            </div>
+            <el-button size="small" type="primary" :disabled="!passkeySupported" :loading="passkeyLoading" @click="addPasskey">
+              {{$t('passkeyAdd')}}
+            </el-button>
+          </div>
+          <div class="card-body">
+            <div class="section-desc">{{ passkeySupported ? $t('passkeyDesc') : $t('passkeyUnsupported') }}</div>
+            <div class="passkey-list" v-if="passkeys.length">
+              <div class="passkey-item" v-for="item in passkeys" :key="item.passkeyId">
+                <div class="passkey-badge">
+                  <Icon icon="fluent:fingerprint-20-regular" width="18" height="18"/>
+                </div>
+                <div class="passkey-info">
+                  <div class="passkey-name">{{ item.name || 'Passkey' }}</div>
+                  <div class="passkey-meta">
+                    {{ item.lastUsedTime ? `${$t('passkeyLastUsed')}: ${item.lastUsedTime}` : `${$t('passkeyCreatedAt')}: ${item.createTime}` }}
+                  </div>
+                </div>
+                <el-button size="small" text type="danger" :loading="passkeyDeletingId === item.passkeyId" @click="removePasskey(item)">
+                  {{$t('delete')}}
+                </el-button>
+              </div>
+            </div>
+            <div class="passkey-empty-box" v-else-if="passkeySupported">
+              <Icon icon="fluent:key-20-regular" width="18" height="18"/>
+              <span>{{$t('passkeyEmpty')}}</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- 卡片 2.5：AI MCP 接入 -->
+        <section class="setting-card">
+          <div class="card-header">
+            <div class="card-heading">
+              <Icon class="card-icon" icon="fluent:bot-24-regular" width="18" height="18"/>
+              <span class="title">{{$t('mcpTitle')}}</span>
+            </div>
+            <el-button size="small" type="primary" :loading="mcpLoading" @click="openCreateMcpToken">
+              {{$t('mcpCreateToken')}}
+            </el-button>
+          </div>
+          <div class="card-body">
+            <div class="section-desc">{{$t('mcpDesc')}}</div>
+            <div class="mcp-endpoint-box">
+              <span class="mcp-endpoint-label">{{$t('mcpEndpoint')}}</span>
+              <code class="mcp-endpoint-url">{{ mcpEndpointUrl }}</code>
+              <el-button size="small" text type="primary" @click="copyText(mcpEndpointUrl)">{{$t('copy')}}</el-button>
+            </div>
+            <div class="passkey-list" v-if="mcpTokens.length" style="margin-top: 12px">
+              <div class="passkey-item" v-for="item in mcpTokens" :key="item.tokenId">
+                <div class="passkey-badge">
+                  <Icon icon="fluent:plug-connected-20-regular" width="18" height="18"/>
+                </div>
+                <div class="passkey-info">
+                  <div class="passkey-name">
+                    {{ item.name || 'AI MCP' }}
+                    <span class="mcp-prefix">{{ item.tokenPrefix }}</span>
+                  </div>
+                  <div class="passkey-meta">
+                    {{ item.lastUsedTime ? `${$t('passkeyLastUsed')}: ${item.lastUsedTime}` : `${$t('passkeyCreatedAt')}: ${item.createTime}` }}
+                  </div>
+                </div>
+                <el-button size="small" text type="danger" :loading="mcpDeletingId === item.tokenId" @click="removeMcpToken(item)">
+                  {{$t('delete')}}
+                </el-button>
+              </div>
+            </div>
+            <div class="passkey-empty-box" v-else style="margin-top: 12px">
+              <Icon icon="fluent:bot-20-regular" width="18" height="18"/>
+              <span>{{$t('mcpTokenEmpty')}}</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- 卡片 3：外观与语言 -->
+        <section class="setting-card">
+          <div class="card-header">
+            <div class="card-heading">
+              <Icon class="card-icon" icon="fluent:paint-brush-24-regular" width="18" height="18"/>
+              <span class="title" id="theme-label">{{$t('themeStyle')}} · {{$t('language')}}</span>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="setting-row">
+              <div class="row-meta">
+                <div class="row-label">{{$t('preferredLanguage')}}</div>
+              </div>
+              <div class="row-action">
+                <el-select
+                    :model-value="langSelect"
+                    class="language-select"
+                    placeholder="Select"
+                    @change="changeLang"
+                >
+                  <el-option label="中文" value="zh" @pointerdown.prevent.stop="changeLang('zh')"/>
+                  <el-option label="English" value="en" @pointerdown.prevent.stop="changeLang('en')"/>
+                </el-select>
+              </div>
+            </div>
+            <div class="theme-block">
+              <div class="row-label" style="margin-bottom: 12px">{{$t('themeStyle')}}</div>
+              <ThemeSelector/>
+            </div>
+          </div>
+        </section>
+
+        <!-- 卡片 4：通知与公告 -->
+        <section class="setting-card">
+          <div class="card-header">
+            <div class="card-heading">
+              <Icon class="card-icon" icon="fluent:alert-24-regular" width="18" height="18"/>
+              <span class="title">{{$t('pushTitle')}}</span>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="setting-row">
+              <div class="row-meta">
+                <div class="row-label">{{$t('pushNewMail')}}</div>
+                <div class="row-desc">{{ pushTip }}</div>
+              </div>
+              <div class="row-action">
+                <el-switch
+                    :model-value="pushState === PUSH_STATE.ON"
+                    :loading="pushLoading"
+                    :disabled="pushDisabled"
+                    @change="changePush"
+                />
+              </div>
+            </div>
+            <div class="setting-row">
+              <div class="row-meta">
+                <div class="row-label">{{$t('noticeTitle')}}</div>
+                <div class="row-desc">{{$t('noticeInfo')}}</div>
+              </div>
+              <div class="row-action">
+                <el-button @click="uiStore.showNotice()">{{$t('viewNotice')}}</el-button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 卡片 5：删除账户（危险区） -->
+        <section class="setting-card danger-card" v-perm="'my:delete'">
+          <div class="card-header">
+            <div class="card-heading">
+              <Icon class="card-icon danger-icon" icon="fluent:warning-24-regular" width="18" height="18"/>
+              <span class="title danger-title">{{$t('deleteUser')}}</span>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="setting-row">
+              <div class="row-meta">
+                <div class="row-desc danger-desc">{{$t('delAccountMsg')}}</div>
+              </div>
+              <div class="row-action">
+                <el-button type="danger" plain @click="deleteConfirm">{{$t('deleteUserBtn')}}</el-button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <el-dialog v-model="pwdShow" :title="$t('changePassword')" width="360">
+          <div class="update-pwd">
+            <el-input type="password" show-password :placeholder="$t('newPassword')" v-model="form.password" autocomplete="off" @keyup.enter="submitPwd"/>
+            <el-input type="password" show-password :placeholder="$t('confirmPassword')" v-model="form.newPwd" autocomplete="off" @keyup.enter="submitPwd"/>
+            <el-button type="primary" :loading="setPwdLoading" @click="submitPwd">{{$t('save')}}</el-button>
+          </div>
+        </el-dialog>
+
+        <el-dialog v-model="mcpCreateShow" :title="$t('mcpCreateToken')" width="380">
+          <div class="update-pwd">
+            <el-input v-model="mcpTokenName" :placeholder="$t('mcpTokenNamePlaceholder')" @keyup.enter="confirmCreateMcpToken"/>
+            <el-button type="primary" :loading="mcpLoading" @click="confirmCreateMcpToken">{{$t('confirm')}}</el-button>
+          </div>
+        </el-dialog>
+
+        <el-dialog v-model="mcpResultShow" :title="$t('mcpTokenCreatedTitle')" width="520">
+          <div class="mcp-result-body">
+            <div class="mcp-once-tip">{{$t('mcpTokenOnceTip')}}</div>
+            <div class="mcp-token-box">
+              <code>{{ createdMcpToken }}</code>
+              <el-button size="small" type="primary" plain @click="copyText(createdMcpToken)">{{$t('copy')}}</el-button>
+            </div>
+            <pre class="mcp-json-code">{{ createdMcpConfigJson }}</pre>
+            <el-button type="primary" style="width: 100%" @click="copyText(createdMcpConfigJson)">{{$t('mcpCopyConfig')}}</el-button>
+          </div>
+        </el-dialog>
       </div>
-      <div class="item setting-row">
-        <div>{{$t('emailAccount')}}</div>
-        <div>{{ userStore.user.email }}</div>
-      </div>
-      <div class="item setting-row">
-        <div>{{$t('password')}}</div>
-        <div>
-          <el-button type="primary" @click="pwdShow = true">{{$t('changePwdBtn')}}</el-button>
-        </div>
-      </div>
-    </div>
-    <div class="language">
-      <div class="title">{{$t('language')}}</div>
-      <div class="language-row setting-row">
-        <div>{{$t('preferredLanguage')}}</div>
-        <el-select
-            :model-value="langSelect"
-            class="language-select"
-            placeholder="Select"
-            @change="changeLang"
-        >
-          <el-option label="中文" value="zh" @pointerdown.prevent.stop="changeLang('zh')"/>
-          <el-option label="English" value="en" @pointerdown.prevent.stop="changeLang('en')"/>
-        </el-select>
-      </div>
-    </div>
-    <div class="preference-item">
-      <div class="title" id="theme-label">{{$t('themeStyle')}}</div>
-      <ThemeSelector/>
-    </div>
-    <div class="preference-item">
-      <div class="title">{{$t('pushTitle')}}</div>
-      <div class="language-row setting-row">
-        <div>{{$t('pushNewMail')}}</div>
-        <div>
-          <el-switch
-              :model-value="pushState === PUSH_STATE.ON"
-              :loading="pushLoading"
-              :disabled="pushDisabled"
-              @change="changePush"
-          />
-        </div>
-      </div>
-      <div class="push-tip">{{ pushTip }}</div>
-    </div>
-    <div class="preference-item">
-      <div class="title">{{$t('noticeTitle')}}</div>
-      <div class="language-row setting-row">
-        <div>{{$t('noticeInfo')}}</div>
-        <div>
-          <el-button @click="uiStore.showNotice()">{{$t('viewNotice')}}</el-button>
-        </div>
-      </div>
-    </div>
-    <div class="del-email" v-perm="'my:delete'">
-      <div class="title">{{$t('deleteUser')}}</div>
-      <div style="color: var(--regular-text-color);">
-        {{$t('delAccountMsg')}}
-      </div>
-      <div>
-        <el-button type="primary" @click="deleteConfirm">{{$t('deleteUserBtn')}}</el-button>
-      </div>
-    </div>
-    <el-dialog v-model="pwdShow" :title="$t('changePassword')" width="340">
-      <div class="update-pwd">
-        <el-input type="password" :placeholder="$t('newPassword')" v-model="form.password" autocomplete="off" @keyup.enter="submitPwd"/>
-        <el-input type="password" :placeholder="$t('confirmPassword')" v-model="form.newPwd" autocomplete="off" @keyup.enter="submitPwd"/>
-        <el-button type="primary" :loading="setPwdLoading" @click="submitPwd">{{$t('save')}}</el-button>
-      </div>
-    </el-dialog>
-  </div>
     </el-scrollbar>
   </div>
 </template>
 <script setup>
-import {computed, onMounted, reactive, ref, defineOptions} from 'vue'
-import {resetPassword, userDelete} from "@/request/my.js";
+import {computed, onMounted, reactive, ref, watch, defineOptions} from 'vue'
+import {Icon} from "@iconify/vue";
+import {resetPassword, userDelete, setAvatar, deleteAvatar, mcpTokenList, mcpTokenCreate, mcpTokenDelete} from "@/request/my.js";
+import {cvtR2Url} from "@/utils/convert.js";
 import {useUserStore} from "@/store/user.js";
 import router from "@/router/index.js";
 import {accountSetName} from "@/request/account.js";
@@ -107,6 +272,8 @@ import {useSettingStore} from "@/store/setting.js";
 import {useUiStore} from "@/store/ui.js";
 import ThemeSelector from "@/components/theme-selector/index.vue";
 import {PUSH_STATE, clearLocalPush, disablePush, enablePush, getPushState} from "@/push/push.js";
+import {passkeyList, passkeyRegisterOptions, passkeyRegisterVerify, passkeyDelete} from "@/request/passkey.js";
+import {isPasskeySupported, createPasskeyCredential, getDefaultPasskeyName} from "@/utils/passkey.js";
 
 const { t } = useI18n()
 const accountStore = useAccountStore()
@@ -117,6 +284,105 @@ const setPwdLoading = ref(false)
 const setNameShow = ref(false)
 const accountName = ref(null)
 const langSelect = ref(settingStore.lang)
+const avatarInputRef = ref(null)
+const avatarLoading = ref(false)
+
+const avatarLoadError = ref(false)
+const userAvatarUrl = computed(() => {
+  return userStore.user.avatar ? cvtR2Url(userStore.user.avatar) : ''
+})
+watch(userAvatarUrl, () => {
+  avatarLoadError.value = false
+})
+
+function formatInitial(email) {
+  return email ? email[0].toUpperCase() : ''
+}
+
+function triggerAvatarSelect() {
+  if (avatarLoading.value) return
+  avatarInputRef.value?.click()
+}
+
+function compressAvatar(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onerror = () => reject(new Error('read failed'))
+    reader.onload = () => {
+      const img = new Image()
+      img.onerror = () => reject(new Error('image decode failed'))
+      img.onload = () => {
+        const size = 256
+        const side = Math.min(img.naturalWidth || img.width, img.naturalHeight || img.height)
+        const sx = Math.floor(((img.naturalWidth || img.width) - side) / 2)
+        const sy = Math.floor(((img.naturalHeight || img.height) - side) / 2)
+        const canvas = document.createElement('canvas')
+        canvas.width = size
+        canvas.height = size
+        const ctx = canvas.getContext('2d')
+        ctx.imageSmoothingEnabled = true
+        ctx.imageSmoothingQuality = 'high'
+        ctx.drawImage(img, sx, sy, side, side, 0, 0, size, size)
+        let dataUrl = canvas.toDataURL('image/webp', 0.82)
+        if (!dataUrl.startsWith('data:image/webp')) {
+          dataUrl = canvas.toDataURL('image/jpeg', 0.85)
+        }
+        resolve(dataUrl)
+      }
+      img.src = reader.result
+    }
+    reader.readAsDataURL(file)
+  })
+}
+
+async function onAvatarChange(event) {
+  const file = event.target.files?.[0]
+  event.target.value = ''
+  if (!file) return
+  if (!file.type.startsWith('image/')) {
+    ElMessage({
+      message: t('avatarInvalidType'),
+      type: 'warning',
+      plain: true,
+    })
+    return
+  }
+  avatarLoading.value = true
+  try {
+    const compressed = await compressAvatar(file)
+    const avatarKey = await setAvatar(compressed)
+    userStore.user.avatar = avatarKey
+    ElMessage({
+      message: t('saveSuccessMsg'),
+      type: 'success',
+      plain: true,
+    })
+  } catch (e) {
+    ElMessage({
+      message: t('avatarUploadFail'),
+      type: 'error',
+      plain: true,
+    })
+  } finally {
+    avatarLoading.value = false
+  }
+}
+
+async function removeAvatar() {
+  if (avatarLoading.value) return
+  avatarLoading.value = true
+  try {
+    await deleteAvatar()
+    userStore.user.avatar = ''
+    ElMessage({
+      message: t('saveSuccessMsg'),
+      type: 'success',
+      plain: true,
+    })
+  } finally {
+    avatarLoading.value = false
+  }
+}
 
 defineOptions({
   name: 'setting'
@@ -125,6 +391,174 @@ defineOptions({
 // 新邮件通知（Web Push）。状态为空表示还在检测。
 const pushState = ref('')
 const pushLoading = ref(false)
+const passkeySupported = isPasskeySupported()
+const passkeys = ref([])
+const passkeyLoading = ref(false)
+const passkeyDeletingId = ref(null)
+
+const mcpTokens = ref([])
+const mcpLoading = ref(false)
+const mcpDeletingId = ref(null)
+const mcpCreateShow = ref(false)
+const mcpTokenName = ref('')
+const mcpResultShow = ref(false)
+const createdMcpToken = ref('')
+
+const mcpEndpointUrl = computed(() => {
+  const base = import.meta.env.VITE_BASE_URL || '/api'
+  if (base.startsWith('http://') || base.startsWith('https://')) {
+    return base.replace(/\/$/, '') + '/mcp'
+  }
+  return `${window.location.origin}${base.replace(/\/$/, '')}/mcp`
+})
+
+const createdMcpConfigJson = computed(() => JSON.stringify({
+  mcpServers: {
+    dovailo: {
+      url: mcpEndpointUrl.value,
+      headers: {
+        Authorization: `Bearer ${createdMcpToken.value}`
+      }
+    }
+  }
+}, null, 2))
+
+async function copyText(text) {
+  try {
+    await navigator.clipboard.writeText(text)
+    ElMessage({
+      message: t('copySuccessMsg'),
+      type: 'success',
+      plain: true,
+    })
+  } catch {
+    ElMessage({
+      message: t('copyFailMsg'),
+      type: 'error',
+      plain: true,
+    })
+  }
+}
+
+async function loadMcpTokens() {
+  try {
+    mcpTokens.value = await mcpTokenList() || []
+  } catch {
+    mcpTokens.value = []
+  }
+}
+
+function openCreateMcpToken() {
+  mcpTokenName.value = ''
+  mcpCreateShow.value = true
+}
+
+async function confirmCreateMcpToken() {
+  if (mcpLoading.value) return
+  mcpLoading.value = true
+  try {
+    const res = await mcpTokenCreate(mcpTokenName.value.trim() || 'AI MCP')
+    createdMcpToken.value = res.token
+    mcpTokens.value.unshift({
+      tokenId: res.tokenId,
+      name: res.name,
+      tokenPrefix: res.tokenPrefix,
+      createTime: res.createTime,
+      lastUsedTime: res.lastUsedTime
+    })
+    mcpCreateShow.value = false
+    mcpResultShow.value = true
+  } finally {
+    mcpLoading.value = false
+  }
+}
+
+function removeMcpToken(item) {
+  ElMessageBox.confirm(t('mcpDeleteConfirm'), {
+    confirmButtonText: t('confirm'),
+    cancelButtonText: t('cancel'),
+    type: 'warning',
+  }).then(async () => {
+    mcpDeletingId.value = item.tokenId
+    try {
+      await mcpTokenDelete(item.tokenId)
+      mcpTokens.value = mcpTokens.value.filter(tItem => tItem.tokenId !== item.tokenId)
+      ElMessage({
+        message: t('mcpDeleteSuccess'),
+        type: 'success',
+        plain: true,
+      })
+    } finally {
+      mcpDeletingId.value = null
+    }
+  }).catch(() => {})
+}
+
+async function loadPasskeys() {
+  try {
+    passkeys.value = await passkeyList() || []
+  } catch {
+    passkeys.value = []
+  }
+}
+
+async function addPasskey() {
+  if (!passkeySupported || passkeyLoading.value) return
+  passkeyLoading.value = true
+  try {
+    const { challengeId, publicKey } = await passkeyRegisterOptions()
+    const credential = await createPasskeyCredential(publicKey)
+    const created = await passkeyRegisterVerify({
+      challengeId,
+      credential,
+      name: getDefaultPasskeyName()
+    })
+    passkeys.value.unshift(created)
+    ElMessage({
+      message: t('passkeyAddSuccess'),
+      type: 'success',
+      plain: true,
+    })
+  } catch (e) {
+    const isCancel = e?.name === 'NotAllowedError' || e?.name === 'AbortError'
+    if (isCancel) {
+      ElMessage({
+        message: t('passkeyCancelled'),
+        type: 'info',
+        plain: true,
+      })
+    } else if (!e?.code) {
+      ElMessage({
+        message: t('passkeyFailed'),
+        type: 'error',
+        plain: true,
+      })
+    }
+  } finally {
+    passkeyLoading.value = false
+  }
+}
+
+function removePasskey(item) {
+  ElMessageBox.confirm(t('passkeyDeleteConfirm'), {
+    confirmButtonText: t('confirm'),
+    cancelButtonText: t('cancel'),
+    type: 'warning',
+  }).then(async () => {
+    passkeyDeletingId.value = item.passkeyId
+    try {
+      await passkeyDelete(item.passkeyId)
+      passkeys.value = passkeys.value.filter(p => p.passkeyId !== item.passkeyId)
+      ElMessage({
+        message: t('passkeyDeleteSuccess'),
+        type: 'success',
+        plain: true,
+      })
+    } finally {
+      passkeyDeletingId.value = null
+    }
+  }).catch(() => {})
+}
 
 const pushDisabled = computed(() => ![PUSH_STATE.ON, PUSH_STATE.OFF].includes(pushState.value))
 
@@ -139,6 +573,8 @@ const pushTip = computed(() => {
 
 onMounted(async () => {
   pushState.value = await getPushState()
+  loadPasskeys()
+  loadMcpTokens()
 })
 
 // 不能在 enablePush 之前 await 任何东西：iOS 要求权限弹窗由点击直接触发。
@@ -306,117 +742,425 @@ function submitPwd() {
   min-height: 0;
   min-width: 0;
   overflow: hidden;
+  background: var(--settings-page-background);
 }
 
 .box {
-  padding: 40px 40px;
+  max-width: 860px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 24px 24px 44px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
 
   @media (max-width: 767px) {
-    padding: 30px 30px;
+    padding: 16px 14px 32px;
+    gap: 14px;
   }
+}
 
-  .update-pwd {
-    display: flex;
+.setting-card {
+  background: var(--el-bg-color);
+  border: 1px solid var(--light-border-color);
+  border-radius: 16px;
+  box-shadow: 0 4px 18px -8px rgba(15, 23, 42, 0.06);
+  overflow: hidden;
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 15px 22px;
+  border-bottom: 1px solid var(--light-border-color);
+
+  @media (max-width: 767px) {
+    padding: 14px 16px;
+  }
+}
+
+.card-heading {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.card-icon {
+  color: var(--el-color-primary);
+  flex-shrink: 0;
+}
+
+.title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--el-text-color-primary);
+  letter-spacing: -0.01em;
+}
+
+.card-body {
+  padding: 6px 22px 18px;
+  display: flex;
+  flex-direction: column;
+
+  @media (max-width: 767px) {
+    padding: 6px 16px 16px;
+  }
+}
+
+/* 个人资料头栏 */
+.profile-hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 0 18px;
+  border-bottom: 1px solid var(--light-border-color);
+
+  @media (max-width: 600px) {
     flex-direction: column;
-    gap: 15px;
-  }
-
-  .title {
-    font-size: 18px;
-    font-weight: bold;
-  }
-
-  .container {
-    font-size: 14px;
-    display: grid;
-    gap: 20px;
-    margin-bottom: 40px;
-
-    .item {
-      position: relative;
-      .user-name {
-        display: grid;
-        grid-template-columns: minmax(0, auto) max-content;
-        justify-content: start;
-        align-items: center;
-        span:first-child {
-          min-width: 0;
-          overflow: hidden;
-          white-space: nowrap;
-          text-overflow: ellipsis;
-        }
-      }
-
-      .edit-name-input {
-        position: absolute;
-        bottom: -6px;
-        .el-input {
-          width: min(200px,calc(100vw - 222px));
-        }
-      }
-
-      .edit-name {
-        color: #4dabff;
-        padding-left: 10px;
-        white-space: nowrap;
-        cursor: pointer;
-      }
-
-    }
-  }
-
-  .preference-item,
-  .language {
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-    margin-bottom: 40px;
     align-items: flex-start;
+  }
+}
 
+.profile-identity {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+  flex: 1;
+}
+
+.setting-avatar {
+  position: relative;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  overflow: hidden;
+  flex-shrink: 0;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--el-color-primary);
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.16), rgba(99, 102, 241, 0.18));
+  border: 2px solid rgba(37, 99, 235, 0.22);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+
+  &:hover {
+    transform: scale(1.03);
+    box-shadow: 0 8px 20px -6px rgba(37, 99, 235, 0.35);
+
+    .avatar-hover-mask {
+      opacity: 1;
+    }
   }
 
-  .setting-row {
+  img {
     width: 100%;
-    display: grid;
-    grid-template-columns: 120px 220px;
-    align-items: center;
-    column-gap: 110px;
-    font-size: 14px;
-
-    > div:first-child {
-      font-weight: bold;
-      min-width: 0;
-      text-align: left;
-    }
-
-    > div:last-child {
-      min-width: 0;
-      overflow: hidden;
-      text-align: left;
-    }
-
-    @media (max-width: 767px) {
-      grid-template-columns: 120px minmax(0, 1fr);
-      column-gap: 24px;
-    }
+    height: 100%;
+    object-fit: cover;
+    display: block;
   }
+}
 
-  .push-tip {
-    font-size: 13px;
-    line-height: 1.6;
-    color: var(--secondary-text-color);
-  }
+.avatar-hover-mask {
+  position: absolute;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.45);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
 
-  .language-select {
-    width: 110px;
-    max-width: 100%;
-  }
+.identity-text {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
 
-  .del-email {
-    font-size: 14px;
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
+.identity-name-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.identity-name {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--el-text-color-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 260px;
+}
+
+.name-input {
+  width: 170px;
+}
+
+.inline-edit-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--el-color-primary);
+  background: rgba(37, 99, 235, 0.08);
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+
+  &:hover {
+    background: rgba(37, 99, 235, 0.15);
   }
+}
+
+.identity-email {
+  font-size: 13px;
+  color: var(--secondary-text-color);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.avatar-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.avatar-file-input {
+  display: none;
+}
+
+/* 通用设置行 */
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 15px 0;
+  border-bottom: 1px solid var(--light-border-color);
+
+  &:last-child {
+    border-bottom: none;
+    padding-bottom: 2px;
+  }
+}
+
+.row-meta {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.row-label {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--el-text-color-primary);
+}
+
+.row-desc {
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--secondary-text-color);
+}
+
+.row-action {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+}
+
+.language-select {
+  width: 120px;
+}
+
+.theme-block {
+  padding-top: 15px;
+}
+
+/* 通行密钥 */
+.section-desc {
+  padding-top: 12px;
+  margin-bottom: 14px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--secondary-text-color);
+}
+
+.passkey-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.passkey-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--extra-light-fill);
+  border: 1px solid var(--light-border-color);
+}
+
+.passkey-badge {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--el-color-primary);
+  background: rgba(37, 99, 235, 0.1);
+  flex-shrink: 0;
+}
+
+.passkey-info {
+  min-width: 0;
+  flex: 1;
+}
+
+.passkey-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--el-text-color-primary);
+}
+
+.passkey-meta {
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--secondary-text-color);
+}
+
+.passkey-empty-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 18px 16px;
+  border-radius: 12px;
+  border: 1px dashed var(--light-border-color);
+  background: var(--extra-light-fill);
+  color: var(--secondary-text-color);
+  font-size: 13px;
+}
+
+/* 危险操作卡片 */
+.danger-card {
+  border-color: rgba(239, 68, 68, 0.25);
+}
+
+.danger-icon,
+.danger-title {
+  color: #ef4444;
+}
+
+.danger-desc {
+  color: var(--regular-text-color);
+}
+
+.update-pwd {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* AI MCP 接入 */
+.mcp-endpoint-box {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--extra-light-fill);
+  border: 1px solid var(--light-border-color);
+  flex-wrap: wrap;
+}
+
+.mcp-endpoint-label {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--regular-text-color);
+  flex-shrink: 0;
+}
+
+.mcp-endpoint-url {
+  flex: 1;
+  min-width: 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 12.5px;
+  color: var(--el-color-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mcp-prefix {
+  margin-left: 8px;
+  padding: 1px 6px;
+  border-radius: 5px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--secondary-text-color);
+  background: var(--base-fill);
+}
+
+.mcp-result-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.mcp-once-tip {
+  font-size: 13px;
+  color: #d97706;
+  line-height: 1.5;
+}
+
+.mcp-token-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--extra-light-fill);
+  border: 1px solid var(--light-border-color);
+
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 12.5px;
+    word-break: break-all;
+    color: var(--el-text-color-primary);
+  }
+}
+
+.mcp-json-code {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: #0f172a;
+  color: #e2e8f0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 12px;
+  line-height: 1.55;
+  overflow-x: auto;
 }
 </style>

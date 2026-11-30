@@ -8,7 +8,7 @@
         <div class="card-grid">
           <!-- Basic Settings Card -->
           <div class="settings-card">
-            <div class="card-title">{{ $t('websiteSetting') }}</div>
+            <div class="card-title"><Icon class="card-icon" icon="fluent:settings-24-regular" width="18" height="18"/><span>{{ $t('websiteSetting') }}</span></div>
             <div class="card-content">
               <div class="setting-item">
                 <div><span>{{ $t('websiteReg') }}</span></div>
@@ -88,7 +88,7 @@
 
           <!-- Personalization Settings Card -->
           <div class="settings-card">
-            <div class="card-title">{{ $t('customization') }}</div>
+            <div class="card-title"><Icon class="card-icon" icon="fluent:paint-brush-24-regular" width="18" height="18"/><span>{{ $t('customization') }}</span></div>
             <div class="card-content">
               <div class="setting-item">
                 <div class="title-item"><span>{{ $t('websiteTitle') }}</span></div>
@@ -104,6 +104,14 @@
                 <div>
                   <el-input-number size="small" v-model="loginOpacity" @change="opacityChange" :precision="2"
                                    :step="0.01" :max="1" :min="0"/>
+                </div>
+              </div>
+              <div class="setting-item">
+                <div class="title-item"><span>{{ $t('loginPageUi') }}</span></div>
+                <div class="forward">
+                  <el-button class="opt-button" size="small" type="primary" @click="openLoginUiSetting">
+                    <Icon icon="fluent:settings-48-regular" width="18" height="18"/>
+                  </el-button>
                 </div>
               </div>
               <div class="setting-item personalized">
@@ -137,7 +145,7 @@
 
           <!-- Email Sending Settings Card -->
           <div class="settings-card">
-            <div class="card-title">{{ $t('emailSetting') }}</div>
+            <div class="card-title"><Icon class="card-icon" icon="fluent:mail-24-regular" width="18" height="18"/><span>{{ $t('emailSetting') }}</span></div>
             <div class="card-content">
               <div class="setting-item">
                 <div><span>{{ $t('receiveEmail') }}</span></div>
@@ -221,7 +229,7 @@
           </div>
 
           <div class="settings-card">
-            <div class="card-title">{{ $t('emailPush') }}</div>
+            <div class="card-title"><Icon class="card-icon" icon="fluent:alert-24-regular" width="18" height="18"/><span>{{ $t('emailPush') }}</span></div>
             <div class="card-content">
               <div class="setting-item">
                 <div><span>{{ $t('tgBot') }}</span></div>
@@ -264,7 +272,7 @@
 
           <!-- Object Storage Card -->
           <div class="settings-card">
-            <div class="card-title">{{ $t('oss') }}</div>
+            <div class="card-title"><Icon class="card-icon" icon="fluent:cloud-24-regular" width="18" height="18"/><span>{{ $t('oss') }}</span></div>
             <div class="card-content">
               <div class="setting-item">
                 <div>
@@ -291,7 +299,7 @@
 
           <!-- Turnstile Verification Card -->
           <div class="settings-card">
-            <div class="card-title">{{ $t('turnstileSetting') }}</div>
+            <div class="card-title"><Icon class="card-icon" icon="fluent:shield-checkmark-24-regular" width="18" height="18"/><span>{{ $t('turnstileSetting') }}</span></div>
             <div class="card-content">
               <div class="setting-item">
                 <div><span>{{ $t('signUpVerification') }}</span></div>
@@ -353,7 +361,7 @@
           </div>
 
           <div class="settings-card">
-            <div class="card-title">{{ $t('noticeTitle') }}</div>
+            <div class="card-title"><Icon class="card-icon" icon="fluent:megaphone-24-regular" width="18" height="18"/><span>{{ $t('noticeTitle') }}</span></div>
             <div class="card-content">
               <div class="setting-item">
                 <div><span>{{ $t('noticePopup') }}</span></div>
@@ -376,7 +384,7 @@
           </div>
 
           <div class="settings-card">
-            <div class="card-title">Workers AI</div>
+            <div class="card-title"><Icon class="card-icon" icon="fluent:sparkle-24-regular" width="18" height="18"/><span>Workers AI</span></div>
             <div class="card-content">
               <div class="setting-item">
                 <div><span>{{ $t('codeRecognition') }}</span></div>
@@ -398,7 +406,7 @@
 
           <!-- OAuth Login Card -->
           <div class="settings-card">
-            <div class="card-title">{{ $t('oauthLogin') }}</div>
+            <div class="card-title"><Icon class="card-icon" icon="fluent:key-24-regular" width="18" height="18"/><span>{{ $t('oauthLogin') }}</span></div>
             <div class="card-content">
               <div class="setting-item" v-for="p in oauthPlatforms" :key="p.key">
                 <div>
@@ -417,12 +425,12 @@
           </div>
 
           <div class="settings-card about">
-            <div class="card-title">{{ $t('about') }}</div>
+            <div class="card-title"><Icon class="card-icon" icon="fluent:info-24-regular" width="18" height="18"/><span>{{ $t('about') }}</span></div>
             <div class="card-content">
               <div class="concerning-item">
                 <span>{{ $t('version') }} :</span>
                 <el-badge is-dot :hidden="!hasUpdate">
-                  <el-button @click="jump('https://github.com/XMing673/Kite-Mail/releases')">
+                  <el-button @click="jump('https://github.com/Dovailo/Dovailo/releases')">
                     {{ currentVersion }}
                     <template #icon>
                       <Icon icon="qlementine-icons:version-control-16" style="font-size: 20px" color="#1890FF"/>
@@ -433,7 +441,7 @@
               <div class="concerning-item">
                 <span>{{ $t('community') }} : </span>
                 <div class="community">
-                  <el-button @click="jump('https://github.com/XMing673/Kite-Mail')">
+                  <el-button @click="jump('https://github.com/Dovailo/Dovailo')">
                     Github
                     <template #icon>
                       <Icon icon="codicon:github-inverted" width="22" height="22"/>
@@ -476,6 +484,66 @@
           <el-input type="text" :placeholder="$t('websiteTitle')" v-model="editTitle" @keyup.enter="saveTitle"/>
           <el-button type="primary" :loading="settingLoading" @click="saveTitle">{{ $t('save') }}</el-button>
         </form>
+      </el-dialog>
+      <el-dialog v-model="loginUiShow" :title="$t('loginPageUi')" width="460" class="login-ui-dialog">
+        <div class="login-ui-form">
+          <div class="login-ui-row">
+            <span class="login-ui-label">{{ $t('loginUiLayout') }}</span>
+            <el-radio-group v-model="loginUiForm.layout" size="small">
+              <el-radio-button value="split">{{ $t('loginUiSplit') }}</el-radio-button>
+              <el-radio-button value="center">{{ $t('loginUiCenter') }}</el-radio-button>
+            </el-radio-group>
+          </div>
+          <div class="login-ui-row">
+            <span class="login-ui-label">{{ $t('loginUiAnimation') }}</span>
+            <el-radio-group v-model="loginUiForm.animation" size="small">
+              <el-radio-button value="dove">{{ $t('loginUiAnimDove') }}</el-radio-button>
+              <el-radio-button value="aurora">{{ $t('loginUiAnimAurora') }}</el-radio-button>
+              <el-radio-button value="minimal">{{ $t('loginUiAnimMinimal') }}</el-radio-button>
+            </el-radio-group>
+          </div>
+          <div class="login-ui-row">
+            <span class="login-ui-label">{{ $t('loginUiCardStyle') }}</span>
+            <el-radio-group v-model="loginUiForm.cardStyle" size="small">
+              <el-radio-button value="glass">{{ $t('loginUiCardGlass') }}</el-radio-button>
+              <el-radio-button value="solid">{{ $t('loginUiCardSolid') }}</el-radio-button>
+            </el-radio-group>
+          </div>
+          <template v-if="loginUiForm.layout === 'split'">
+            <div class="login-ui-row">
+              <span class="login-ui-label">{{ $t('loginUiShowBrand') }}</span>
+              <el-switch v-model="loginUiForm.showBrand"/>
+            </div>
+            <template v-if="loginUiForm.showBrand">
+              <div class="login-ui-field">
+                <span class="login-ui-label">{{ $t('loginUiBrandTitle') }}</span>
+                <el-input v-model="loginUiForm.brandTitle" :placeholder="$t('loginUiBrandTitlePlaceholder')" clearable/>
+              </div>
+              <div class="login-ui-field">
+                <span class="login-ui-label">{{ $t('loginUiBrandTagline') }}</span>
+                <el-input v-model="loginUiForm.brandTagline" :placeholder="$t('loginUiBrandTaglinePlaceholder')" clearable/>
+              </div>
+              <div class="login-ui-row">
+                <span class="login-ui-label">{{ $t('loginUiShowFeatures') }}</span>
+                <el-switch v-model="loginUiForm.showFeatures"/>
+              </div>
+              <div class="login-ui-field" v-if="loginUiForm.showFeatures">
+                <el-input
+                    v-model="loginUiForm.featuresText"
+                    type="textarea"
+                    :rows="3"
+                    :placeholder="$t('loginUiFeaturesPlaceholder')"
+                />
+              </div>
+            </template>
+          </template>
+        </div>
+        <template #footer>
+          <div class="login-ui-footer">
+            <el-button @click="resetLoginUi">{{ $t('resetDefault') }}</el-button>
+            <el-button type="primary" :loading="settingLoading" @click="saveLoginUi">{{ $t('save') }}</el-button>
+          </div>
+        </template>
       </el-dialog>
       <el-dialog v-model="resendTokenFormShow" :title="$t('resendToken')" width="340" @closed="cleanResendTokenForm">
         <form @submit.prevent>
@@ -921,7 +989,7 @@ defineOptions({
   name: 'sys-setting'
 })
 
-const currentVersion = 'v3.5.1'
+const currentVersion = 'v3.7.0'
 const hasUpdate = ref(false)
 let getUpdateErrorCount = 1;
 const {t, locale} = useI18n();
@@ -932,6 +1000,17 @@ const localUpShow = ref(false)
 const accountStore = useAccountStore();
 const userStore = useUserStore();
 const editTitleShow = ref(false)
+const loginUiShow = ref(false)
+const loginUiForm = reactive({
+  layout: 'split',
+  animation: 'dove',
+  cardStyle: 'glass',
+  showBrand: true,
+  brandTitle: '',
+  brandTagline: '',
+  showFeatures: false,
+  featuresText: ''
+})
 const resendTokenFormShow = ref(false)
 const blackFormShow = ref(false)
 const autoCleanShow = ref(false)
@@ -1135,7 +1214,7 @@ const resendList = computed(() => {
 
 function getUpdate() {
   if (getUpdateErrorCount > 5 || !getUpdateErrorCount) return
-  axios.get('https://api.github.com/repos/XMing673/Kite-Mail/releases/latest').then(({data}) => {
+  axios.get('https://api.github.com/repos/Dovailo/Dovailo/releases/latest').then(({data}) => {
     hasUpdate.value = data.name !== currentVersion
     getUpdateErrorCount = 0
   }).catch(e => {
@@ -1189,6 +1268,56 @@ function openTgSetting() {
     tgChatId.value.push(...list)
   }
   tgSettingShow.value = true
+}
+
+function openLoginUiSetting() {
+  const raw = setting.value.loginUi
+  let cfg = {}
+  if (raw && typeof raw === 'object') {
+    cfg = raw
+  } else if (typeof raw === 'string') {
+    try { cfg = JSON.parse(raw) || {} } catch { cfg = {} }
+  }
+  loginUiForm.layout = cfg.layout === 'center' ? 'center' : 'split'
+  loginUiForm.animation = ['dove', 'aurora', 'minimal'].includes(cfg.animation) ? cfg.animation : 'dove'
+  loginUiForm.cardStyle = cfg.cardStyle === 'solid' ? 'solid' : 'glass'
+  loginUiForm.showBrand = cfg.showBrand !== false
+  loginUiForm.brandTitle = cfg.brandTitle || ''
+  loginUiForm.brandTagline = cfg.brandTagline || ''
+  loginUiForm.showFeatures = Boolean(cfg.showFeatures)
+  loginUiForm.featuresText = Array.isArray(cfg.features) ? cfg.features.join('\n') : ''
+  loginUiShow.value = true
+}
+
+function resetLoginUi() {
+  loginUiForm.layout = 'split'
+  loginUiForm.animation = 'dove'
+  loginUiForm.cardStyle = 'glass'
+  loginUiForm.showBrand = true
+  loginUiForm.brandTitle = ''
+  loginUiForm.brandTagline = ''
+  loginUiForm.showFeatures = false
+  loginUiForm.featuresText = ''
+}
+
+function saveLoginUi() {
+  const features = loginUiForm.featuresText
+      .split('\n')
+      .map(item => item.trim())
+      .filter(Boolean)
+  const payload = {
+    layout: loginUiForm.layout,
+    animation: loginUiForm.animation,
+    cardStyle: loginUiForm.cardStyle,
+    showBrand: loginUiForm.showBrand,
+    brandTitle: loginUiForm.brandTitle.trim(),
+    showFeatures: loginUiForm.showFeatures,
+    features
+  }
+  if (loginUiForm.brandTagline.trim()) {
+    payload.brandTagline = loginUiForm.brandTagline.trim()
+  }
+  editSetting({loginUi: payload})
 }
 
 function openNoticePopupSetting() {
@@ -1685,6 +1814,7 @@ function editSetting(settingForm, refreshStatus = true) {
       getSettings()
     }
     editTitleShow.value = false
+    loginUiShow.value = false
     resendTokenFormShow.value = false
     turnstileShow.value = false
     tgSettingShow.value = false
@@ -1760,19 +1890,19 @@ function editSetting(settingForm, refreshStatus = true) {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 20px;
-  gap: 20px;
-  @media (max-width: 1023px) {
-    gap: 15px;
-    padding: 15px;
+  padding: 24px 24px 44px;
+  gap: 18px;
+  @media (max-width: 767px) {
+    gap: 14px;
+    padding: 16px 14px 32px;
   }
 }
 
 .background {
   width: 249px;
   height: 140px;
-  border-radius: 4px;
-  border: 1px solid var(--light-border);
+  border-radius: 10px;
+  border: 1px solid var(--light-border-color);
   @media (max-width: 500px) {
     width: 160px;
     height: 90px;
@@ -1791,44 +1921,74 @@ function editSetting(settingForm, refreshStatus = true) {
 
 .settings-card {
   background-color: var(--el-bg-color);
-  border-radius: 6px;
-  border: 1px solid var(--el-border-color);
-  transition: all 300ms;
+  border-radius: 16px;
+  border: 1px solid var(--light-border-color);
+  box-shadow: 0 4px 18px -8px rgba(15, 23, 42, 0.06);
+  transition: all 250ms ease;
   overflow: hidden;
-  max-width: 900px;
+  max-width: 812px;
   width: 100%;
 }
 
-
 .card-title {
+  display: flex;
+  align-items: center;
+  gap: 9px;
   font-size: 15px;
-  font-weight: bold;
-  padding: 15px 20px 12px;
-  border-bottom: 1px solid var(--el-border-color);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--el-text-color-primary);
+  padding: 15px 22px;
+  border-bottom: 1px solid var(--light-border-color);
+
+  @media (max-width: 767px) {
+    padding: 14px 16px;
+  }
+}
+
+.card-icon {
+  color: var(--el-color-primary);
+  flex-shrink: 0;
 }
 
 .card-content {
-  padding: 20px;
+  padding: 6px 22px 16px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 0;
+
+  @media (max-width: 767px) {
+    padding: 6px 16px 14px;
+  }
 }
 
 .setting-item {
   display: grid;
   grid-template-columns: auto 1fr;
-  gap: 10px;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--light-border-color);
   font-weight: normal;
+
+  &:last-child {
+    border-bottom: none;
+    padding-bottom: 2px;
+  }
 
   > div:first-child {
     display: flex;
     align-items: center;
-    gap: 5px;
+    gap: 6px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--el-text-color-primary);
   }
 
   > div:last-child {
     display: grid;
     grid-template-columns: 1fr auto;
+    align-items: center;
     justify-items: flex-end;
     font-weight: normal;
   }
@@ -2225,6 +2385,37 @@ form .el-button {
 
 :deep(.el-select__wrapper) {
   min-height: 28px;
+}
+
+.login-ui-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.login-ui-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.login-ui-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.login-ui-label {
+  font-size: 13.5px;
+  color: var(--el-text-color-regular);
+  flex-shrink: 0;
+}
+
+.login-ui-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
 }
 
 </style>

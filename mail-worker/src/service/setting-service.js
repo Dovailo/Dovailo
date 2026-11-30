@@ -13,9 +13,34 @@ import domainUtils from '../utils/domain-uitls';
 
 const settingService = {
 
+	async ensureLoginUiColumn(c) {
+		try {
+			await c.env.db.prepare(`ALTER TABLE setting ADD COLUMN login_ui TEXT NOT NULL DEFAULT '{}';`).run();
+		} catch (e) {
+			if (!String(e?.message || '').includes('duplicate column')) {
+				console.warn('ensureLoginUiColumn:', e?.message);
+			}
+		}
+	},
+
 	async refresh(c) {
-		const settingRow = await orm(c).select().from(setting).get();
+		let settingRow;
+		try {
+			settingRow = await orm(c).select().from(setting).get();
+		} catch (e) {
+			if (String(e?.message || '').includes('no such column')) {
+				await this.ensureLoginUiColumn(c);
+				settingRow = await orm(c).select().from(setting).get();
+			} else {
+				throw e;
+			}
+		}
 		settingRow.resendTokens = JSON.parse(settingRow.resendTokens);
+		try {
+			settingRow.loginUi = settingRow.loginUi ? JSON.parse(settingRow.loginUi) : {};
+		} catch {
+			settingRow.loginUi = {};
+		}
 		settingRow.r2Domain = '';
 		c.set('setting', settingRow);
 		await c.env.kv.put(KvConst.SETTING, JSON.stringify(settingRow));
@@ -132,7 +157,22 @@ const settingService = {
 			params.autoRefresh = Number(params.autoRefresh) === 1 ? 1 : 2;
 		}
 
-		await orm(c).update(setting).set({ ...params }).returning().get();
+		if (params.loginUi !== undefined) {
+			params.loginUi = typeof params.loginUi === 'string'
+				? params.loginUi
+				: JSON.stringify(params.loginUi || {});
+		}
+
+		try {
+			await orm(c).update(setting).set({ ...params }).returning().get();
+		} catch (e) {
+			if (String(e?.message || '').includes('no such column')) {
+				await this.ensureLoginUiColumn(c);
+				await orm(c).update(setting).set({ ...params }).returning().get();
+			} else {
+				throw e;
+			}
+		}
 		await this.refresh(c);
 	},
 
@@ -227,7 +267,8 @@ const settingService = {
 			googleClientId: settingRow.googleClientId,
 			googleSwitch: settingRow.googleSwitch,
 			minEmailPrefix: settingRow.minEmailPrefix,
-			projectLink: settingRow.projectLink
+			projectLink: settingRow.projectLink,
+			loginUi: settingRow.loginUi || {}
 		};
 	},
 

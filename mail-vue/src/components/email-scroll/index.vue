@@ -1257,14 +1257,26 @@ function renderHighlight(value) {
       .code-tag {
         flex: 0 0 auto;
         max-width: 170px;
-        height: 20px;
+        height: 22px;
         line-height: 20px;
-        font-size: 14px;
-        color: var(--el-text-color-primary);
+        padding: 0 8px;
+        border-radius: 6px;
+        font-size: 12.5px;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        letter-spacing: 0.03em;
+        color: var(--el-color-primary);
+        background: rgba(37, 99, 235, 0.1);
+        border: 1px solid rgba(37, 99, 235, 0.18);
         overflow: hidden;
         white-space: nowrap;
         text-overflow: ellipsis;
         cursor: pointer;
+        transition: background-color 0.15s ease;
+
+        &:hover {
+          background: rgba(37, 99, 235, 0.16);
+        }
       }
 
       .subject-text {

@@ -21,6 +21,8 @@ import oauthService from "./oauth-service";
 import settingService from './setting-service';
 import starService from './star-service';
 import pushService from './push-service';
+import r2Service from './r2-service';
+import fileUtils from '../utils/file-utils';
 
 const userService = {
 
@@ -47,6 +49,7 @@ const userService = {
 		user.permKeys = permKeys;
 		user.role = roleRow;
 		user.type = userRow.type;
+		user.avatar = userRow.avatar && userRow.avatar !== 'avatar' ? userRow.avatar : '';
 
 		if (c.env.admin === userRow.email) {
 			user.role = constant.ADMIN_ROLE
@@ -66,6 +69,58 @@ const userService = {
 		}
 		const { salt, hash } = await cryptoUtils.hashPassword(password);
 		await orm(c).update(user).set({ password: hash, salt: salt }).where(eq(user.userId, userId)).run();
+	},
+
+	async ensureAvatarColumn(c) {
+		try {
+			await c.env.db.prepare(`ALTER TABLE user ADD COLUMN avatar TEXT NOT NULL DEFAULT '';`).run();
+		} catch (e) {
+			if (!String(e?.message || '').includes('duplicate column')) {
+				console.warn('ensureAvatarColumn:', e?.message);
+			}
+		}
+	},
+
+	async deleteAvatar(c, userId) {
+		await this.ensureAvatarColumn(c);
+		const userRow = await this.selectById(c, userId);
+		if (!userRow || !userRow.avatar || userRow.avatar === 'avatar') return;
+		if (!userRow.avatar.startsWith('http')) {
+			try {
+				await r2Service.delete(c, userRow.avatar);
+			} catch (e) {
+				console.warn('delete old avatar failed:', e?.message);
+			}
+		}
+		await orm(c).update(user).set({ avatar: '' }).where(eq(user.userId, userId)).run();
+	},
+
+	async setAvatar(c, params, userId) {
+		let { avatar } = params || {};
+		if (!avatar || typeof avatar !== 'string') {
+			throw new BizError('Invalid avatar');
+		}
+
+		await this.ensureAvatarColumn(c);
+		await this.deleteAvatar(c, userId);
+
+		if (!avatar.startsWith('http')) {
+			const file = fileUtils.base64ToFile(avatar);
+			const arrayBuffer = await file.arrayBuffer();
+			if (arrayBuffer.byteLength > 1024 * 1024) {
+				throw new BizError('Avatar file is too large');
+			}
+			const ext = fileUtils.getExtFileName(file.name) || '.webp';
+			avatar = constant.AVATAR_PREFIX + userId + '_' + await fileUtils.getBuffHash(arrayBuffer) + ext;
+			await r2Service.putObj(c, avatar, arrayBuffer, {
+				contentType: file.type || 'image/webp',
+				cacheControl: 'public, max-age=31536000, immutable',
+				contentDisposition: `inline; filename="avatar${ext}"`
+			});
+		}
+
+		await orm(c).update(user).set({ avatar }).where(eq(user.userId, userId)).run();
+		return avatar;
 	},
 
 	selectByEmail(c, email) {
