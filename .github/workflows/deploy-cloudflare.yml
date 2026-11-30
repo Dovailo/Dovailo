@@ -24,6 +24,7 @@ jobs:
       D1_DATABASE_ID: ${{ secrets.D1_DATABASE_ID || vars.D1_DATABASE_ID }}
       KV_NAMESPACE_ID: ${{ secrets.KV_NAMESPACE_ID || vars.KV_NAMESPACE_ID }}
       R2_BUCKET_NAME: ${{ secrets.R2_BUCKET_NAME || vars.R2_BUCKET_NAME }}
+      DISABLE_R2: ${{ secrets.DISABLE_R2 || vars.DISABLE_R2 || 'false' }}
       PROJECT_LINK: ${{ secrets.PROJECT_LINK || vars.PROJECT_LINK }}
       AI_MODEL: ${{ secrets.AI_MODEL || vars.AI_MODEL || '@cf/meta/llama-3.1-8b-instruct-fast' }}
       EMAIL: ${{ secrets.EMAIL || vars.EMAIL }}
@@ -95,10 +96,6 @@ jobs:
           
           CONFIG_FILE="wrangler-action.toml"
           
-          if [ -z "$R2_BUCKET_NAME" ]; then
-            sed -i '/\[\[r2_buckets\]\]/,/^$/d' "$CONFIG_FILE"
-          fi
-          
           if [ -z "$PROJECT_LINK" ]; then
             sed -i '/^project_link = /d' "$CONFIG_FILE"
           fi
@@ -120,7 +117,6 @@ jobs:
           sed -i "s|\"\${DOMAIN}\"|${DOMAIN}|g" "$CONFIG_FILE"
           sed -i "s|\${ADMIN}|${ADMIN}|g" "$CONFIG_FILE"
           sed -i "s|\${JWT_SECRET}|${JWT_SECRET}|g" "$CONFIG_FILE"
-          sed -i "s|\${R2_BUCKET_NAME}|${R2_BUCKET_NAME}|g" "$CONFIG_FILE"
           sed -i "s|\${PROJECT_LINK}|${PROJECT_LINK}|g" "$CONFIG_FILE"
           sed -i "s|\${ANALYSIS_CACHE}|${ANALYSIS_CACHE}|g" "$CONFIG_FILE"
           sed -i "s|\${AI_MODEL}|${AI_MODEL}|g" "$CONFIG_FILE"
@@ -205,6 +201,53 @@ jobs:
           
           sed -i "s|\${D1_DATABASE_ID}|$D1_ID|g" "$CONFIG_FILE"
           echo "✅ Setup completed."
+
+      - name: 🪣 Set up R2 bucket
+        working-directory: ./mail-worker
+        run: |
+          CONFIG_FILE="wrangler-action.toml"
+
+          if [ "$DISABLE_R2" = "true" ]; then
+            echo "ℹ️ DISABLE_R2=true, skipping R2 bucket binding."
+            sed -i '/\[\[r2_buckets\]\]/,/^$/d' "$CONFIG_FILE"
+            exit 0
+          fi
+
+          TARGET_BUCKET="${R2_BUCKET_NAME:-$NAME}"
+          TARGET_BUCKET=$(echo "$TARGET_BUCKET" | tr '[:upper:]' '[:lower:]' | sed -E 's/[^a-z0-9-]/-/g; s/^-+|-+$//g')
+          echo "🔍 Checking R2 bucket: $TARGET_BUCKET..."
+
+          set +e
+            R2_LIST=$(pnpm wrangler r2 bucket list 2>&1)
+            LIST_STATUS=$?
+          set -e
+
+          if [ $LIST_STATUS -ne 0 ]; then
+            echo "::warning:: R2 is not enabled or accessible on this Cloudflare account; continuing without R2 (using KV fallback)."
+            echo "$R2_LIST"
+            sed -i '/\[\[r2_buckets\]\]/,/^$/d' "$CONFIG_FILE"
+            exit 0
+          fi
+
+          if echo "$R2_LIST" | grep -Eq "(^|[[:space:]])${TARGET_BUCKET}([[:space:]]|$)"; then
+            echo "✅ R2 bucket $TARGET_BUCKET already exists."
+          else
+            echo "⚠️ R2 bucket $TARGET_BUCKET does not exist. Creating..."
+            set +e
+              CREATE_OUT=$(pnpm wrangler r2 bucket create "$TARGET_BUCKET" 2>&1)
+              CREATE_STATUS=$?
+            set -e
+            if [ $CREATE_STATUS -ne 0 ]; then
+              echo "::warning:: Failed to create R2 bucket $TARGET_BUCKET; continuing without R2."
+              echo "$CREATE_OUT"
+              sed -i '/\[\[r2_buckets\]\]/,/^$/d' "$CONFIG_FILE"
+              exit 0
+            fi
+            echo "✅ Created R2 bucket $TARGET_BUCKET."
+          fi
+
+          sed -i "s|\${R2_BUCKET_NAME}|$TARGET_BUCKET|g" "$CONFIG_FILE"
+          echo "✅ R2 bucket $TARGET_BUCKET bound."
 
       - name: 🚀 Start deployment
         id: deploy

@@ -123,13 +123,13 @@ cd mail-vue
 pnpm install
 pnpm run build
 
-# Cloudflare Worker をデプロイ
+# バックエンド依存関係をインストールし、自動デプロイを実行（D1 / KV / R2 を自動作成・バインドし DB も自動初期化）
 cd ../mail-worker
 pnpm install
-pnpm wrangler deploy
+pnpm run deploy:auto
 ```
 
-> リポジトリを Fork し、GitHub Actions に Cloudflare の Secrets を設定することで、[`.github/workflows/deploy-cloudflare.yml`](.github/workflows/deploy-cloudflare.yml) による自動ビルド・デプロイも可能です。
+> リポジトリを Fork し、GitHub Actions に基本の Cloudflare Secrets（`CLOUDFLARE_API_TOKEN`、`CLOUDFLARE_ACCOUNT_ID`、`DOMAIN`、`ADMIN`、`JWT_SECRET`）を設定するだけで、[`.github/workflows/deploy-cloudflare.yml`](.github/workflows/deploy-cloudflare.yml) が KV・D1・R2（未有効化時は自動で KV フォールバック）を自動作成・バインドし、DB 初期化まで一括完了します。
 >
 > 既存の `cloud-mail` から移行する場合は、**[移行ガイド（doc/MIGRATION.md）](doc/MIGRATION.md)** を参照してください。
 

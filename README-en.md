@@ -123,13 +123,13 @@ cd mail-vue
 pnpm install
 pnpm run build
 
-# Deploy the Cloudflare Worker
+# Install backend dependencies & auto-deploy (automatically provisions & binds D1 / KV / R2 and initializes DB)
 cd ../mail-worker
 pnpm install
-pnpm wrangler deploy
+pnpm run deploy:auto
 ```
 
-> You can also fork this repository and configure Cloudflare Secrets in GitHub Actions to deploy automatically with [`.github/workflows/deploy-cloudflare.yml`](.github/workflows/deploy-cloudflare.yml).
+> You can also fork this repository and configure the basic Cloudflare Secrets (`CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `DOMAIN`, `ADMIN`, `JWT_SECRET`) in GitHub Actions — [`.github/workflows/deploy-cloudflare.yml`](.github/workflows/deploy-cloudflare.yml) will automatically provision and bind KV, D1, and R2 (falling back gracefully to KV if R2 is not enabled) and run database initialization without manual binding.
 >
 > Upgrading from `cloud-mail`? See the **[Migration Guide (doc/MIGRATION.md)](doc/MIGRATION.md)** for zero-data-loss database and Wrangler migration steps.
 
