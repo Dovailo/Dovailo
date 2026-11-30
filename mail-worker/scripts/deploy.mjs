@@ -42,13 +42,13 @@ function parseJwtSecret(toml) {
 	return match ? match[1] : '';
 }
 
-function hasActiveBinding(toml, section, bindingName) {
-	const regex = new RegExp(`^\\[\\[${section}\\]\\][\\s\\S]*?^binding\\s*=\\s*"${bindingName}"`, 'm');
+function hasActiveBinding(toml, section, bindingName, idField) {
+	const regex = new RegExp(`^\\[\\[${section}\\]\\][^\\[]*?^binding\\s*=\\s*"${bindingName}"[^\\[]*?^${idField}\\s*=\\s*"[^"]+"`, 'm');
 	return regex.test(toml);
 }
 
 function ensureD1(toml, workerName) {
-	if (hasActiveBinding(toml, 'd1_databases', 'db')) {
+	if (hasActiveBinding(toml, 'd1_databases', 'db', 'database_id')) {
 		console.log('✅ D1 binding "db" is already configured in wrangler.toml');
 		return toml;
 	}
@@ -70,15 +70,18 @@ function ensureD1(toml, workerName) {
 	}
 
 	console.log(`✅ Binding D1 "${workerName}" (${db.uuid})`);
-	const block = `[[d1_databases]]\nbinding = "db"\ndatabase_name = "${workerName}"\ndatabase_id = "${db.uuid}"\n`;
-	if (/#\[\[d1_databases\]\]/.test(toml)) {
-		return toml.replace(/#\[\[d1_databases\]\][\s\S]*?#database_id\s*=\s*"".*/m, block.trimEnd());
+	const block = `[[d1_databases]]\nbinding = "db"\ndatabase_name = "${workerName}"\ndatabase_id = "${db.uuid}"`;
+	if (/^\[\[d1_databases\]\]/m.test(toml)) {
+		return toml.replace(/^\[\[d1_databases\]\][^\[]*?(?=\n\n|\n\[|$)/m, block);
 	}
-	return `${toml}\n${block}`;
+	if (/#\[\[d1_databases\]\]/.test(toml)) {
+		return toml.replace(/#\[\[d1_databases\]\][\s\S]*?#database_id\s*=\s*"".*/m, block);
+	}
+	return `${toml}\n${block}\n`;
 }
 
 function ensureKV(toml, workerName) {
-	if (hasActiveBinding(toml, 'kv_namespaces', 'kv')) {
+	if (hasActiveBinding(toml, 'kv_namespaces', 'kv', 'id')) {
 		console.log('✅ KV binding "kv" is already configured in wrangler.toml');
 		return toml;
 	}
@@ -100,11 +103,14 @@ function ensureKV(toml, workerName) {
 	}
 
 	console.log(`✅ Binding KV "${workerName}" (${ns.id})`);
-	const block = `[[kv_namespaces]]\nbinding = "kv"\nid = "${ns.id}"\n`;
-	if (/#\[\[kv_namespaces\]\]/.test(toml)) {
-		return toml.replace(/#\[\[kv_namespaces\]\][\s\S]*?#id\s*=\s*"".*/m, block.trimEnd());
+	const block = `[[kv_namespaces]]\nbinding = "kv"\nid = "${ns.id}"`;
+	if (/^\[\[kv_namespaces\]\]/m.test(toml)) {
+		return toml.replace(/^\[\[kv_namespaces\]\][^\[]*?(?=\n\n|\n\[|$)/m, block);
 	}
-	return `${toml}\n${block}`;
+	if (/#\[\[kv_namespaces\]\]/.test(toml)) {
+		return toml.replace(/#\[\[kv_namespaces\]\][\s\S]*?#id\s*=\s*"".*/m, block);
+	}
+	return `${toml}\n${block}\n`;
 }
 
 function ensureR2(toml, workerName) {
@@ -112,7 +118,7 @@ function ensureR2(toml, workerName) {
 		console.log('ℹ️ DISABLE_R2=true, skipping R2 binding');
 		return toml;
 	}
-	if (hasActiveBinding(toml, 'r2_buckets', 'r2')) {
+	if (hasActiveBinding(toml, 'r2_buckets', 'r2', 'bucket_name')) {
 		console.log('✅ R2 binding "r2" is already configured in wrangler.toml');
 		return toml;
 	}

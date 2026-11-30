@@ -19,6 +19,11 @@
     <p align="center">
         简体中文 | <a href="README-en.md">English</a> | <a href="README-ja.md">日本語</a>
     </p>
+    <p align="center">
+        <a href="https://deploy.workers.cloudflare.com/?url=https://github.com/Dovailo/Dovailo/tree/main/mail-worker" target="_blank">
+            <img src="https://deploy.workers.cloudflare.com/button" alt="Deploy to Cloudflare" />
+        </a>
+    </p>
 </p>
 
 ## 项目简介
@@ -112,6 +117,14 @@ Dovailo
 ```
 
 ## 快速开始
+
+### 方式一：一键部署到 Cloudflare Workers（推荐）
+
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/Dovailo/Dovailo/tree/main/mail-worker)
+
+点击按钮后，Cloudflare 会自动 Fork 仓库并为你**自动创建并绑定 D1 数据库与 KV 命名空间**（无需手动创建 ID）。部署完成后，在 Cloudflare Worker 环境变量中填入 `domain`、`admin`、`jwt_secret`，访问 `https://<你的域名>/api/init/<jwt_secret>` 即可完成初始化。
+
+### 方式二：本地 CLI 一键部署
 
 ```bash
 # 克隆仓库

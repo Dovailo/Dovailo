@@ -19,6 +19,11 @@
     <p align="center">
         <a href="README.md">简体中文</a> | English | <a href="README-ja.md">日本語</a>
     </p>
+    <p align="center">
+        <a href="https://deploy.workers.cloudflare.com/?url=https://github.com/Dovailo/Dovailo/tree/main/mail-worker" target="_blank">
+            <img src="https://deploy.workers.cloudflare.com/button" alt="Deploy to Cloudflare" />
+        </a>
+    </p>
 </p>
 
 ## About
@@ -112,6 +117,14 @@ Dovailo
 ```
 
 ## Quick Start
+
+### Option 1: One-Click Deploy to Cloudflare Workers (Recommended)
+
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/Dovailo/Dovailo/tree/main/mail-worker)
+
+Cloudflare will automatically fork the repository and **auto-provision & bind D1 and KV** for you without manual ID setup. After deployment, set `domain`, `admin`, and `jwt_secret` in your Worker environment variables and open `https://<your-domain>/api/init/<jwt_secret>` to initialize the database.
+
+### Option 2: Local CLI Auto-Deploy
 
 ```bash
 # Clone the repository

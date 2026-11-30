@@ -6,18 +6,18 @@ keep_vars = true
 [observability]
 enabled = true
 
-#[[d1_databases]]
-#binding = "db"			#d1数据库绑定名默认不可修改
-#database_name = ""		#d1数据库名字
-#database_id = ""		#d1数据库id
+# 自动创建并绑定 D1 与 KV（通过 Deploy to Cloudflare 一键部署时会自动生成并回填 ID）
+[[d1_databases]]
+binding = "db"
+database_name = "dovailo"
 
-#[[kv_namespaces]]
-#binding = "kv"			#kv绑定名默认不可修改
-#id = ""					#kv数据库id
+[[kv_namespaces]]
+binding = "kv"
 
+# 如账号已开通 R2 对象存储，可取消下方注释或运行 pnpm run deploy:auto 自动绑定（未开启时自动回退 KV 存储）
 #[[r2_buckets]]
-#binding = "r2"			#r2对象存储绑定名默认不可修改
-#bucket_name = ""		#r2对象存储桶的名字
+#binding = "r2"
+#bucket_name = "dovailo"
 
 #[[send_email]]
 #name = "email"			#CF发件, 配置后优先使用

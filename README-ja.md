@@ -19,6 +19,11 @@
     <p align="center">
         <a href="README.md">简体中文</a> | <a href="README-en.md">English</a> | 日本語
     </p>
+    <p align="center">
+        <a href="https://deploy.workers.cloudflare.com/?url=https://github.com/Dovailo/Dovailo/tree/main/mail-worker" target="_blank">
+            <img src="https://deploy.workers.cloudflare.com/button" alt="Deploy to Cloudflare" />
+        </a>
+    </p>
 </p>
 
 ## 概要
@@ -112,6 +117,14 @@ Dovailo
 ```
 
 ## クイックスタート
+
+### 方法 1：Cloudflare Workers へワンクリックデプロイ（推奨）
+
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/Dovailo/Dovailo/tree/main/mail-worker)
+
+ボタンをクリックするだけで、Cloudflare がリポジトリを自動 Fork し、**D1 と KV を自動作成・バインド**します。デプロイ後、Worker の環境変数に `domain`・`admin`・`jwt_secret` を設定し、`https://<ドメイン>/api/init/<jwt_secret>` へアクセスすれば初期化完了です。
+
+### 方法 2：ローカル CLI 自動デプロイ
 
 ```bash
 # リポジトリをクローン
