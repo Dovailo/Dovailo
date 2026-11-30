@@ -47,8 +47,15 @@ function isMissingTable(e) {
 }
 
 // 推送表缺少新列（如 show_email）：老部署表已建但未跑最新迁移。
+// SELECT / UPDATE 报 "no such column"，INSERT 报 "table ... has no column named ..."。
 function isMissingColumn(e) {
-	return [e?.message, e?.cause?.message].some(message => message?.includes('no such column'));
+	return [e?.message, e?.cause?.message].some(
+		message => message?.includes('no such column') || message?.includes('has no column named')
+	);
+}
+
+function isShowEmailEnabled(value) {
+	return value === 1 || value === true;
 }
 
 function clip(value, max) {
@@ -175,7 +182,7 @@ const pushService = {
 		const hasShowEmailParam = typeof params?.showEmail === 'boolean';
 		const showEmail = hasShowEmailParam
 			? (params.showEmail ? 1 : 0)
-			: (existing?.showEmail ? 1 : 0);
+			: (isShowEmailEnabled(existing?.showEmail) ? 1 : 0);
 
 		const row = {
 			userId,
@@ -218,7 +225,12 @@ const pushService = {
 					eq(pushSubscription.endpoint, endpoint)
 				))
 				.get();
-			return { showEmail: Boolean(row?.showEmail) };
+			// D1 开启了双引号字面量（DQS），缺列时 SELECT "show_email" 会静默返回字符串 'show_email' 而非报错。
+			if (row && typeof row.showEmail !== 'number') {
+				await this.ensureShowEmailColumn(c);
+				return { showEmail: false };
+			}
+			return { showEmail: isShowEmailEnabled(row?.showEmail) };
 		});
 	},
 
@@ -346,7 +358,7 @@ const pushService = {
 
 	// 发送单条推送。返回 true 表示推送服务确认该订阅已失效（用户删除了 App 或关闭了通知权限）。
 	async send(c, subscription, emailRow, vapid) {
-		const title = subscription.showEmail
+		const title = isShowEmailEnabled(subscription.showEmail)
 			? notificationTitle(emailRow)
 			: (clip(emailRow.name || emailRow.sendEmail, 80) || 'Dovailo');
 		// 通知正文分两行：第一行主题，第二行正文摘要（系统会按可显示的行数自行截断）。
