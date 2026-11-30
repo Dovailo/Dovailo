@@ -1,0 +1,57 @@
+name = "dovailo"
+main = "mail-worker/src/index.js"
+compatibility_date = "2025-06-04"
+keep_vars = true
+
+[observability]
+enabled = true
+
+# 自动创建并绑定 D1 与 KV（通过 Deploy to Cloudflare 一键部署或 Workers Builds 时会自动生成并回填 ID）
+[[d1_databases]]
+binding = "db"
+database_name = "dovailo"
+
+[[kv_namespaces]]
+binding = "kv"
+
+# 如账号已开通 R2 对象存储，可取消下方注释手动绑定（未开启时自动回退 KV 存储）
+#[[r2_buckets]]
+#binding = "r2"
+#bucket_name = "dovailo"
+
+#[[send_email]]
+#name = "email"			#CF发件, 配置后优先使用
+
+[[send_email]]
+name = "forward"		#站内转发到已验证的其他邮箱，不限制单个地址
+
+[ai]
+binding = "ai"
+
+[assets]
+binding = "assets"		#静态资源绑定名默认不可修改
+directory = "./mail-worker/dist"	#前端vue项目打包的静态资源存放位置
+not_found_handling = "single-page-application"
+run_worker_first = true
+
+[triggers]
+crons = ["0 * * * *"]	#每小时执行；resetDaySendCount 仅在 UTC 0 点生效
+
+[[durable_objects.bindings]]
+name = "ws"
+class_name = "MailHub"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["MailHub"]
+
+[vars]
+#ai_model = ""			#ai模型,不填默认使用@cf/meta/llama-3.1-8b-instruct-fast
+#analysis_cache = false	#是否开启分析数据缓存
+#orm_log = false		#是否sql日志
+#domain = []			#邮件域名可配置多个 示例: ["example1.com","example2.com"]
+#admin = ""				#管理员的邮箱 示例: admin@example.com
+#jwt_secret = ""		#jwt令牌的密钥,随便填一串字符串
+
+[build]
+command = "pnpm --prefix mail-vue install && pnpm --prefix mail-vue run build && pnpm --prefix mail-worker install"
