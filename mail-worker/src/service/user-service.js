@@ -23,6 +23,8 @@ import starService from './star-service';
 import pushService from './push-service';
 import r2Service from './r2-service';
 import fileUtils from '../utils/file-utils';
+import totpService from './totp-service';
+import passkeyService from './passkey-service';
 
 function isWebpBytes(bytes) {
 	if (!bytes || bytes.length < 12) return false;
@@ -189,6 +191,8 @@ const userService = {
 		userIds = userIds.split(',').map(Number);
 		await starService.removeByUserIds(c, userIds);
 		await pushService.removeByUserIds(c, userIds);
+		await passkeyService.removeByUserIds(c, userIds);
+		await totpService.removeByUserIds(c, userIds);
 		await accountService.physicsDeleteByUserIds(c, userIds);
 		await oauthService.deleteByUserIds(c, userIds);
 		await orm(c).delete(user).where(inArray(user.userId, userIds)).run();

@@ -22,5 +22,6 @@ import '../api/telegram-api'
 import '../api/oauth-api'
 import '../api/push-api'
 import '../api/passkey-api'
+import '../api/totp-api'
 import '../api/mcp-api'
 export default app;

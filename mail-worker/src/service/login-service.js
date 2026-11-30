@@ -20,6 +20,11 @@ import { toUtc } from '../utils/date-uitil';
 import { t } from '../i18n/i18n.js';
 import verifyRecordService from './verify-record-service';
 import pushService from './push-service';
+import totpService from './totp-service';
+import passkeyService from './passkey-service';
+
+const TWO_FA_TICKET_TTL = 300;
+const TWO_FA_MAX_ATTEMPTS = 5;
 
 const loginService = {
 
@@ -222,9 +227,33 @@ const loginService = {
 		return { type: regKeyRow.roleId, regKeyId: regKeyRow.regKeyId };
 	},
 
-	async login(c, params, noVerifyPwd = false) {
+	async issueSessionToken(c, userRow) {
+		const uuid = uuidv4();
+		const jwt = await JwtUtils.generateToken(c, { userId: userRow.userId, token: uuid, gen: constant.AUTH_GEN });
 
-		const { email, password } = params;
+		let authInfo = await c.env.kv.get(KvConst.AUTH_INFO + userRow.userId, { type: 'json' });
+
+		if (authInfo && (authInfo.user.email === userRow.email)) {
+			if (authInfo.tokens.length > 10) {
+				authInfo.tokens.shift();
+			}
+			authInfo.tokens.push(uuid);
+		} else {
+			authInfo = {
+				tokens: [],
+				user: userRow,
+				refreshTime: dayjs().toISOString()
+			};
+			authInfo.tokens.push(uuid);
+		}
+
+		await userService.updateUserInfo(c, userRow.userId);
+		await c.env.kv.put(KvConst.AUTH_INFO + userRow.userId, JSON.stringify(authInfo), { expirationTtl: constant.TOKEN_EXPIRE });
+		return jwt;
+	},
+
+	async verifyLoginUser(c, params, noVerifyPwd = false) {
+		const { email, password } = params || {};
 
 		if ((!email || !password) && !noVerifyPwd) {
 			throw new BizError(t('emailAndPwdEmpty'));
@@ -236,47 +265,133 @@ const loginService = {
 			throw new BizError(t('notExistUser'));
 		}
 
-		if(userRow.isDel === isDel.DELETE) {
+		if (userRow.isDel === isDel.DELETE) {
 			throw new BizError(t('isDelUser'));
 		}
 
-		if(userRow.status === userConst.status.BAN) {
+		if (userRow.status === userConst.status.BAN) {
 			throw new BizError(t('isBanUser'));
 		}
 
-		if (!await cryptoUtils.verifyPassword(password, userRow.salt, userRow.password) && !noVerifyPwd) {
+		if (!noVerifyPwd && !await cryptoUtils.verifyPassword(password, userRow.salt, userRow.password)) {
 			throw new BizError(t('IncorrectPwd'));
 		}
 
-		const uuid = uuidv4();
-		const jwt = await JwtUtils.generateToken(c,{ userId: userRow.userId, token: uuid, gen: constant.AUTH_GEN });
+		return userRow;
+	},
 
-		let authInfo = await c.env.kv.get(KvConst.AUTH_INFO + userRow.userId, { type: 'json' });
+	async login(c, params, noVerifyPwd = false) {
+		const userRow = await this.verifyLoginUser(c, params, noVerifyPwd);
+		return await this.issueSessionToken(c, userRow);
+	},
 
-		if (authInfo && (authInfo.user.email === userRow.email)) {
+	async passwordLogin(c, params) {
+		const userRow = await this.verifyLoginUser(c, params, false);
 
-			if (authInfo.tokens.length > 10) {
-				authInfo.tokens.shift();
-			}
-
-			authInfo.tokens.push(uuid);
-
-		} else {
-
-			authInfo = {
-				tokens: [],
-				user: userRow,
-				refreshTime: dayjs().toISOString()
-			};
-
-			authInfo.tokens.push(uuid);
-
+		const totpEnabled = await totpService.isEnabled(c, userRow.userId);
+		if (!totpEnabled) {
+			const token = await this.issueSessionToken(c, userRow);
+			return { token };
 		}
 
-		await userService.updateUserInfo(c, userRow.userId);
+		const hasPasskey = await passkeyService.hasPasskey(c, userRow.userId);
+		const ticket = uuidv4();
+		await c.env.kv.put(
+			KvConst.LOGIN_2FA_TICKET + ticket,
+			JSON.stringify({
+				userId: userRow.userId,
+				email: userRow.email,
+				hasPasskey,
+				attempts: 0
+			}),
+			{ expirationTtl: TWO_FA_TICKET_TTL }
+		);
 
-		await c.env.kv.put(KvConst.AUTH_INFO + userRow.userId, JSON.stringify(authInfo), { expirationTtl: constant.TOKEN_EXPIRE });
-		return jwt;
+		if (hasPasskey) {
+			const passkeyOptions = await passkeyService.createLoginOptionsForUser(c, userRow.userId);
+			return {
+				requires2fa: true,
+				method: 'passkey',
+				hasPasskey: true,
+				ticket,
+				passkeyOptions
+			};
+		}
+
+		return {
+			requires2fa: true,
+			method: 'totp',
+			hasPasskey: false,
+			ticket
+		};
+	},
+
+	async get2faPasskeyOptions(c, params) {
+		const { ticket } = params || {};
+		if (!ticket) {
+			throw new BizError(t('twoFaTicketExpired'));
+		}
+		const saved = await c.env.kv.get(KvConst.LOGIN_2FA_TICKET + ticket, { type: 'json' });
+		if (!saved || !saved.hasPasskey) {
+			throw new BizError(t('twoFaTicketExpired'));
+		}
+		return await passkeyService.createLoginOptionsForUser(c, saved.userId);
+	},
+
+	async verify2faPasskey(c, params) {
+		const { ticket, challengeId, credential } = params || {};
+		if (!ticket) {
+			throw new BizError(t('twoFaTicketExpired'));
+		}
+		const kvKey = KvConst.LOGIN_2FA_TICKET + ticket;
+		const saved = await c.env.kv.get(kvKey, { type: 'json' });
+		if (!saved) {
+			throw new BizError(t('twoFaTicketExpired'));
+		}
+
+		// 若通行密钥校验不通过，不删除 ticket，让前端无缝回退至 2FA 6位验证码
+		await passkeyService.verifyAssertionForUser(c, { challengeId, credential }, saved.userId);
+
+		await c.env.kv.delete(kvKey);
+		const userRow = await userService.selectById(c, saved.userId);
+		if (!userRow || userRow.status === userConst.status.BAN) {
+			throw new BizError(t('isBanUser'));
+		}
+		const token = await this.issueSessionToken(c, userRow);
+		return { token };
+	},
+
+	async verify2faTotp(c, params) {
+		const { ticket, code } = params || {};
+		if (!ticket) {
+			throw new BizError(t('twoFaTicketExpired'));
+		}
+		const kvKey = KvConst.LOGIN_2FA_TICKET + ticket;
+		const saved = await c.env.kv.get(kvKey, { type: 'json' });
+		if (!saved) {
+			throw new BizError(t('twoFaTicketExpired'));
+		}
+
+		const attempts = (saved.attempts || 0) + 1;
+		if (attempts > TWO_FA_MAX_ATTEMPTS) {
+			await c.env.kv.delete(kvKey);
+			throw new BizError(t('twoFaTooManyAttempts'));
+		}
+
+		const ok = await totpService.verifyForUser(c, saved.userId, code);
+		if (!ok) {
+			saved.attempts = attempts;
+			await c.env.kv.put(kvKey, JSON.stringify(saved), { expirationTtl: TWO_FA_TICKET_TTL });
+			throw new BizError(t('totpCodeInvalid'));
+		}
+
+		await c.env.kv.delete(kvKey);
+		const userRow = await userService.selectById(c, saved.userId);
+		if (!userRow || userRow.status === userConst.status.BAN) {
+			throw new BizError(t('isBanUser'));
+		}
+		const token = await this.issueSessionToken(c, userRow);
+		return { token };
 	},
 
 	async logout(c, userId) {

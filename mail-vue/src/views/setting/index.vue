@@ -97,6 +97,52 @@
           </div>
         </section>
 
+        <!-- 卡片 2.2：两步验证 (2FA) -->
+        <section class="setting-card">
+          <div class="card-header">
+            <div class="card-heading">
+              <Icon class="card-icon" icon="fluent:shield-lock-24-regular" width="18" height="18"/>
+              <span class="title">{{$t('twoFaTitle')}}</span>
+              <el-tag size="small" :type="totpEnabled ? 'success' : 'info'" effect="light">
+                {{ totpEnabled ? $t('twoFaEnabled') : $t('twoFaDisabled') }}
+              </el-tag>
+            </div>
+            <el-button
+              v-if="!totpEnabled"
+              size="small"
+              type="primary"
+              :loading="totpLoading"
+              @click="openTotpSetup"
+            >
+              {{$t('twoFaEnableBtn')}}
+            </el-button>
+            <el-button
+              v-else
+              size="small"
+              type="danger"
+              plain
+              :loading="totpLoading"
+              @click="openTotpDisable"
+            >
+              {{$t('twoFaDisableBtn')}}
+            </el-button>
+          </div>
+          <div class="card-body">
+            <div class="section-desc">{{$t('twoFaDesc')}}</div>
+            <div class="totp-enabled-box" v-if="totpEnabled">
+              <div class="passkey-badge totp-badge">
+                <Icon icon="fluent:shield-checkmark-20-regular" width="18" height="18"/>
+              </div>
+              <div class="passkey-info">
+                <div class="passkey-name">{{$t('twoFaTitle')}}</div>
+                <div class="passkey-meta" v-if="totpEnableTime">
+                  {{$t('twoFaEnabledAt')}}: {{ totpEnableTime }}
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
         <!-- 卡片 2.5：AI MCP 接入 -->
         <section class="setting-card">
           <div class="card-header">
@@ -274,6 +320,71 @@
           :submitting="avatarLoading"
           @confirm="handleAvatarCropConfirm"
         />
+
+        <el-dialog v-model="totpSetupVisible" :title="$t('twoFaSetupTitle')" width="440" align-center>
+          <div class="totp-dialog-body">
+            <div class="totp-step-tip">{{$t('twoFaSetupStep1')}}</div>
+            <div class="totp-qr-wrap" v-if="totpQrDataUrl">
+              <img :src="totpQrDataUrl" alt="2FA QR Code" class="totp-qr-img"/>
+            </div>
+            <div class="totp-manager-actions" v-if="totpSetupData.otpauthUrl">
+              <a :href="totpSetupData.otpauthUrl" class="totp-otpauth-link">
+                <el-button type="primary" plain size="small" style="width: 100%">
+                  <Icon icon="fluent:key-20-regular" width="15" height="15" style="margin-right: 6px"/>
+                  {{$t('twoFaOpenManager')}}
+                </el-button>
+              </a>
+            </div>
+            <div class="totp-secret-box" v-if="totpSetupData.secret">
+              <div class="totp-secret-label">{{$t('twoFaSecretLabel')}}</div>
+              <div class="totp-secret-row">
+                <code class="totp-secret-code">{{ formattedTotpSecret }}</code>
+                <el-button size="small" text type="primary" @click="copyText(totpSetupData.secret)">{{$t('copy')}}</el-button>
+              </div>
+            </div>
+            <div class="totp-step-tip">{{$t('twoFaSetupStep2')}}</div>
+            <el-input
+              v-model="totpVerifyCode"
+              maxlength="6"
+              inputmode="numeric"
+              autocomplete="one-time-code"
+              :placeholder="$t('twoFaCodePlaceholder')"
+              @input="totpVerifyCode = totpVerifyCode.replace(/\D/g, '').slice(0, 6)"
+              @keyup.enter="confirmEnableTotp"
+            />
+            <el-button
+              type="primary"
+              style="width: 100%"
+              :loading="totpSubmitting"
+              @click="confirmEnableTotp"
+            >
+              {{$t('twoFaVerifyAndEnable')}}
+            </el-button>
+          </div>
+        </el-dialog>
+
+        <el-dialog v-model="totpDisableVisible" :title="$t('twoFaDisableTitle')" width="380" align-center>
+          <div class="totp-dialog-body">
+            <div class="totp-step-tip">{{$t('twoFaDisableTip')}}</div>
+            <el-input
+              v-model="totpDisableCode"
+              maxlength="6"
+              inputmode="numeric"
+              autocomplete="one-time-code"
+              :placeholder="$t('twoFaCodePlaceholder')"
+              @input="totpDisableCode = totpDisableCode.replace(/\D/g, '').slice(0, 6)"
+              @keyup.enter="confirmDisableTotp"
+            />
+            <el-button
+              type="danger"
+              style="width: 100%"
+              :loading="totpSubmitting"
+              @click="confirmDisableTotp"
+            >
+              {{$t('twoFaDisableConfirmBtn')}}
+            </el-button>
+          </div>
+        </el-dialog>
       </div>
     </el-scrollbar>
   </div>
@@ -292,6 +403,8 @@ import {useSettingStore} from "@/store/setting.js";
 import {useUiStore} from "@/store/ui.js";
 import ThemeSelector from "@/components/theme-selector/index.vue";
 import AvatarCropper from "@/components/avatar-cropper/index.vue";
+import QRCode from "qrcode";
+import {totpStatus, totpSetup, totpEnable, totpDisable} from "@/request/totp.js";
 import {PUSH_STATE, clearLocalPush, disablePush, enablePush, getPushState, getPushShowEmail, setPushShowEmail} from "@/push/push.js";
 import {passkeyList, passkeyRegisterOptions, passkeyRegisterVerify, passkeyDelete} from "@/request/passkey.js";
 import {isPasskeySupported, createPasskeyCredential, getDefaultPasskeyName} from "@/utils/passkey.js";
@@ -395,6 +508,26 @@ const pushState = ref('')
 const pushLoading = ref(false)
 const pushShowEmail = ref(false)
 const pushShowEmailLoading = ref(false)
+
+const totpEnabled = ref(false)
+const totpEnableTime = ref('')
+const totpLoading = ref(false)
+const totpSubmitting = ref(false)
+const totpSetupVisible = ref(false)
+const totpDisableVisible = ref(false)
+const totpSetupData = reactive({
+  secret: '',
+  otpauthUrl: '',
+  issuer: '',
+  accountName: ''
+})
+const totpQrDataUrl = ref('')
+const totpVerifyCode = ref('')
+const totpDisableCode = ref('')
+
+const formattedTotpSecret = computed(() => {
+  return String(totpSetupData.secret || '').replace(/(.{4})/g, '$1 ').trim()
+})
 const passkeySupported = isPasskeySupported()
 const passkeys = ref([])
 const passkeyLoading = ref(false)
@@ -575,6 +708,100 @@ const pushTip = computed(() => {
   return tips[pushState.value] || t('pushDesc')
 })
 
+async function loadTotpStatus() {
+  try {
+    const res = await totpStatus()
+    totpEnabled.value = Boolean(res?.enabled)
+    totpEnableTime.value = res?.enableTime || ''
+  } catch {
+    totpEnabled.value = false
+    totpEnableTime.value = ''
+  }
+}
+
+async function openTotpSetup() {
+  if (totpLoading.value) return
+  totpLoading.value = true
+  try {
+    const res = await totpSetup()
+    totpSetupData.secret = res.secret
+    totpSetupData.otpauthUrl = res.otpauthUrl
+    totpSetupData.issuer = res.issuer
+    totpSetupData.accountName = res.accountName
+    totpVerifyCode.value = ''
+    totpQrDataUrl.value = await QRCode.toDataURL(res.otpauthUrl, {
+      width: 210,
+      margin: 2,
+      color: {
+        dark: '#0f172a',
+        light: '#ffffff'
+      }
+    })
+    totpSetupVisible.value = true
+  } finally {
+    totpLoading.value = false
+  }
+}
+
+async function confirmEnableTotp() {
+  if (totpSubmitting.value) return
+  if (!/^\d{6}$/.test(totpVerifyCode.value)) {
+    ElMessage({
+      message: t('twoFaCodeRequired'),
+      type: 'warning',
+      plain: true,
+    })
+    return
+  }
+  totpSubmitting.value = true
+  try {
+    const res = await totpEnable(totpVerifyCode.value)
+    totpEnabled.value = Boolean(res?.enabled)
+    totpEnableTime.value = res?.enableTime || ''
+    totpSetupVisible.value = false
+    totpVerifyCode.value = ''
+    ElMessage({
+      message: t('twoFaEnableSuccess'),
+      type: 'success',
+      plain: true,
+    })
+  } finally {
+    totpSubmitting.value = false
+  }
+}
+
+function openTotpDisable() {
+  totpDisableCode.value = ''
+  totpDisableVisible.value = true
+}
+
+async function confirmDisableTotp() {
+  if (totpSubmitting.value) return
+  if (!/^\d{6}$/.test(totpDisableCode.value)) {
+    ElMessage({
+      message: t('twoFaCodeRequired'),
+      type: 'warning',
+      plain: true,
+    })
+    return
+  }
+  totpSubmitting.value = true
+  try {
+    await totpDisable(totpDisableCode.value)
+    totpEnabled.value = false
+    totpEnableTime.value = ''
+    totpDisableVisible.value = false
+    totpDisableCode.value = ''
+    ElMessage({
+      message: t('twoFaDisableSuccess'),
+      type: 'success',
+      plain: true,
+    })
+  } finally {
+    totpSubmitting.value = false
+  }
+}
+
 async function changePushShowEmail(value) {
   if (pushShowEmailLoading.value) return
   pushShowEmailLoading.value = true
@@ -596,6 +823,7 @@ onMounted(async () => {
     pushShowEmail.value = await getPushShowEmail()
   }
   loadPasskeys()
+  loadTotpStatus()
   loadMcpTokens()
 })
 
@@ -1192,5 +1420,83 @@ function submitPwd() {
   padding-left: 16px;
   border-left: 2px solid rgba(37, 99, 235, 0.28);
   margin-top: -2px;
+}
+
+/* 两步验证 (2FA) */
+.totp-enabled-box {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--extra-light-fill);
+  border: 1px solid var(--light-border-color);
+}
+
+.totp-badge {
+  color: #16a34a;
+  background: rgba(22, 163, 74, 0.12);
+}
+
+.totp-dialog-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.totp-step-tip {
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--regular-text-color);
+}
+
+.totp-qr-wrap {
+  display: flex;
+  justify-content: center;
+  padding: 12px;
+  border-radius: 14px;
+  background: #ffffff;
+  border: 1px solid var(--light-border-color);
+  align-self: center;
+}
+
+.totp-qr-img {
+  display: block;
+  width: 210px;
+  height: 210px;
+}
+
+.totp-otpauth-link {
+  display: block;
+  text-decoration: none;
+}
+
+.totp-secret-box {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--extra-light-fill);
+  border: 1px solid var(--light-border-color);
+}
+
+.totp-secret-label {
+  font-size: 12px;
+  color: var(--secondary-text-color);
+  margin-bottom: 4px;
+}
+
+.totp-secret-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.totp-secret-code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--el-text-color-primary);
+  word-break: break-all;
 }
 </style>

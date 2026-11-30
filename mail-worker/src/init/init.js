@@ -2,6 +2,7 @@ import settingService from '../service/setting-service';
 import pushService from '../service/push-service';
 import passkeyService from '../service/passkey-service';
 import mcpService from '../service/mcp-service';
+import totpService from '../service/totp-service';
 import emailUtils from '../utils/email-utils';
 import {emailConst} from "../const/entity-const";
 
@@ -47,6 +48,7 @@ const dbInit = {
 
 	async v3_8DB(c) {
 		await pushService.ensureShowEmailColumn(c);
+		await totpService.createTables(c);
 	},
 
 	async v3_7DB(c) {

@@ -1,4 +1,4 @@
-import { and, desc, eq } from 'drizzle-orm';
+import { and, desc, eq, inArray } from 'drizzle-orm';
 import { v4 as uuidv4 } from 'uuid';
 import dayjs from 'dayjs';
 import orm from '../entity/orm';
@@ -429,7 +429,76 @@ const passkeyService = {
 		};
 	},
 
-	async loginVerify(c, params) {
+	async hasPasskey(c, userId) {
+		try {
+			const row = await orm(c)
+				.select({ passkeyId: passkey.passkeyId })
+				.from(passkey)
+				.where(eq(passkey.userId, userId))
+				.limit(1)
+				.get();
+			return Boolean(row);
+		} catch (e) {
+			if ([e?.message, e?.cause?.message].some(msg => msg?.includes('no such table'))) {
+				return false;
+			}
+			throw e;
+		}
+	},
+
+	async createLoginOptionsForUser(c, userId) {
+		await this.createTables(c);
+		const { origin, rpId } = resolveOriginAndRpId(c);
+
+		const rows = await orm(c)
+			.select({ credentialId: passkey.credentialId, transports: passkey.transports })
+			.from(passkey)
+			.where(eq(passkey.userId, userId))
+			.all();
+
+		const allowCredentials = rows.map((item) => {
+			let transports = [];
+			try {
+				transports = JSON.parse(item.transports || '[]');
+			} catch {
+				transports = [];
+			}
+			return {
+				type: 'public-key',
+				id: item.credentialId,
+				transports
+			};
+		});
+
+		const challengeBytes = crypto.getRandomValues(new Uint8Array(32));
+		const challenge = bytesToBase64Url(challengeBytes);
+		const challengeId = uuidv4();
+
+		await c.env.kv.put(
+			KvConst.PASSKEY_CHALLENGE + challengeId,
+			JSON.stringify({
+				type: 'login',
+				expectedUserId: userId,
+				challenge,
+				origin,
+				rpId
+			}),
+			{ expirationTtl: CHALLENGE_TTL }
+		);
+
+		return {
+			challengeId,
+			publicKey: {
+				challenge,
+				rpId,
+				timeout: 60000,
+				userVerification: 'preferred',
+				allowCredentials
+			}
+		};
+	},
+
+	async verifyAssertion(c, params, expectedUserId = null) {
 		await this.createTables(c);
 		const { challengeId, credential } = params || {};
 		if (!challengeId || !credential?.id || !credential?.response) {
@@ -451,6 +520,11 @@ const passkeyService = {
 			.get();
 		if (!stored) {
 			throw new BizError('Passkey not recognized');
+		}
+
+		const targetUserId = expectedUserId ?? saved.expectedUserId ?? null;
+		if (targetUserId !== null && stored.userId !== targetUserId) {
+			throw new BizError('Passkey does not belong to this account');
 		}
 
 		const clientDataBytes = base64UrlToBytes(credential.response.clientDataJSON);
@@ -503,12 +577,33 @@ const passkeyService = {
 			.where(eq(passkey.passkeyId, stored.passkeyId))
 			.run();
 
+		return stored;
+	},
+
+	async loginVerify(c, params) {
+		const stored = await this.verifyAssertion(c, params);
 		const userRow = await userService.selectById(c, stored.userId);
 		if (!userRow) {
 			throw new BizError('User not found');
 		}
 
 		return await loginService.login(c, { email: userRow.email }, true);
+	},
+
+	async verifyAssertionForUser(c, params, expectedUserId) {
+		await this.verifyAssertion(c, params, expectedUserId);
+		return true;
+	},
+
+	async removeByUserIds(c, userIds) {
+		if (!userIds?.length) return;
+		try {
+			await orm(c).delete(passkey).where(inArray(passkey.userId, userIds)).run();
+		} catch (e) {
+			if (![e?.message, e?.cause?.message].some(msg => msg?.includes('no such table'))) {
+				console.warn(`清理通行密钥失败：${e.message}`);
+			}
+		}
 	},
 
 	async remove(c, passkeyId, userId) {

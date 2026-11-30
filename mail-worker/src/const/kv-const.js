@@ -4,7 +4,9 @@ const KvConst = {
 	SEND_DAY_COUNT: 'send_day_count:',
 	ANALYSIS_ECHARTS: 'analysis_echarts:',
 	PUBLIC_KEY: "public_key:",
-	PASSKEY_CHALLENGE: 'passkey_challenge:'
+	PASSKEY_CHALLENGE: 'passkey_challenge:',
+	TOTP_SETUP: 'totp_setup:',
+	LOGIN_2FA_TICKET: 'login_2fa_ticket:'
 }
 
 export default KvConst;

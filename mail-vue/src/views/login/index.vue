@@ -328,6 +328,76 @@
         </el-button>
       </div>
     </el-dialog>
+
+    <el-dialog
+      class="twofa-dialog"
+      v-model="twoFaState.visible"
+      :title="twoFaState.mode === 'passkey' ? $t('twoFaLoginPasskeyTitle') : $t('twoFaLoginTitle')"
+      width="400"
+      align-center
+      :close-on-click-modal="false"
+      @close="resetTwoFaState"
+    >
+      <div v-if="twoFaState.mode === 'passkey'" class="twofa-body">
+        <div class="twofa-passkey-box">
+          <div class="twofa-icon-wrap">
+            <Icon icon="fluent:fingerprint-24-regular" width="32" height="32"/>
+          </div>
+          <div class="twofa-tip">{{ $t('twoFaLoginPasskeyHint') }}</div>
+        </div>
+        <div class="twofa-actions">
+          <el-button type="primary" :loading="twoFaState.verifyingPasskey" @click="retryTwoFaPasskey" style="width: 100%">
+            {{ $t('twoFaRetryPasskey') }}
+          </el-button>
+          <el-button text @click="switchToTwoFaCode(true)" style="width: 100%">
+            {{ $t('twoFaUseCodeInstead') }}
+          </el-button>
+        </div>
+      </div>
+
+      <div v-else class="twofa-body">
+        <div v-if="twoFaState.fallbackFromPasskey" class="twofa-fallback-banner">
+          <Icon icon="fluent:info-20-regular" width="16" height="16"/>
+          <span>{{ $t('twoFaLoginFallbackTip') }}</span>
+        </div>
+        <div v-else class="twofa-tip">{{ $t('twoFaLoginTotpHint') }}</div>
+
+        <el-input
+          ref="twoFaCodeInputRef"
+          v-model="twoFaState.code"
+          maxlength="6"
+          inputmode="numeric"
+          autocomplete="one-time-code"
+          class="twofa-code-input"
+          :placeholder="$t('twoFaCodePlaceholder')"
+          @input="twoFaState.code = twoFaState.code.replace(/\D/g, '').slice(0, 6)"
+          @keyup.enter="submitTwoFaCode"
+        />
+
+        <div class="twofa-actions">
+          <el-button
+            type="primary"
+            class="btn primary-btn"
+            style="width: 100%"
+            :loading="twoFaState.verifyingCode"
+            @click="submitTwoFaCode"
+          >
+            {{ $t('twoFaVerifyLoginBtn') }}
+          </el-button>
+          <el-button
+            v-if="twoFaState.hasPasskey && passkeySupported"
+            text
+            type="primary"
+            :loading="twoFaState.verifyingPasskey"
+            @click="retryTwoFaPasskey"
+            style="width: 100%"
+          >
+            <Icon icon="fluent:key-20-regular" width="15" height="15" style="margin-right: 6px"/>
+            {{ $t('twoFaRetryPasskey') }}
+          </el-button>
+        </div>
+      </div>
+    </el-dialog>
     <a v-show="settingStore.settings.projectLink" class="github" href="https://github.com/Dovailo/Dovailo" target="_blank" rel="noopener" title="Dovailo on GitHub">
       <Icon icon="mingcute:github-line" width="20" height="20" />
     </a>
@@ -338,7 +408,7 @@
 import router from "@/router";
 import {useRoute} from "vue-router";
 import {computed, nextTick, reactive, ref} from "vue";
-import {login} from "@/request/login.js";
+import {login, login2faVerify, login2faPasskey, login2faPasskeyOptions} from "@/request/login.js";
 import {register} from "@/request/login.js";
 import {websiteConfig} from "@/request/setting.js";
 import {isEmail} from "@/utils/verify-utils.js";
@@ -713,10 +783,121 @@ const submit = () => {
 
   loginLoading.value = true
   login(email, form.password).then(async data => {
+    if (data?.requires2fa) {
+      await startTwoFaChallenge(data)
+      return
+    }
     await saveToken(data.token)
   }).finally(() => {
     loginLoading.value = false
   })
+}
+
+const twoFaCodeInputRef = ref(null)
+const twoFaState = reactive({
+  visible: false,
+  mode: 'totp',
+  ticket: '',
+  hasPasskey: false,
+  fallbackFromPasskey: false,
+  verifyingPasskey: false,
+  verifyingCode: false,
+  code: ''
+})
+
+function resetTwoFaState() {
+  twoFaState.visible = false
+  twoFaState.mode = 'totp'
+  twoFaState.ticket = ''
+  twoFaState.hasPasskey = false
+  twoFaState.fallbackFromPasskey = false
+  twoFaState.verifyingPasskey = false
+  twoFaState.verifyingCode = false
+  twoFaState.code = ''
+}
+
+async function focusTwoFaCode() {
+  await nextTick()
+  twoFaCodeInputRef.value?.focus?.()
+}
+
+function switchToTwoFaCode(isFallback = false) {
+  twoFaState.mode = 'totp'
+  twoFaState.fallbackFromPasskey = isFallback
+  twoFaState.verifyingPasskey = false
+  twoFaState.code = ''
+  focusTwoFaCode()
+}
+
+async function startTwoFaChallenge(data) {
+  twoFaState.ticket = data.ticket
+  twoFaState.hasPasskey = Boolean(data.hasPasskey)
+  twoFaState.code = ''
+  twoFaState.fallbackFromPasskey = false
+  twoFaState.visible = true
+
+  if (data.method === 'passkey' && passkeySupported && data.passkeyOptions) {
+    twoFaState.mode = 'passkey'
+    await verifyTwoFaWithPasskey(data.passkeyOptions)
+  } else {
+    switchToTwoFaCode(Boolean(data.hasPasskey && !passkeySupported))
+  }
+}
+
+async function verifyTwoFaWithPasskey(passkeyOptions) {
+  if (twoFaState.verifyingPasskey || !twoFaState.ticket) return
+  twoFaState.mode = 'passkey'
+  twoFaState.verifyingPasskey = true
+  try {
+    const credential = await getPasskeyAssertion(passkeyOptions.publicKey)
+    const res = await login2faPasskey({
+      ticket: twoFaState.ticket,
+      challengeId: passkeyOptions.challengeId,
+      credential
+    }, { noMsg: true })
+    resetTwoFaState()
+    await saveToken(res.token)
+  } catch (e) {
+    // 通行密钥未通过（取消、不支持或校验失败），自动切换为 6 位 2FA 验证码
+    if (twoFaState.visible && twoFaState.ticket && twoFaState.mode === 'passkey') {
+      switchToTwoFaCode(true)
+    }
+  } finally {
+    twoFaState.verifyingPasskey = false
+  }
+}
+
+async function retryTwoFaPasskey() {
+  if (twoFaState.verifyingPasskey || !twoFaState.ticket) return
+  twoFaState.verifyingPasskey = true
+  try {
+    const options = await login2faPasskeyOptions(twoFaState.ticket)
+    twoFaState.verifyingPasskey = false
+    await verifyTwoFaWithPasskey(options)
+  } catch {
+    twoFaState.verifyingPasskey = false
+    switchToTwoFaCode(true)
+  }
+}
+
+async function submitTwoFaCode() {
+  if (twoFaState.verifyingCode || !twoFaState.ticket) return
+  if (!/^\d{6}$/.test(twoFaState.code)) {
+    ElMessage({
+      message: t('twoFaCodeRequired'),
+      type: 'warning',
+      plain: true,
+    })
+    return
+  }
+  twoFaState.verifyingCode = true
+  try {
+    const res = await login2faVerify(twoFaState.ticket, twoFaState.code)
+    resetTwoFaState()
+    await saveToken(res.token)
+  } finally {
+    twoFaState.verifyingCode = false
+  }
 }
 
 async function saveToken(token) {
@@ -1727,5 +1908,84 @@ function submitRegister() {
   .container {
     animation: none !important;
   }
+}
+
+:deep(.twofa-dialog) {
+  width: 400px !important;
+  @media (max-width: 440px) {
+    width: calc(100% - 36px) !important;
+    margin-right: 18px !important;
+    margin-left: 18px !important;
+  }
+}
+
+.twofa-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.twofa-passkey-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 8px 6px;
+  text-align: center;
+}
+
+.twofa-icon-wrap {
+  width: 58px;
+  height: 58px;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--el-color-primary);
+  background: rgba(37, 99, 235, 0.1);
+}
+
+.twofa-tip {
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--regular-text-color);
+}
+
+.twofa-fallback-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(245, 158, 11, 0.12);
+  border: 1px solid rgba(245, 158, 11, 0.28);
+  color: #b45309;
+  font-size: 13px;
+  line-height: 1.5;
+
+  svg {
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+}
+
+.is-dark .twofa-fallback-banner {
+  color: #fbbf24;
+}
+
+.twofa-code-input {
+  :deep(input) {
+    text-align: center;
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: 0.35em;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+}
+
+.twofa-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 </style>
