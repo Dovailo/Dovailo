@@ -179,18 +179,18 @@ function changeDark(nextIsDark, origin) {
   }
 
   &.preview-dark {
-    background: #202124;
-    border-color: #45474b;
+    background: #141414;
+    border-color: #363638;
 
     i {
-      background: #505359;
+      background: #2e2e30;
     }
 
     .preview-sidebar {
-      background: #303236;
+      background: #0f0f10;
 
       i:first-child {
-        background: #409eff;
+        background: #3b82f6;
       }
     }
   }
@@ -210,18 +210,18 @@ function changeDark(nextIsDark, origin) {
     }
 
     .half-dark {
-      background: #202124;
+      background: #141414;
       clip-path: polygon(58% 0, 100% 0, 100% 100%, 42% 100%);
 
       i {
-        background: #505359;
+        background: #2e2e30;
       }
 
       .preview-sidebar {
-        background: #303236;
+        background: #0f0f10;
 
         i:first-child {
-          background: #409eff;
+          background: #3b82f6;
         }
       }
     }

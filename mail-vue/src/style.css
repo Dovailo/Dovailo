@@ -17,11 +17,6 @@ html, body {
     height: 100%;
 }
 
-:deep(.el-input__inner:focus) {
-    background-color: transparent !important;
-    border-color: #dcdfe6 !important;
-}
-
 .el-table thead th {
     font-weight: bold !important;
 }
@@ -92,7 +87,7 @@ button, input, select, textarea {
     max-height: min(850px, calc(100vh - 110px)) !important;
     @media (max-width: 1024px) {
         box-sizing: initial !important;
-        max-height: min(850px, calc(100% - 40px)) !important;
+        max-height: min(850px, calc(100vh - 40px)) !important;
     }
 }
 
@@ -148,36 +143,115 @@ button, input, select, textarea {
     --vt-easing: ease-out;
 }
 
-.dark {
+html.dark {
+    color-scheme: dark;
+
+    /* 纯净中性深灰/纯黑深色模式，彻底去除深蓝色偏 */
     --el-color-primary: #3B82F6;
-    --el-color-primary-dark-2: #2563EB;
-    --extra-light-fill: #0F172A;
-    --settings-page-background: #0B1120;
-    --light-ill: #1E293B;
-    --light-border: #1E293B;
-    --aside-backgound: #090E1A;
-    --aside-bg-gradient: linear-gradient(180deg, #090E1A 0%, #0E1528 100%);
-    --aside-menu-active-background: rgba(56, 189, 248, 0.14);
-    --header-actions-border: inset 0 -1px 0 0 rgba(148, 163, 184, 0.12);
-    --loadding-background: rgba(9, 14, 26, 0.65);
-    --dark-border: #334155;
-    --base-fill: #1E293B;
-    --regular-text-color: #94A3B8;
-    --light-border-color: #1E293B;
-    --aside-right-border: 1px 0 0 rgba(148, 163, 184, 0.1);
-    --choose-account-background: rgba(59, 130, 246, 0.16);
-    --email-scroll-content-color: rgba(203, 213, 225, 0.45);
-    --search-hit-background: #854D0E;
-    --email-hover-background: rgba(59, 130, 246, 0.08);
-    --email-right-click-background: rgba(59, 130, 246, 0.12);
+    --el-color-primary-light-3: #2563EB;
+    --el-color-primary-light-5: #1D4ED8;
+    --el-color-primary-light-7: #1E3A8A;
+    --el-color-primary-light-8: #1E293B;
+    --el-color-primary-light-9: rgba(59, 130, 246, 0.12);
+    --el-color-primary-dark-2: #60A5FA;
+
+    --el-bg-color-page: #0A0A0A;
+    --el-bg-color: #141414;
+    --el-bg-color-overlay: #1D1E1F;
+
+    --el-fill-color-blank: #141414;
+    --el-fill-color-extra-light: #191919;
+    --el-fill-color-lighter: #1D1D1D;
+    --el-fill-color-light: #242426;
+    --el-fill-color: #2B2B2D;
+    --el-fill-color-dark: #343437;
+    --el-fill-color-darker: #3F3F42;
+
+    --el-border-color-extra-light: #202022;
+    --el-border-color-lighter: #262628;
+    --el-border-color-light: #2E2E30;
+    --el-border-color: #3A3A3D;
+    --el-border-color-dark: #4C4D4F;
+    --el-border-color-darker: #636466;
+
+    --el-text-color-primary: #EDEDEE;
+    --el-text-color-regular: #CFD3DC;
+    --el-text-color-secondary: #9B9FA6;
+    --el-text-color-placeholder: #73767B;
+    --el-text-color-disabled: #55575C;
+
+    --el-mask-color: rgba(0, 0, 0, 0.72);
+    --el-mask-color-extra-light: rgba(0, 0, 0, 0.35);
+
+    /* Dovailo 自定义中性深色变量 */
+    --extra-light-fill: #1A1A1C;
+    --settings-page-background: #0E0E0F;
+    --light-ill: #242426;
+    --light-border: #2E2E30;
+    --header-actions-border: inset 0 -1px 0 0 #262628;
+    --aside-backgound: #111112;
+    --aside-bg-gradient: #111112;
+    --aside-menu-active-background: rgba(255, 255, 255, 0.08);
+    --loadding-background: rgba(0, 0, 0, 0.55);
+    --dark-border: #4C4D4F;
+    --base-fill: #232325;
+    --regular-text-color: #BFBDBC;
+    --light-border-color: #2A2A2D;
+    --aside-right-border: 1px 0 0 #262628;
+    --choose-account-background: #262628;
+    --email-scroll-content-color: rgba(255, 255, 255, 0.36);
+    --search-hit-background: #8A6A12;
+    --email-hover-background: #1D1E1F;
+    --email-right-click-background: #262727;
     --login-border: none;
-    --form-desc-color: #94A3B8;
+    --form-desc-color: #8D9095;
     --login-switch-color: #60A5FA;
-    --scrollbar-track-color: #64748B;
-    --base-border-color: #334155;
-    --secondary-text-color: #94A3B8;
-    --message-block-color: rgba(15, 23, 42, 0.25);
-    --el-border-color: #1E293B !important;
+    --scrollbar-track-color: #636466;
+    --base-border-color: #3A3A3D;
+    --secondary-text-color: #9B9FA6;
+    --message-block-color: rgba(0, 0, 0, 0.3);
+}
+
+html.dark .el-table {
+    --el-table-bg-color: #141414;
+    --el-table-tr-bg-color: #141414;
+    --el-table-header-bg-color: #19191B;
+    --el-table-row-hover-bg-color: #1F1F22;
+    --el-table-border-color: #2A2A2D;
+    --el-table-expanded-cell-bg-color: #19191B;
+}
+
+html.dark .el-dialog,
+html.dark .el-message-box,
+html.dark .el-notification {
+    background-color: var(--el-bg-color-overlay);
+    border: 1px solid var(--el-border-color-light);
+}
+
+html.dark .el-input__wrapper,
+html.dark .el-textarea__inner,
+html.dark .el-select__wrapper {
+    background-color: #1A1A1C;
+    box-shadow: 0 0 0 1px var(--el-border-color) inset;
+}
+
+html.dark .el-input__wrapper.is-focus,
+html.dark .el-textarea__inner:focus,
+html.dark .el-select__wrapper.is-focused {
+    box-shadow: 0 0 0 1px var(--el-color-primary) inset;
+}
+
+html.dark .el-button--default {
+    --el-button-bg-color: #1F1F21;
+    --el-button-border-color: #363638;
+    --el-button-text-color: #E5E5E7;
+    --el-button-hover-bg-color: #2A2A2D;
+    --el-button-hover-border-color: #4C4D4F;
+    --el-button-hover-text-color: #FFFFFF;
+}
+
+html.dark .el-switch {
+    --el-switch-off-color: #3A3A3D;
 }
 
 .el-input {

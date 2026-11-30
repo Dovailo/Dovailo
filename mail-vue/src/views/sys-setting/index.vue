@@ -2011,13 +2011,13 @@ function editSetting(settingForm, refreshStatus = true) {
 
 .warning {
   margin-left: 2px;
-  color: grey;
+  color: var(--secondary-text-color);
   cursor: pointer;
 }
 
 .cropper {
   border-radius: 4px;
-  border: 1px solid #D4D7DE;
+  border: 1px solid var(--light-border-color);
   height: 397px;
   width: 705px;
   @media (max-width: 767px) {

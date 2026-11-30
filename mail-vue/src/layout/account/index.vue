@@ -751,6 +751,22 @@ path[fill="#ffdda1"] {
   }
 }
 
+:global(html.dark) .account-box {
+  .item:hover {
+    border-color: var(--dark-border);
+    box-shadow: none;
+  }
+
+  .item-choose {
+    border-color: var(--dark-border);
+    box-shadow: none;
+
+    .account {
+      color: var(--el-text-color-primary);
+    }
+  }
+}
+
 
 .setting-icon {
   position: relative;

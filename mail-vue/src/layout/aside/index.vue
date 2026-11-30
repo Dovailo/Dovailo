@@ -217,7 +217,7 @@ function openCompose() {
   font-weight: 600;
   color: #ffffff !important;
   background: var(--aside-menu-active-background) !important;
-  box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.18);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
 
   &::before {
     content: "";

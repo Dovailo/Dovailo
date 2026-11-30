@@ -1121,7 +1121,7 @@ function submitPwd() {
 .avatar-hover-mask {
   position: absolute;
   inset: 0;
-  background: rgba(15, 23, 42, 0.45);
+  background: rgba(0, 0, 0, 0.5);
   color: #fff;
   display: flex;
   align-items: center;
@@ -1407,7 +1407,8 @@ function submitPwd() {
   margin: 0;
   padding: 12px 14px;
   border-radius: 10px;
-  background: #0f172a;
+  background: #1A1A1C;
+  border: 1px solid var(--light-border-color);
   color: #e2e8f0;
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   font-size: 12px;

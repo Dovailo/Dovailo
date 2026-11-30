@@ -23,7 +23,7 @@ function applyResolvedDark(nextIsDark) {
   const isMobile = !window.matchMedia('(pointer: fine) and (hover: hover)').matches
   document.getElementById('theme-color-meta')?.setAttribute(
     'content',
-    nextIsDark ? (isMobile ? '#141414' : '#000000') : (isMobile ? '#0F172A' : '#F1F1F1')
+    nextIsDark ? (isMobile ? '#141414' : '#0A0A0A') : (isMobile ? '#0F172A' : '#F4F7FB')
   )
   uiStore.dark = nextIsDark
 }

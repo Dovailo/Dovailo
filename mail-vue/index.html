@@ -28,14 +28,14 @@
     }
     const metaTag = document.getElementById('theme-color-meta');
     const isMobile = !window.matchMedia("(pointer: fine) and (hover: hover)").matches;
-    metaTag.setAttribute('content', isDark ? (isMobile ? '#141414' : '#000000') : (isMobile ? '#FFFFFF' : '#F1F1F1'));
+    metaTag.setAttribute('content', isDark ? (isMobile ? '#141414' : '#0A0A0A') : (isMobile ? '#0F172A' : '#F4F7FB'));
   </script>
 </head>
 <style>
   html {
     background: #FFFFFF;
   }
-  .dark {
+  html.dark {
     background: #141414;
   }
   #loading-first {
@@ -87,7 +87,7 @@
     width: 100%;
     height: 100%;
     border-radius: inherit;
-    background: #409EFF;
+    background: #3B82F6;
     transform: scaleX(0);
     transform-origin: left center;
     animation: loading-progress-grow 2.4s linear forwards;

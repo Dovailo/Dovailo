@@ -1109,8 +1109,8 @@ function submitRegister() {
   color: #0f172a;
 
   &.is-dark {
-    background: linear-gradient(145deg, #070b1a 0%, #0f172a 52%, #191840 100%);
-    color: #f8fafc;
+    background: linear-gradient(145deg, #09090a 0%, #121213 52%, #18181a 100%);
+    color: #f4f4f5;
   }
 }
 
@@ -1324,9 +1324,9 @@ function submitRegister() {
 }
 
 .is-dark .pill {
-  color: #cbd5e1;
-  background: rgba(15, 23, 42, 0.56);
-  border-color: rgba(148, 163, 184, 0.16);
+  color: #d4d4d8;
+  background: rgba(24, 24, 26, 0.72);
+  border-color: rgba(255, 255, 255, 0.1);
 }
 
 /* 同格叠加容器：切换登录/注册时卡片尺寸完全不变 */
@@ -1463,7 +1463,7 @@ function submitRegister() {
 }
 
 .is-dark .container {
-  border-color: rgba(148, 163, 184, 0.18);
+  border-color: rgba(255, 255, 255, 0.1);
   box-shadow:
     0 28px 64px -16px rgba(0, 0, 0, 0.65),
     inset 0 1px 0 rgba(255, 255, 255, 0.08);
@@ -1577,7 +1577,7 @@ function submitRegister() {
 }
 
 .is-dark .auth-tab-indicator {
-  background: rgba(30, 41, 59, 0.95);
+  background: #27272a;
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
 }
 
@@ -1806,9 +1806,9 @@ function submitRegister() {
 }
 
 .is-dark .github {
-  color: #cbd5e1;
-  background: rgba(15, 23, 42, 0.72);
-  border-color: rgba(148, 163, 184, 0.2);
+  color: #d4d4d8;
+  background: rgba(24, 24, 26, 0.78);
+  border-color: rgba(255, 255, 255, 0.12);
 
   &:hover {
     color: #38bdf8;

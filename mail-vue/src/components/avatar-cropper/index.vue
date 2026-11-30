@@ -314,7 +314,7 @@ function handleClose() {
   position: absolute;
   inset: 0;
   border-radius: 50%;
-  box-shadow: 0 0 0 999px rgba(15, 23, 42, 0.45);
+  box-shadow: 0 0 0 999px rgba(0, 0, 0, 0.55);
   border: 2px solid rgba(255, 255, 255, 0.92);
   pointer-events: none;
 }
