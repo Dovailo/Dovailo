@@ -2,7 +2,12 @@
   <div class="box">
     <div class="header-actions">
       <Icon class="icon" icon="material-symbols-light:arrow-back-ios-new" width="20" height="20" @click="handleBack"/>
-      <Icon v-perm="'email:delete'" class="icon" icon="uiw:delete" width="16" height="16" @click="handleDelete"/>
+      <el-tooltip v-if="emailStore.contentData.showRestore" effect="dark" :content="$t('restore')">
+        <Icon class="icon" icon="fluent:arrow-undo-20-regular" width="20" height="20" @click="handleRestore"/>
+      </el-tooltip>
+      <el-tooltip effect="dark" :content="emailStore.contentData.delType === 'trash' ? $t('permanentDelete') : $t('delete')">
+        <Icon v-perm="'email:delete'" class="icon" icon="uiw:delete" width="16" height="16" @click="handleDelete"/>
+      </el-tooltip>
       <span class="star" v-if="emailStore.contentData.showStar">
         <Icon class="icon" @click="changeStar" v-if="email.isStar" icon="fluent-color:star-16" width="20" height="20"/>
         <Icon class="icon" @click="changeStar" v-else icon="solar:star-line-duotone" width="18.5" height="18.5"/>
@@ -86,7 +91,7 @@ import ShadowHtml from '@/components/shadow-html/index.vue'
 import {computed, reactive, ref, watch, onMounted, onUnmounted, nextTick} from "vue";
 import {useRouter} from 'vue-router'
 import {ElMessage, ElMessageBox} from 'element-plus'
-import {emailDelete, emailRead} from "@/request/email.js";
+import {emailDelete, emailPermanentDelete, emailRead, emailRestore} from "@/request/email.js";
 import {Icon} from "@iconify/vue";
 import {useEmailStore} from "@/store/email.js";
 import {useUnreadStore} from "@/store/unread.js";
@@ -299,32 +304,63 @@ const handleBack = () => {
   router.back()
 }
 
+const handleRestore = () => {
+  const id = email.value.emailId
+  emailRestore([id]).then(() => {
+    ElMessage({
+      message: t('restoreSuccessMsg'),
+      type: 'success',
+      plain: true,
+    })
+    emailStore.trashScroll?.deleteEmail?.([id])
+    emailStore.emailScroll?.refreshList?.()
+    emailStore.sendScroll?.refreshList?.()
+    emailStore.starScroll?.refreshList?.()
+    unreadStore.scheduleRefresh()
+    router.back()
+  })
+}
+
 const handleDelete = () => {
-  ElMessageBox.confirm(t('delEmailConfirm'), {
+  const delType = emailStore.contentData.delType
+  const confirmText = delType === 'trash'
+    ? t('delOneTrashConfirm')
+    : (delType === 'logic' ? t('moveToTrashConfirm') : t('delEmailConfirm'))
+
+  ElMessageBox.confirm(confirmText, {
     confirmButtonText: t('confirm'),
     cancelButtonText: t('cancel'),
     type: 'warning'
   }).then(() => {
-    if (emailStore.contentData.delType === 'logic') {
-      emailDelete(email.value.emailId).then(() => {
+    const id = email.value.emailId
+    if (delType === 'logic') {
+      emailDelete(id).then(() => {
         ElMessage({
-          message: t('delSuccessMsg'),
+          message: t('movedToTrashMsg'),
           type: 'success',
           plain: true,
         })
-        emailStore.deleteIds = [email.value.emailId]
+        emailStore.deleteIds = [id]
+        nextTick(() => emailStore.trashScroll?.refreshList?.())
         unreadStore.scheduleRefresh()
       })
-    } else  {
-
-
-      allEmailDelete(email.value.emailId).then(() => {
+    } else if (delType === 'trash') {
+      emailPermanentDelete(id).then(() => {
+        ElMessage({
+          message: t('permanentDelSuccessMsg'),
+          type: 'success',
+          plain: true,
+        })
+        emailStore.deleteIds = [id]
+      })
+    } else {
+      allEmailDelete(id).then(() => {
         ElMessage({
           message: t('delSuccessMsg'),
           type: 'success',
           plain: true,
         })
-        emailStore.deleteIds = [email.value.emailId]
+        emailStore.deleteIds = [id]
       })
     }
 
