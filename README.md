@@ -42,10 +42,12 @@
 - **📦 附件存储与管理**：支持收发邮件附件，通过 Cloudflare R2 对象存储安全保存与下载
 - **🤖 AI 验证码识别**：内置 Cloudflare Workers AI，自动提取邮件中的验证码并在推送中直观呈现
 - **🔔 多渠道转发推送**：收到新邮件后可自动转发至 Telegram 机器人或其他外部邮箱
+- **🔑 通行密钥免密登录（Passkey）**：基于 Cloudflare Workers 原生 WebCrypto（ES256 / RS256）实现 WebAuthn 通行密钥，支持 Touch ID、Face ID、Windows Hello 等一键免密登录
+- **🧠 内置 AI MCP 服务器**：原生提供标准 Streamable HTTP MCP 端点（`/api/mcp`），支持个人密钥管理与一键复制客户端配置，让 Cursor、Claude、Antigravity 等 AI 助手安全查收邮件、提取验证码与发信
 - **🛡️ 完善的权限与管理**：内置管理员后台与 RBAC 细粒度权限控制，支持用户管理、全站邮件检索、邀请码与资源配额限制
 - **📡 开放 API**：提供开放接口，支持批量创建用户与多条件邮件查询
 - **📈 数据可视化**：集成 ECharts 统计面板，清晰呈现系统运行指标与用户/邮件增长趋势
-- **🎨 高度个性化**：支持自定义站点名称、登录背景、透明度与深色模式，内置 Turnstile 人机验证防护
+- **🎨 高度个性化**：支持自定义站点名称、登录页 UI（左右双栏/居中布局、信鸽航迹/极光/极简背景动效、玻璃拟态/实体卡片与标语）、登录背景与透明度、个人头像自动裁剪压缩上传，以及浅色/深色/自动（跟随系统）主题切换，内置 Turnstile 人机验证防护
 
 ## 技术栈
 
@@ -130,6 +132,25 @@ pnpm wrangler deploy
 > 也可以 Fork 本仓库并在 GitHub Actions 中配置 Cloudflare 相关 Secrets，通过 [`.github/workflows/deploy-cloudflare.yml`](.github/workflows/deploy-cloudflare.yml) 自动构建与部署。
 >
 > 从原 `cloud-mail` 项目升级？请查看 **[无损迁移指南（doc/MIGRATION.md）](doc/MIGRATION.md)**。
+
+## AI MCP 接入
+
+登录后前往 **个人设置 → AI MCP 接入** 创建个人密钥，将以下配置粘贴到 Cursor、Claude Desktop、Antigravity 等支持 Streamable HTTP 的 MCP 客户端即可使用：
+
+```json
+{
+  "mcpServers": {
+    "dovailo": {
+      "url": "https://<你的域名>/api/mcp",
+      "headers": {
+        "Authorization": "Bearer dvl_<你的密钥>"
+      }
+    }
+  }
+}
+```
+
+内置工具包括：`list_mailboxes`、`create_mailbox`、`list_emails`、`get_email`、`get_latest_verification_code`、`mark_email_read`、`delete_email`、`send_email`。
 
 ## 开源协议
 

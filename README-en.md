@@ -42,10 +42,12 @@ With just a single custom domain, you can create and manage multiple email addre
 - **📦 Attachments via R2**: Send and receive email attachments backed by Cloudflare R2 object storage.
 - **🤖 AI Verification Code Extraction**: Powered by Cloudflare Workers AI to automatically detect verification codes and surface them in notifications.
 - **🔔 Multi-Channel Forwarding**: Automatically forward incoming mail to Telegram bots or external email providers.
+- **🔑 Passwordless Passkey Login**: Native WebAuthn / Passkey support powered by Cloudflare Workers WebCrypto (ES256 & RS256) for Touch ID, Face ID, Windows Hello, and hardware security keys.
+- **🧠 Built-in AI MCP Server**: Standard Streamable HTTP MCP endpoint (`/api/mcp`) with per-user Bearer tokens and 1-click client JSON config for Cursor, Claude, and Antigravity to list/read emails, extract verification codes, and send mail.
 - **🛡️ Admin Console & RBAC**: Manage users, mailboxes, invite keys, and all emails with role-based access control and resource quotas.
 - **📡 Open API**: Create users in batches and query emails with flexible filters via REST API.
 - **📈 Data Visualization**: Built-in ECharts dashboard for system metrics and user/email growth trends.
-- **🎨 Personalization & Security**: Customize site title, login background, opacity, and dark mode, protected by Cloudflare Turnstile CAPTCHA.
+- **🎨 Personalization & Security**: Customize site title, Login Page UI (split/centered layout, dove-flight/aurora/minimal animation, glass/solid card, custom tagline), background & opacity, auto-compressed circular user avatars, and Light / Dark / Auto (system) themes, protected by Cloudflare Turnstile CAPTCHA.
 
 ## Tech Stack
 
@@ -130,6 +132,25 @@ pnpm wrangler deploy
 > You can also fork this repository and configure Cloudflare Secrets in GitHub Actions to deploy automatically with [`.github/workflows/deploy-cloudflare.yml`](.github/workflows/deploy-cloudflare.yml).
 >
 > Upgrading from `cloud-mail`? See the **[Migration Guide (doc/MIGRATION.md)](doc/MIGRATION.md)** for zero-data-loss database and Wrangler migration steps.
+
+## AI MCP Integration
+
+Sign in and go to **Settings → AI MCP Server** to generate a personal Bearer token, then paste the configuration into Cursor, Claude Desktop, Antigravity, or any Streamable HTTP MCP client:
+
+```json
+{
+  "mcpServers": {
+    "dovailo": {
+      "url": "https://<your-domain>/api/mcp",
+      "headers": {
+        "Authorization": "Bearer dvl_<your-token>"
+      }
+    }
+  }
+}
+```
+
+Available MCP tools: `list_mailboxes`, `create_mailbox`, `list_emails`, `get_email`, `get_latest_verification_code`, `mark_email_read`, `delete_email`, `send_email`.
 
 ## License
 

@@ -42,10 +42,12 @@
 - **📦 R2 添付ファイル対応**: Cloudflare R2 オブジェクトストレージを利用し、添付ファイルを安全に送受信・保存。
 - **🤖 AI 認証コード認識**: Cloudflare Workers AI でメール内の認証コードを自動抽出し、通知にも分かりやすく表示。
 - **🔔 マルチチャネル転送**: 受信メールを Telegram ボットや外部メールプロバイダーへ自動転送可能。
+- **🔑 パスキーによるパスワードレスログイン**: Cloudflare Workers ネイティブ WebCrypto（ES256 / RS256）による WebAuthn パスキーに対応し、Touch ID・Face ID・Windows Hello などでワンタップログイン可能。
+- **🧠 AI MCP サーバー内蔵**: 標準 Streamable HTTP MCP エンドポイント（`/api/mcp`）を搭載。個人用トークンを発行し、Cursor・Claude・Antigravity などの AI クライアントからメール閲覧・認証コード取得・送信が可能。
 - **🛡️ 管理者コンソール＆RBAC**: ロールベースの権限管理により、ユーザー・全メール・招待コード・リソース上限を一元管理。
 - **📡 オープン API**: API 経由でのユーザー一括作成や複数条件でのメール検索に対応。
 - **📈 データ可視化**: ECharts ダッシュボードでシステム指標やユーザー・メール数の推移をグラフ表示。
-- **🎨 パーソナライズ＆セキュリティ**: サイトタイトル、ログイン背景、透明度、ダークモードを自由にカスタマイズでき、Turnstile CAPTCHA による不正登録対策を搭載。
+- **🎨 パーソナライズ＆セキュリティ**: サイトタイトル、ログイン画面 UI（レイアウト・背景アニメーション・カードスタイル・キャッチコピー）、背景・透明度、自動圧縮アイコンアップロード、ライト／ダーク／自動（システム連動）テーマを自由にカスタマイズ可能。Turnstile CAPTCHA による不正登録対策を搭載。
 
 ## 技術スタック
 
@@ -130,6 +132,25 @@ pnpm wrangler deploy
 > リポジトリを Fork し、GitHub Actions に Cloudflare の Secrets を設定することで、[`.github/workflows/deploy-cloudflare.yml`](.github/workflows/deploy-cloudflare.yml) による自動ビルド・デプロイも可能です。
 >
 > 既存の `cloud-mail` から移行する場合は、**[移行ガイド（doc/MIGRATION.md）](doc/MIGRATION.md)** を参照してください。
+
+## AI MCP 連携
+
+ログイン後、**個人設定 → AI MCP** から個人用トークンを作成し、以下の JSON を Cursor・Claude Desktop・Antigravity などの Streamable HTTP 対応 MCP クライアントに貼り付けて利用できます：
+
+```json
+{
+  "mcpServers": {
+    "dovailo": {
+      "url": "https://<ドメイン>/api/mcp",
+      "headers": {
+        "Authorization": "Bearer dvl_<トークン>"
+      }
+    }
+  }
+}
+```
+
+提供ツール：`list_mailboxes`、`create_mailbox`、`list_emails`、`get_email`、`get_latest_verification_code`、`mark_email_read`、`delete_email`、`send_email`。
 
 ## ライセンス
 
