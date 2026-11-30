@@ -118,29 +118,9 @@ Dovailo
 
 ## 快速开始
 
-### 方式一：一键部署到 Cloudflare Workers（推荐）
-
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/Dovailo/Dovailo/tree/main/mail-worker)
 
 点击按钮后，Cloudflare 会自动 Fork 仓库并为你**自动创建并绑定 D1 数据库与 KV 命名空间**（无需手动创建 ID）。部署完成后，在 Cloudflare Worker 环境变量中填入 `domain`、`admin`、`jwt_secret`，访问 `https://<你的域名>/api/init/<jwt_secret>` 即可完成初始化。
-
-### 方式二：本地 CLI 一键部署
-
-```bash
-# 克隆仓库
-git clone https://github.com/Dovailo/Dovailo.git
-cd Dovailo
-
-# 安装并构建前端
-cd mail-vue
-pnpm install
-pnpm run build
-
-# 安装后端依赖并一键自动部署（自动创建并绑定 D1 / KV / R2，完成后自动初始化数据库）
-cd ../mail-worker
-pnpm install
-pnpm run deploy:auto
-```
 
 > 也可以 Fork 本仓库并在 GitHub Actions 中配置 Cloudflare 基础 Secrets（`CLOUDFLARE_API_TOKEN`、`CLOUDFLARE_ACCOUNT_ID`、`DOMAIN`、`ADMIN`、`JWT_SECRET`），通过 [`.github/workflows/deploy-cloudflare.yml`](.github/workflows/deploy-cloudflare.yml) **免手动绑定**自动创建并关联 KV、D1、R2（若账号未开通 R2 会自动降级为 KV 存储）并完成数据库初始化。
 >

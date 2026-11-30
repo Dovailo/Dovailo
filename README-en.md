@@ -118,29 +118,9 @@ Dovailo
 
 ## Quick Start
 
-### Option 1: One-Click Deploy to Cloudflare Workers (Recommended)
-
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/Dovailo/Dovailo/tree/main/mail-worker)
 
 Cloudflare will automatically fork the repository and **auto-provision & bind D1 and KV** for you without manual ID setup. After deployment, set `domain`, `admin`, and `jwt_secret` in your Worker environment variables and open `https://<your-domain>/api/init/<jwt_secret>` to initialize the database.
-
-### Option 2: Local CLI Auto-Deploy
-
-```bash
-# Clone the repository
-git clone https://github.com/Dovailo/Dovailo.git
-cd Dovailo
-
-# Install dependencies and build the frontend
-cd mail-vue
-pnpm install
-pnpm run build
-
-# Install backend dependencies & auto-deploy (automatically provisions & binds D1 / KV / R2 and initializes DB)
-cd ../mail-worker
-pnpm install
-pnpm run deploy:auto
-```
 
 > You can also fork this repository and configure the basic Cloudflare Secrets (`CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `DOMAIN`, `ADMIN`, `JWT_SECRET`) in GitHub Actions — [`.github/workflows/deploy-cloudflare.yml`](.github/workflows/deploy-cloudflare.yml) will automatically provision and bind KV, D1, and R2 (falling back gracefully to KV if R2 is not enabled) and run database initialization without manual binding.
 >

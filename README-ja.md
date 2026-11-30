@@ -118,29 +118,9 @@ Dovailo
 
 ## クイックスタート
 
-### 方法 1：Cloudflare Workers へワンクリックデプロイ（推奨）
-
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/Dovailo/Dovailo/tree/main/mail-worker)
 
 ボタンをクリックするだけで、Cloudflare がリポジトリを自動 Fork し、**D1 と KV を自動作成・バインド**します。デプロイ後、Worker の環境変数に `domain`・`admin`・`jwt_secret` を設定し、`https://<ドメイン>/api/init/<jwt_secret>` へアクセスすれば初期化完了です。
-
-### 方法 2：ローカル CLI 自動デプロイ
-
-```bash
-# リポジトリをクローン
-git clone https://github.com/Dovailo/Dovailo.git
-cd Dovailo
-
-# フロントエンドの依存関係をインストールしてビルド
-cd mail-vue
-pnpm install
-pnpm run build
-
-# バックエンド依存関係をインストールし、自動デプロイを実行（D1 / KV / R2 を自動作成・バインドし DB も自動初期化）
-cd ../mail-worker
-pnpm install
-pnpm run deploy:auto
-```
 
 > リポジトリを Fork し、GitHub Actions に基本の Cloudflare Secrets（`CLOUDFLARE_API_TOKEN`、`CLOUDFLARE_ACCOUNT_ID`、`DOMAIN`、`ADMIN`、`JWT_SECRET`）を設定するだけで、[`.github/workflows/deploy-cloudflare.yml`](.github/workflows/deploy-cloudflare.yml) が KV・D1・R2（未有効化時は自動で KV フォールバック）を自動作成・バインドし、DB 初期化まで一括完了します。
 >
