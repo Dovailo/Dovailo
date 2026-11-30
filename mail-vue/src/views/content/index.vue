@@ -43,8 +43,8 @@
             <el-alert v-if="email.status === 5" :closable="false" :title="$t('delayed')" class="email-msg" type="warning" show-icon />
           </div>
           <el-scrollbar class="htm-scrollbar" :class="!email.attList?.length ? 'bottom-distance' : ''">
-            <ShadowHtml class="shadow-html" :html="formatImage(email.content)" v-if="email.content" />
-            <pre v-else class="email-text" >{{email.text}}</pre>
+            <ShadowHtml class="shadow-html" :class="{ 'is-light-compat': emailLightCompat }" :html="formatImage(email.content)" :dark="emailDarkMode" v-if="email.content" />
+            <pre v-else class="email-text" :class="{ 'is-light-compat': emailLightCompat }">{{email.text}}</pre>
           </el-scrollbar>
           <div class="att" v-if="email.attList?.length > 0">
             <div class="att-title">
@@ -291,6 +291,9 @@ function changeStar() {
     })
   }
 }
+
+const emailDarkMode = computed(() => uiStore.dark && !uiStore.darkEmailCompat)
+const emailLightCompat = computed(() => uiStore.dark && uiStore.darkEmailCompat)
 
 const handleBack = () => {
   router.back()
@@ -542,15 +545,11 @@ const handleDelete = () => {
   }
 }
 
-.shadow-html::after  {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: var(--message-block-color); /* 半透明黑色蒙层 */
-  pointer-events: none; /* 不影响点击 */
+.shadow-html.is-light-compat {
+  background: #FFFFFF;
+  border-radius: 8px;
+  padding: 12px;
+  border: 1px solid var(--light-border-color);
 }
 
 .email-text {
@@ -558,6 +557,14 @@ const handleDelete = () => {
   white-space: pre-wrap;
   word-break: break-word;
   margin: 0;
+
+  &.is-light-compat {
+    background: #FFFFFF;
+    color: #13181D;
+    border-radius: 8px;
+    padding: 14px;
+    border: 1px solid var(--light-border-color);
+  }
 }
 
 .bottom-distance {

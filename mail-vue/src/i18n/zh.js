@@ -46,6 +46,8 @@ const zh = {
     lightTheme: '浅色',
     darkTheme: '深色',
     autoTheme: '自动',
+    darkModeCompat: '深色模式兼容性',
+    darkModeCompatDesc: '正文背景使用浅色',
     viewNotice: '查看',
     noticeInfo: '公告信息',
     pushTitle: '推送通知',

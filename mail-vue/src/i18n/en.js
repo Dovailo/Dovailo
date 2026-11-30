@@ -46,6 +46,8 @@ const en = {
     lightTheme: 'Light',
     darkTheme: 'Dark',
     autoTheme: 'Auto',
+    darkModeCompat: 'Dark mode compatibility',
+    darkModeCompatDesc: 'Use light background for email body',
     viewNotice: 'Open',
     noticeInfo: 'Information',
     pushTitle: 'Push Notifications',
