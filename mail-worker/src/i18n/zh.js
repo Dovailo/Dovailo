@@ -61,6 +61,8 @@ const zh = {
 	noOsDomainUpBack: '对象存储域名未配置不能上传背景',
 	starNotExistEmail: '星标的邮件不存在',
 	pushSubInvalid: '推送订阅信息无效',
+	avatarInvalidFormat: '头像格式无效，请上传 WebP 格式图片',
+	avatarTooLarge: '头像文件过大（最大 512KB）',
 	emptyBotToken: '需要进行人机验证',
 	botVerifyFail: '人机验证失败,请重试',
 	authExpired: '身份认证失效,请重新登录',

@@ -73,13 +73,16 @@ const r2Service = {
 				if (!obj) {
 					return null;
 				}
-				return new Response(obj.body, {
-					headers: {
-						'Content-Type': obj.httpMetadata?.contentType || 'application/octet-stream',
-						'Content-Disposition': obj.httpMetadata?.contentDisposition || null,
-						'Cache-Control': obj.httpMetadata?.cacheControl || null
-					}
-				});
+				const headers = {
+					'Content-Type': obj.httpMetadata?.contentType || 'application/octet-stream'
+				};
+				if (obj.httpMetadata?.contentDisposition) {
+					headers['Content-Disposition'] = obj.httpMetadata.contentDisposition;
+				}
+				if (obj.httpMetadata?.cacheControl) {
+					headers['Cache-Control'] = obj.httpMetadata.cacheControl;
+				}
+				return new Response(obj.body, { headers });
 			}
 
 			if (storageType === 'S3') {

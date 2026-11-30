@@ -61,6 +61,8 @@ const en = {
 	noOsDomainUpBack: 'Cannot upload background: object storage domain not configured',
 	starNotExistEmail: 'Starred email does not exist',
 	pushSubInvalid: 'Invalid push subscription',
+	avatarInvalidFormat: 'Invalid avatar format: WebP image required',
+	avatarTooLarge: 'Avatar file is too large (max 512KB)',
 	emptyBotToken: 'Please verify that you are human',
 	botVerifyFail: 'Bot verification failed, please try again',
 	authExpired: 'Authentication has expired. Please sign in again',

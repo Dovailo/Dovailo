@@ -24,6 +24,12 @@ import pushService from './push-service';
 import r2Service from './r2-service';
 import fileUtils from '../utils/file-utils';
 
+function isWebpBytes(bytes) {
+	if (!bytes || bytes.length < 12) return false;
+	return bytes[0] === 0x52 && bytes[1] === 0x49 && bytes[2] === 0x46 && bytes[3] === 0x46
+		&& bytes[8] === 0x57 && bytes[9] === 0x45 && bytes[10] === 0x42 && bytes[11] === 0x50;
+}
+
 const userService = {
 
 	async loginUserInfo(c, userId) {
@@ -98,27 +104,42 @@ const userService = {
 	async setAvatar(c, params, userId) {
 		let { avatar } = params || {};
 		if (!avatar || typeof avatar !== 'string') {
-			throw new BizError('Invalid avatar');
+			throw new BizError(t('avatarInvalidFormat'));
 		}
 
 		await this.ensureAvatarColumn(c);
-		await this.deleteAvatar(c, userId);
 
 		if (!avatar.startsWith('http')) {
-			const file = fileUtils.base64ToFile(avatar);
-			const arrayBuffer = await file.arrayBuffer();
-			if (arrayBuffer.byteLength > 1024 * 1024) {
-				throw new BizError('Avatar file is too large');
+			if (!avatar.startsWith('data:image/webp;base64,')) {
+				throw new BizError(t('avatarInvalidFormat'));
 			}
-			const ext = fileUtils.getExtFileName(file.name) || '.webp';
-			avatar = constant.AVATAR_PREFIX + userId + '_' + await fileUtils.getBuffHash(arrayBuffer) + ext;
-			await r2Service.putObj(c, avatar, arrayBuffer, {
-				contentType: file.type || 'image/webp',
+			const file = fileUtils.base64ToFile(avatar, 'avatar');
+			const arrayBuffer = await file.arrayBuffer();
+			if (arrayBuffer.byteLength > 512 * 1024) {
+				throw new BizError(t('avatarTooLarge'));
+			}
+			if (!isWebpBytes(new Uint8Array(arrayBuffer))) {
+				throw new BizError(t('avatarInvalidFormat'));
+			}
+			const newKey = constant.AVATAR_PREFIX + userId + '_' + await fileUtils.getBuffHash(arrayBuffer) + '.webp';
+			await r2Service.putObj(c, newKey, arrayBuffer, {
+				contentType: 'image/webp',
 				cacheControl: 'public, max-age=31536000, immutable',
-				contentDisposition: `inline; filename="avatar${ext}"`
+				contentDisposition: 'inline; filename="avatar.webp"'
 			});
+			const oldRow = await this.selectById(c, userId);
+			await orm(c).update(user).set({ avatar: newKey }).where(eq(user.userId, userId)).run();
+			if (oldRow?.avatar && oldRow.avatar !== newKey && !oldRow.avatar.startsWith('http')) {
+				try {
+					await r2Service.delete(c, oldRow.avatar);
+				} catch (e) {
+					console.warn('delete old avatar failed:', e?.message);
+				}
+			}
+			return newKey;
 		}
 
+		await this.deleteAvatar(c, userId);
 		await orm(c).update(user).set({ avatar }).where(eq(user.userId, userId)).run();
 		return avatar;
 	},

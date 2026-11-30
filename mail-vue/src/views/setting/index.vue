@@ -254,6 +254,13 @@
             <el-button type="primary" style="width: 100%" @click="copyText(createdMcpConfigJson)">{{$t('mcpCopyConfig')}}</el-button>
           </div>
         </el-dialog>
+
+        <AvatarCropper
+          v-model:visible="avatarCropVisible"
+          :file="avatarCropFile"
+          :submitting="avatarLoading"
+          @confirm="handleAvatarCropConfirm"
+        />
       </div>
     </el-scrollbar>
   </div>
@@ -271,6 +278,7 @@ import {useI18n} from "vue-i18n";
 import {useSettingStore} from "@/store/setting.js";
 import {useUiStore} from "@/store/ui.js";
 import ThemeSelector from "@/components/theme-selector/index.vue";
+import AvatarCropper from "@/components/avatar-cropper/index.vue";
 import {PUSH_STATE, clearLocalPush, disablePush, enablePush, getPushState} from "@/push/push.js";
 import {passkeyList, passkeyRegisterOptions, passkeyRegisterVerify, passkeyDelete} from "@/request/passkey.js";
 import {isPasskeySupported, createPasskeyCredential, getDefaultPasskeyName} from "@/utils/passkey.js";
@@ -304,38 +312,10 @@ function triggerAvatarSelect() {
   avatarInputRef.value?.click()
 }
 
-function compressAvatar(file) {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader()
-    reader.onerror = () => reject(new Error('read failed'))
-    reader.onload = () => {
-      const img = new Image()
-      img.onerror = () => reject(new Error('image decode failed'))
-      img.onload = () => {
-        const size = 256
-        const side = Math.min(img.naturalWidth || img.width, img.naturalHeight || img.height)
-        const sx = Math.floor(((img.naturalWidth || img.width) - side) / 2)
-        const sy = Math.floor(((img.naturalHeight || img.height) - side) / 2)
-        const canvas = document.createElement('canvas')
-        canvas.width = size
-        canvas.height = size
-        const ctx = canvas.getContext('2d')
-        ctx.imageSmoothingEnabled = true
-        ctx.imageSmoothingQuality = 'high'
-        ctx.drawImage(img, sx, sy, side, side, 0, 0, size, size)
-        let dataUrl = canvas.toDataURL('image/webp', 0.82)
-        if (!dataUrl.startsWith('data:image/webp')) {
-          dataUrl = canvas.toDataURL('image/jpeg', 0.85)
-        }
-        resolve(dataUrl)
-      }
-      img.src = reader.result
-    }
-    reader.readAsDataURL(file)
-  })
-}
+const avatarCropVisible = ref(false)
+const avatarCropFile = ref(null)
 
-async function onAvatarChange(event) {
+function onAvatarChange(event) {
   const file = event.target.files?.[0]
   event.target.value = ''
   if (!file) return
@@ -347,22 +327,31 @@ async function onAvatarChange(event) {
     })
     return
   }
+  avatarCropFile.value = file
+  avatarCropVisible.value = true
+}
+
+async function handleAvatarCropConfirm(webpDataUrl) {
+  if (avatarLoading.value) return
   avatarLoading.value = true
   try {
-    const compressed = await compressAvatar(file)
-    const avatarKey = await setAvatar(compressed)
+    const avatarKey = await setAvatar(webpDataUrl)
     userStore.user.avatar = avatarKey
+    avatarCropVisible.value = false
+    avatarCropFile.value = null
     ElMessage({
       message: t('saveSuccessMsg'),
       type: 'success',
       plain: true,
     })
   } catch (e) {
-    ElMessage({
-      message: t('avatarUploadFail'),
-      type: 'error',
-      plain: true,
-    })
+    if (!e?.code) {
+      ElMessage({
+        message: t('avatarUploadFail'),
+        type: 'error',
+        plain: true,
+      })
+    }
   } finally {
     avatarLoading.value = false
   }
