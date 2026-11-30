@@ -11,3 +11,11 @@ export function pushSubscribe(subscription, config = {}) {
 export function pushUnsubscribe(endpoint, config = {}) {
     return http.post('/push/unsubscribe', {endpoint}, config)
 }
+
+export function pushGetPreference(endpoint, config = {}) {
+    return http.post('/push/getPreference', {endpoint}, config)
+}
+
+export function pushSetPreference(endpoint, showEmail, config = {}) {
+    return http.post('/push/preference', {endpoint, showEmail}, config)
+}

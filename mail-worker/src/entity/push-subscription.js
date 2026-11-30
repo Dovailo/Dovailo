@@ -12,6 +12,8 @@ export const pushSubscription = sqliteTable('push_subscription', {
 	auth: text('auth').notNull(),
 	// 订阅时站点的 origin，用来拼通知点击后打开的地址。
 	origin: text('origin').default('').notNull(),
+	// 通知标题是否显示发件人邮箱地址：0 仅发件人名/邮箱，1 发件人<邮箱>
+	showEmail: integer('show_email').default(0).notNull(),
 	createTime: text('create_time')
 		.notNull()
 		.default(sql`CURRENT_TIMESTAMP`),

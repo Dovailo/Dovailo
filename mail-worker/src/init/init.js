@@ -40,8 +40,13 @@ const dbInit = {
 		await this.v3_5_1DB(c);
 		await this.v3_6DB(c);
 		await this.v3_7DB(c);
+		await this.v3_8DB(c);
 		await settingService.refresh(c);
 		return c.text('success');
+	},
+
+	async v3_8DB(c) {
+		await pushService.ensureShowEmailColumn(c);
 	},
 
 	async v3_7DB(c) {

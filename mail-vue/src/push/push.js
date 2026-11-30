@@ -1,24 +1,39 @@
 // 新邮件 Web Push 的浏览器端：申请通知权限、向推送服务订阅、把订阅交给后端。
 // iOS / iPadOS 只有“添加到主屏幕”后的 Web App（16.4+）才有 Push API，在 Safari 标签页里拿不到。
-import {pushPublicKey, pushSubscribe, pushUnsubscribe} from "@/request/push.js";
+import {pushPublicKey, pushSubscribe, pushUnsubscribe, pushGetPreference, pushSetPreference} from "@/request/push.js";
 
-const SW_READY_TIMEOUT_MS = 8_000;
+const SW_READY_TIMEOUT_MS = 3000;
+const SHOW_EMAIL_STORAGE_KEY = 'push_show_email';
 
 export const PUSH_STATE = {
-	UNSUPPORTED: 'unsupported',		// 浏览器不支持
-	NEED_INSTALL: 'need-install',	// iOS 上还没添加到主屏幕
-	DENIED: 'denied',				// 用户拒绝了通知权限
 	ON: 'on',
-	OFF: 'off'
+	OFF: 'off',
+	DENIED: 'denied',				// 用户拒绝了通知权限
+	NEED_INSTALL: 'need-install',	// iOS 浏览器里打开，得先“添加到主屏幕”
+	UNSUPPORTED: 'unsupported'		// 浏览器不支持，或非 HTTPS
 };
 
-export function isIos() {
-	// iPadOS 默认伪装成 Mac，用触摸点数区分。
-	return /iPad|iPhone|iPod/.test(navigator.userAgent)
-		|| (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+function getSavedShowEmail() {
+	try {
+		return localStorage.getItem(SHOW_EMAIL_STORAGE_KEY) === '1';
+	} catch {
+		return false;
+	}
 }
 
-export function isStandalone() {
+function saveShowEmail(value) {
+	try {
+		localStorage.setItem(SHOW_EMAIL_STORAGE_KEY, value ? '1' : '0');
+	} catch {}
+}
+
+function isIos() {
+	const ua = navigator.userAgent;
+	// iPadOS 13+ 默认桌面 UA（Macintosh + 触摸屏），单独认一下
+	return /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1);
+}
+
+function isStandalone() {
 	return window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 }
 
@@ -103,8 +118,39 @@ export async function enablePush() {
 
 	const {publicKey} = await pushPublicKey();
 	const subscription = await createSubscription(registration, publicKey);
-	await pushSubscribe(subscription.toJSON());
+	const showEmail = getSavedShowEmail();
+	await pushSubscribe({...subscription.toJSON(), showEmail});
 	return PUSH_STATE.ON;
+}
+
+// 获取当前设备「通知显示邮箱地址」开关状态
+export async function getPushShowEmail() {
+	try {
+		const subscription = await getSubscription();
+		if (!subscription) {
+			return getSavedShowEmail();
+		}
+		const res = await pushGetPreference(subscription.endpoint, {noMsg: true});
+		const val = Boolean(res?.showEmail);
+		saveShowEmail(val);
+		return val;
+	} catch {
+		return getSavedShowEmail();
+	}
+}
+
+// 更新当前设备「通知显示邮箱地址」开关状态
+export async function setPushShowEmail(showEmail) {
+	const val = Boolean(showEmail);
+	const subscription = await getSubscription();
+	if (!subscription) {
+		saveShowEmail(val);
+		return val;
+	}
+	const res = await pushSetPreference(subscription.endpoint, val);
+	const saved = Boolean(res?.showEmail);
+	saveShowEmail(saved);
+	return saved;
 }
 
 // 关闭通知：先让后端删掉订阅，再在浏览器退订。
@@ -143,7 +189,10 @@ export async function syncPush() {
 			return;
 		}
 
-		const {publicKey} = await pushSubscribe(subscription.toJSON(), {noMsg: true});
+		const {publicKey, showEmail} = await pushSubscribe(subscription.toJSON(), {noMsg: true});
+		if (typeof showEmail === 'boolean') {
+			saveShowEmail(showEmail);
+		}
 		const currentKey = subscription.options?.applicationServerKey;
 		if (!currentKey || bytesToBase64Url(currentKey) === publicKey) {
 			return;
@@ -151,7 +200,7 @@ export async function syncPush() {
 
 		// 服务端密钥变了，旧订阅已经发不出去，用新密钥重建。
 		const renewed = await createSubscription(registration, publicKey);
-		await pushSubscribe(renewed.toJSON(), {noMsg: true});
+		await pushSubscribe({...renewed.toJSON(), showEmail: Boolean(showEmail)}, {noMsg: true});
 	} catch (e) {
 		console.warn(e);
 	}

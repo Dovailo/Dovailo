@@ -46,9 +46,30 @@ function isMissingTable(e) {
 	return [e?.message, e?.cause?.message].some(message => message?.includes('no such table'));
 }
 
+// 推送表缺少新列（如 show_email）：老部署表已建但未跑最新迁移。
+function isMissingColumn(e) {
+	return [e?.message, e?.cause?.message].some(message => message?.includes('no such column'));
+}
+
 function clip(value, max) {
 	const str = String(value ?? '').replace(/\s+/g, ' ').trim();
 	return str.length > max ? str.slice(0, max - 1) + '…' : str;
+}
+
+// 从 sevtinge/cloud-mail 移植：通知标题用「发件人<邮箱>」。名字里已经包含这个地址时不再重复拼接，名字过长时优先保留完整邮箱。
+function notificationTitle(emailRow) {
+	const name = clip(emailRow?.name, 80);
+	const address = clip(String(emailRow?.sendEmail ?? '').replace(/^<|>$/g, ''), 254);
+	if (!name || !address || name.toLowerCase().includes(address.toLowerCase())) {
+		return name || address || 'Dovailo';
+	}
+	const suffix = '<' + address + '>';
+	const max = 120;
+	if (name.length + suffix.length <= max) {
+		return name + suffix;
+	}
+	const keep = max - suffix.length - 1;
+	return keep > 0 ? name.slice(0, keep) + '…' + suffix : clip(address, max);
 }
 
 const pushService = {
@@ -65,6 +86,7 @@ const pushService = {
 					p256dh TEXT NOT NULL,
 					auth TEXT NOT NULL,
 					origin TEXT NOT NULL DEFAULT '',
+					show_email INTEGER NOT NULL DEFAULT 0,
 					create_time DATETIME DEFAULT CURRENT_TIMESTAMP NOT NULL
 				)
 			`),
@@ -78,19 +100,35 @@ const pushService = {
 				)
 			`)
 		]);
+		await this.ensureShowEmailColumn(c);
 	},
 
-	// 已有部署更新代码后不一定会再执行 /init，所以用户第一次开启通知时发现表不存在就直接建表再重试，
+	async ensureShowEmailColumn(c) {
+		try {
+			await c.env.db.prepare(`ALTER TABLE push_subscription ADD COLUMN show_email INTEGER NOT NULL DEFAULT 0;`).run();
+		} catch (e) {
+			const msg = String(e?.message || e?.cause?.message || '');
+			if (!msg.includes('duplicate column') && !msg.includes('no such table')) {
+				console.warn('ensureShowEmailColumn:', msg);
+			}
+		}
+	},
+
+	// 已有部署更新代码后不一定会再执行 /init，所以用户第一次开启通知或使用新列时自动建表/补列再重试，
 	// 不要求管理员先手动升级数据库。
 	async withTables(c, action) {
 		try {
 			return await action();
 		} catch (e) {
-			if (!isMissingTable(e)) {
-				throw e;
+			if (isMissingTable(e)) {
+				await this.createTables(c);
+				return await action();
 			}
-			await this.createTables(c);
-			return await action();
+			if (isMissingColumn(e)) {
+				await this.ensureShowEmailColumn(c);
+				return await action();
+			}
+			throw e;
 		}
 	},
 
@@ -128,12 +166,24 @@ const pushService = {
 		}
 
 		const { publicKey } = await this.vapidKeys(c);
+		const existing = await orm(c)
+			.select({ showEmail: pushSubscription.showEmail })
+			.from(pushSubscription)
+			.where(eq(pushSubscription.endpoint, endpoint))
+			.get();
+
+		const hasShowEmailParam = typeof params?.showEmail === 'boolean';
+		const showEmail = hasShowEmailParam
+			? (params.showEmail ? 1 : 0)
+			: (existing?.showEmail ? 1 : 0);
+
 		const row = {
 			userId,
 			token: await userContext.getToken(c) || '',
 			p256dh,
 			auth,
-			origin: requestOrigin(c)
+			origin: requestOrigin(c),
+			showEmail
 		};
 
 		// 同一设备换了账号登录时，endpoint 不变，订阅直接转给新用户。
@@ -151,7 +201,44 @@ const pushService = {
 			.all();
 		await this.removeByIds(c, overflow.map(item => item.subscriptionId));
 
-		return { publicKey };
+		return { publicKey, showEmail: Boolean(showEmail) };
+	},
+
+	async getPreference(c, params, userId) {
+		const endpoint = params?.endpoint;
+		if (!endpoint) {
+			return { showEmail: false };
+		}
+		return this.withTables(c, async () => {
+			const row = await orm(c)
+				.select({ showEmail: pushSubscription.showEmail })
+				.from(pushSubscription)
+				.where(and(
+					eq(pushSubscription.userId, userId),
+					eq(pushSubscription.endpoint, endpoint)
+				))
+				.get();
+			return { showEmail: Boolean(row?.showEmail) };
+		});
+	},
+
+	async setPreference(c, params, userId) {
+		const endpoint = params?.endpoint;
+		const showEmail = params?.showEmail ? 1 : 0;
+		if (!endpoint) {
+			throw new BizError(t('pushSubInvalid'));
+		}
+		return this.withTables(c, async () => {
+			await orm(c)
+				.update(pushSubscription)
+				.set({ showEmail })
+				.where(and(
+					eq(pushSubscription.userId, userId),
+					eq(pushSubscription.endpoint, endpoint)
+				))
+				.run();
+			return { showEmail: Boolean(showEmail) };
+		});
 	},
 
 	async unsubscribe(c, params, userId) {
@@ -227,7 +314,12 @@ const pushService = {
 			if (isMissingTable(e)) {
 				return;
 			}
-			throw e;
+			if (isMissingColumn(e)) {
+				await this.ensureShowEmailColumn(c);
+				list = await orm(c).select().from(pushSubscription).where(eq(pushSubscription.userId, userId)).all();
+			} else {
+				throw e;
+			}
 		}
 		if (list.length === 0) {
 			return;
@@ -254,7 +346,9 @@ const pushService = {
 
 	// 发送单条推送。返回 true 表示推送服务确认该订阅已失效（用户删除了 App 或关闭了通知权限）。
 	async send(c, subscription, emailRow, vapid) {
-		const title = clip(emailRow.name || emailRow.sendEmail, 80) || 'Dovailo';
+		const title = subscription.showEmail
+			? notificationTitle(emailRow)
+			: (clip(emailRow.name || emailRow.sendEmail, 80) || 'Dovailo');
 		// 通知正文分两行：第一行主题，第二行正文摘要（系统会按可显示的行数自行截断）。
 		// 识别出验证码时放在主题最前面，锁屏上就能直接看到。
 		const subject = clip(emailRow.code ? `[${emailRow.code}] ${emailRow.subject || ''}` : emailRow.subject, 120);

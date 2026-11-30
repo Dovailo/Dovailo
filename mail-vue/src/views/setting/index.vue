@@ -196,6 +196,19 @@
                 />
               </div>
             </div>
+            <div class="setting-row push-sub-row" v-if="pushState === PUSH_STATE.ON">
+              <div class="row-meta">
+                <div class="row-label">{{$t('pushShowEmail')}}</div>
+                <div class="row-desc">{{$t('pushShowEmailDesc')}}</div>
+              </div>
+              <div class="row-action">
+                <el-switch
+                    :model-value="pushShowEmail"
+                    :loading="pushShowEmailLoading"
+                    @change="changePushShowEmail"
+                />
+              </div>
+            </div>
             <div class="setting-row">
               <div class="row-meta">
                 <div class="row-label">{{$t('noticeTitle')}}</div>
@@ -279,7 +292,7 @@ import {useSettingStore} from "@/store/setting.js";
 import {useUiStore} from "@/store/ui.js";
 import ThemeSelector from "@/components/theme-selector/index.vue";
 import AvatarCropper from "@/components/avatar-cropper/index.vue";
-import {PUSH_STATE, clearLocalPush, disablePush, enablePush, getPushState} from "@/push/push.js";
+import {PUSH_STATE, clearLocalPush, disablePush, enablePush, getPushState, getPushShowEmail, setPushShowEmail} from "@/push/push.js";
 import {passkeyList, passkeyRegisterOptions, passkeyRegisterVerify, passkeyDelete} from "@/request/passkey.js";
 import {isPasskeySupported, createPasskeyCredential, getDefaultPasskeyName} from "@/utils/passkey.js";
 
@@ -380,6 +393,8 @@ defineOptions({
 // 新邮件通知（Web Push）。状态为空表示还在检测。
 const pushState = ref('')
 const pushLoading = ref(false)
+const pushShowEmail = ref(false)
+const pushShowEmailLoading = ref(false)
 const passkeySupported = isPasskeySupported()
 const passkeys = ref([])
 const passkeyLoading = ref(false)
@@ -560,8 +575,26 @@ const pushTip = computed(() => {
   return tips[pushState.value] || t('pushDesc')
 })
 
+async function changePushShowEmail(value) {
+  if (pushShowEmailLoading.value) return
+  pushShowEmailLoading.value = true
+  try {
+    pushShowEmail.value = await setPushShowEmail(value)
+    ElMessage({
+      message: pushShowEmail.value ? t('pushShowEmailEnabledMsg') : t('pushShowEmailDisabledMsg'),
+      type: 'success',
+      plain: true,
+    })
+  } finally {
+    pushShowEmailLoading.value = false
+  }
+}
+
 onMounted(async () => {
   pushState.value = await getPushState()
+  if (pushState.value === PUSH_STATE.ON) {
+    pushShowEmail.value = await getPushShowEmail()
+  }
   loadPasskeys()
   loadMcpTokens()
 })
@@ -574,6 +607,7 @@ async function changePush(value) {
     if (value) {
       pushState.value = await enablePush()
       if (pushState.value === PUSH_STATE.ON) {
+        pushShowEmail.value = await getPushShowEmail()
         ElMessage({
           message: t('pushEnabledMsg'),
           type: 'success',
@@ -1151,5 +1185,12 @@ function submitPwd() {
   font-size: 12px;
   line-height: 1.55;
   overflow-x: auto;
+}
+
+/* 新邮件通知子开关 */
+.push-sub-row {
+  padding-left: 16px;
+  border-left: 2px solid rgba(37, 99, 235, 0.28);
+  margin-top: -2px;
 }
 </style>
