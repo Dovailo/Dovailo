@@ -1,18 +1,47 @@
 <template>
-  <div id="login-box" :style=" background ? 'background: var(--el-bg-color)' : ''">
+  <div id="login-box" :class="{ 'is-dark': uiStore.dark }" :style=" background ? 'background: var(--el-bg-color)' : ''">
+    <!-- Kite Mail 品牌图形：渐变 + 风筝标志，供背景与表单复用 -->
+    <svg class="kite-defs" aria-hidden="true" width="0" height="0">
+      <defs>
+        <linearGradient id="kite-grad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#38BDF8"/>
+          <stop offset="100%" stop-color="#6366F1"/>
+        </linearGradient>
+        <symbol id="kite-mark" viewBox="0 0 100 160">
+          <path d="M50 4 L92 50 L50 112 L8 50 Z" fill="url(#kite-grad)" stroke="rgba(255,255,255,0.7)" stroke-width="2.5" stroke-linejoin="round"/>
+          <path d="M21 36 L50 60 L79 36 M40 52 L22 70 M60 52 L78 70" fill="none" stroke="#fff"
+                stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+          <path class="kite-tail" fill="none" stroke="#6366F1" stroke-width="3.5" stroke-linecap="round"
+                d="M50 112 C40 124 60 134 50 146 S44 156 52 160">
+            <animate attributeName="d" dur="2.4s" repeatCount="indefinite"
+                     values="M50 112 C40 124 60 134 50 146 S44 156 52 160;
+                             M50 112 C60 124 40 134 52 146 S58 156 46 160;
+                             M50 112 C40 124 60 134 50 146 S44 156 52 160"/>
+          </path>
+          <path d="M44 128 L56 134 M56 126 L44 136" stroke="#6366F1" stroke-width="3" stroke-linecap="round">
+            <animateTransform attributeName="transform" type="rotate" dur="2.4s" repeatCount="indefinite"
+                              values="-8 50 131; 10 50 131; -8 50 131"/>
+          </path>
+        </symbol>
+      </defs>
+    </svg>
     <div class="oauth-loading" :class="oauthLoading ? 'loading-show' : 'loading-hide'">
       <loading/>
     </div>
-    <div id="background-wrap" v-if="!settingStore.settings.background">
-      <div class="x1 cloud"></div>
-      <div class="x2 cloud"></div>
-      <div class="x3 cloud"></div>
-      <div class="x4 cloud"></div>
-      <div class="x5 cloud"></div>
+    <div id="background-wrap" v-if="!settingStore.settings.background" aria-hidden="true">
+      <div class="sky-glow"></div>
+      <div class="stars"></div>
+      <div v-for="n in 3" :key="'c' + n" class="soft-cloud" :class="'sc' + n"></div>
+      <span v-for="n in 6" :key="'w' + n" class="wind" :class="'w' + n"></span>
+      <div v-for="(k, i) in kites" :key="'k' + i" class="kite-anchor"
+           :style="{ left: k.left, top: k.top, '--size': k.size, '--dur': k.dur, '--delay': k.delay, '--tilt': k.tilt, opacity: k.opacity }">
+        <svg class="kite-fly" viewBox="0 0 100 160"><use href="#kite-mark"/></svg>
+      </div>
     </div>
     <div v-else :style="background"></div>
     <div class="form-wrapper">
       <div class="container">
+        <div class="form-logo-wrap"><svg class="form-logo" viewBox="0 0 100 160" aria-hidden="true"><use href="#kite-mark"/></svg></div>
         <span class="form-title">{{ settingStore.settings.title }}</span>
         <span class="form-desc" v-if="show === 'login'">{{ $t('loginTitle') }}</span>
         <span class="form-desc" v-else>{{ $t('regTitle') }}</span>
@@ -292,6 +321,15 @@ const loginOpacity = computed(() => {
 })
 
 const hideLoginDomain = computed(() => settingStore.settings.loginDomain === 1)
+
+// 背景中漂浮的风筝：位置 / 尺寸 / 节奏各不相同，营造层次感
+const kites = [
+  { left: '12%', top: '14%', size: '110px', dur: '9s', delay: '0s', tilt: '-12deg', opacity: 1 },
+  { left: '38%', top: '30%', size: '70px', dur: '7s', delay: '-2s', tilt: '10deg', opacity: 0.85 },
+  { left: '22%', top: '58%', size: '54px', dur: '8s', delay: '-4s', tilt: '-6deg', opacity: 0.7 },
+  { left: '52%', top: '10%', size: '40px', dur: '6s', delay: '-1s', tilt: '14deg', opacity: 0.55 },
+  { left: '6%', top: '72%', size: '34px', dur: '6.5s', delay: '-3s', tilt: '8deg', opacity: 0.45 },
+]
 
 const background = computed(() => {
 
@@ -855,88 +893,254 @@ function submitRegister() {
 
 #login-box {
   position: relative;
-  background: linear-gradient(to bottom, #2980b9, #6dd5fa, #fff);
+  --sky-top: #38bdf8;
+  --sky-mid: #818cf8;
+  --sky-bottom: #e0e7ff;
+  background: linear-gradient(160deg, var(--sky-top) 0%, var(--sky-mid) 55%, var(--sky-bottom) 100%);
   font: 100% Arial, sans-serif;
   height: 100%;
   margin: 0;
   padding: 0;
-  overflow-x: hidden;
+  overflow: hidden;
   display: grid;
   grid-template-columns: 1fr;
-}
 
-
-#background-wrap {
-  height: 100%;
-  z-index: 0;
-}
-
-@keyframes animateCloud {
-  0% {
-    margin-left: -500px;
-  }
-
-  100% {
-    margin-left: 100%;
+  &.is-dark {
+    --sky-top: #0b1026;
+    --sky-mid: #1e1b4b;
+    --sky-bottom: #312e81;
   }
 }
 
-.x1 {
-  animation: animateCloud 30s linear infinite;
-  transform: scale(0.65);
-}
-
-.x2 {
-  animation: animateCloud 15s linear infinite;
-  transform: scale(0.3);
-}
-
-.x3 {
-  animation: animateCloud 25s linear infinite;
-  transform: scale(0.5);
-}
-
-.x4 {
-  animation: animateCloud 13s linear infinite;
-  transform: scale(0.4);
-}
-
-.x5 {
-  animation: animateCloud 20s linear infinite;
-  transform: scale(0.55);
-}
-
-.cloud {
-  background: linear-gradient(to bottom, #fff 5%, #f1f1f1 100%);
-  border-radius: 100px;
-  box-shadow: 0 8px 5px rgba(0, 0, 0, 0.1);
-  height: 120px;
-  width: 350px;
-  position: relative;
-}
-
-.cloud:after,
-.cloud:before {
-  content: "";
+.kite-defs {
   position: absolute;
-  background: #fff;
-  z-index: -1;
+  width: 0;
+  height: 0;
+  overflow: hidden;
 }
 
-.cloud:after {
-  border-radius: 100px;
-  height: 100px;
-  left: 50px;
-  top: -50px;
-  width: 100px;
+/* ========== 背景天空 ========== */
+#background-wrap {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
 }
 
-.cloud:before {
-  border-radius: 200px;
-  height: 180px;
-  width: 180px;
-  right: 50px;
-  top: -90px;
+.sky-glow {
+  position: absolute;
+  width: 720px;
+  height: 720px;
+  left: -180px;
+  top: -260px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0) 65%);
+  animation: glowPulse 8s ease-in-out infinite;
+}
+
+.is-dark .sky-glow {
+  background: radial-gradient(circle, rgba(129, 140, 248, 0.35) 0%, rgba(129, 140, 248, 0) 65%);
+}
+
+.stars {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background-image:
+    radial-gradient(1.5px 1.5px at 8% 20%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 22% 62%, #fff 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 35% 12%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 48% 44%, #fff 50%, transparent 51%),
+    radial-gradient(2px 2px at 60% 78%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 72% 28%, #fff 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 15% 85%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 42% 90%, #fff 50%, transparent 51%);
+}
+
+.is-dark .stars {
+  animation: twinkle 4s ease-in-out infinite alternate;
+}
+
+.soft-cloud {
+  position: absolute;
+  left: 0;
+  height: 70px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.55);
+  filter: blur(6px);
+  animation: cloudDrift linear infinite;
+
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    border-radius: 50%;
+    background: inherit;
+  }
+
+  &::before {
+    width: 45%;
+    height: 150%;
+    left: 15%;
+    bottom: 20%;
+  }
+
+  &::after {
+    width: 35%;
+    height: 120%;
+    right: 18%;
+    bottom: 25%;
+  }
+}
+
+.is-dark .soft-cloud {
+  background: rgba(165, 180, 252, 0.12);
+}
+
+.sc1 { top: 22%; width: 260px; animation-duration: 60s; animation-delay: -10s; }
+.sc2 { top: 48%; width: 180px; animation-duration: 45s; animation-delay: -30s; opacity: .8; }
+.sc3 { top: 80%; width: 320px; animation-duration: 75s; animation-delay: -50s; opacity: .7; }
+
+/* 风的线条 */
+.wind {
+  position: absolute;
+  left: 0;
+  height: 2px;
+  width: 120px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0));
+  opacity: 0;
+  animation: windBlow 6s ease-in-out infinite;
+}
+
+.w1 { top: 18%; animation-delay: 0s; }
+.w2 { top: 34%; animation-delay: -1.2s; width: 80px; }
+.w3 { top: 52%; animation-delay: -2.6s; width: 150px; }
+.w4 { top: 66%; animation-delay: -3.4s; }
+.w5 { top: 8%; animation-delay: -4.5s; width: 90px; }
+.w6 { top: 88%; animation-delay: -5.2s; width: 140px; }
+
+/* 风筝 */
+.kite-anchor {
+  position: absolute;
+  width: var(--size);
+  animation: kiteEnter 1.4s cubic-bezier(.2, .8, .2, 1) both;
+  @media (max-width: 767px) {
+    width: calc(var(--size) * 0.7);
+  }
+}
+
+.kite-fly {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  transform-origin: 50% 70%;
+  filter: drop-shadow(0 10px 14px rgba(49, 46, 129, 0.25));
+  animation: kiteFloat var(--dur) ease-in-out var(--delay) infinite;
+}
+
+/* ========== 表单 ========== */
+.form-logo {
+  width: 44px;
+  height: 70px;
+  margin-bottom: 6px;
+  overflow: visible;
+  filter: drop-shadow(0 6px 10px rgba(99, 102, 241, 0.3));
+  animation: logoBob 3.2s ease-in-out .8s infinite;
+}
+
+.container {
+  animation: panelIn .7s cubic-bezier(.2, .8, .2, 1) both;
+
+  > * {
+    animation: fieldUp .55s cubic-bezier(.2, .8, .2, 1) both;
+  }
+
+  > :nth-child(1) { animation-delay: .15s; }
+  > :nth-child(2) { animation-delay: .22s; }
+  > :nth-child(3) { animation-delay: .29s; }
+  > :nth-child(4) { animation-delay: .36s; }
+  > :nth-child(5) { animation-delay: .43s; }
+  > :nth-child(6) { animation-delay: .5s; }
+
+  .btn.el-button--primary {
+    border: none;
+    background: linear-gradient(90deg, #38bdf8, #6366f1);
+    background-size: 200% 100%;
+    transition: background-position .4s ease, transform .2s ease, box-shadow .2s ease;
+
+    &:hover {
+      background-position: 100% 0;
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(99, 102, 241, 0.35);
+    }
+
+    &:active {
+      transform: translateY(0);
+    }
+  }
+}
+
+/* ========== Keyframes ========== */
+@keyframes kiteFloat {
+  0%, 100% { transform: translate(0, 0) rotate(var(--tilt)); }
+  25% { transform: translate(14px, -18px) rotate(calc(var(--tilt) + 6deg)); }
+  50% { transform: translate(4px, -8px) rotate(calc(var(--tilt) - 4deg)); }
+  75% { transform: translate(-12px, -22px) rotate(calc(var(--tilt) + 3deg)); }
+}
+
+@keyframes kiteEnter {
+  from { opacity: 0; transform: translate(-60px, 80px) scale(.6); }
+  to { transform: none; }
+}
+
+@keyframes cloudDrift {
+  from { transform: translateX(-360px); }
+  to { transform: translateX(100vw); }
+}
+
+@keyframes windBlow {
+  0% { transform: translateX(-160px); opacity: 0; }
+  20% { opacity: .9; }
+  60% { opacity: .6; }
+  100% { transform: translateX(70vw); opacity: 0; }
+}
+
+@keyframes glowPulse {
+  0%, 100% { transform: scale(1); opacity: .9; }
+  50% { transform: scale(1.08); opacity: 1; }
+}
+
+@keyframes twinkle {
+  from { opacity: .4; }
+  to { opacity: 1; }
+}
+
+@keyframes logoBob {
+  0%, 100% { transform: translateY(0) rotate(-4deg); }
+  50% { transform: translateY(-5px) rotate(4deg); }
+}
+
+@keyframes panelIn {
+  from { opacity: 0; transform: translateX(40px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes fieldUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #background-wrap *,
+  .kite-fly,
+  .container,
+  .container > *,
+  .form-logo {
+    animation: none !important;
+  }
 }
 
 </style>
