@@ -1,15 +1,15 @@
 <p align="center">
     <img src="doc/demo/logo.png" width="80px" />
-    <h1 align="center">Cloud Mail</h1>
+    <h1 align="center">Kite Mail</h1>
     <p align="center">An all-in-one email service platform powered by Cloudflare</p>
     <p align="center">
         <a href="https://www.cloudflare.com/" target="_blank">
             <img src="https://img.shields.io/badge/Cloudflare-F38020?labelColor=F38020&amp;color=F38020&amp;logo=cloudflare&amp;logoColor=white" alt="Cloudflare" />
         </a>
-        <a href="https://github.com/maillab/cloud-mail/releases" target="_blank" >
-            <img src="https://img.shields.io/github/v/release/maillab/cloud-mail?logo=github&amp;logoColor=white" alt="releases" />
+        <a href="https://github.com/XMing673/Kite-Mail/releases" target="_blank" >
+            <img src="https://img.shields.io/github/v/release/XMing673/Kite-Mail?logo=github&amp;logoColor=white" alt="releases" />
         </a>
-        <a href="https://github.com/maillab/cloud-mail/tree/main?tab=MIT-1-ov-file" target="_blank" >
+        <a href="https://github.com/XMing673/Kite-Mail/tree/main?tab=MIT-1-ov-file" target="_blank" >
             <img src="https://img.shields.io/badge/license-MIT-green" />
         </a>
     </p>
@@ -102,7 +102,7 @@ With only one domain, you can create multiple different email addresses, similar
 ## Project Structure
 
 ```
-cloud-mail
+kite-mail
 ├── mail-worker                    # Backend worker project
 │   ├── src
 │   │   ├── api                    # API layer

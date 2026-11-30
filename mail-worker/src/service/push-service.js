@@ -254,7 +254,7 @@ const pushService = {
 
 	// 发送单条推送。返回 true 表示推送服务确认该订阅已失效（用户删除了 App 或关闭了通知权限）。
 	async send(c, subscription, emailRow, vapid) {
-		const title = clip(emailRow.name || emailRow.sendEmail, 80) || 'Cloud Mail';
+		const title = clip(emailRow.name || emailRow.sendEmail, 80) || 'Kite Mail';
 		// 通知正文分两行：第一行主题，第二行正文摘要（系统会按可显示的行数自行截断）。
 		// 识别出验证码时放在主题最前面，锁屏上就能直接看到。
 		const subject = clip(emailRow.code ? `[${emailRow.code}] ${emailRow.subject || ''}` : emailRow.subject, 120);
