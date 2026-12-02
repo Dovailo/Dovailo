@@ -79,6 +79,11 @@ const dbInit = {
 		} catch (e) {
 			console.warn(`跳过字段：${e.message}`);
 		}
+		try {
+			await c.env.db.prepare(`ALTER TABLE user ADD COLUMN ui_theme TEXT NOT NULL DEFAULT 'classic';`).run();
+		} catch (e) {
+			console.warn(`跳过字段：${e.message}`);
+		}
 		await passkeyService.createTables(c);
 		await mcpService.createTables(c);
 	},

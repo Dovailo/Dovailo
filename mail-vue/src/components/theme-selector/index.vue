@@ -38,6 +38,7 @@
 import {computed, useId} from 'vue'
 import {useI18n} from 'vue-i18n'
 import {useUiStore} from '@/store/ui.js'
+import {getThemeMetaColor} from '@/utils/ui-theme.js'
 
 const {t} = useI18n()
 const uiStore = useUiStore()
@@ -76,7 +77,7 @@ function changeDark(nextIsDark, origin) {
     root.classList.toggle('dark', nextIsDark)
     document.getElementById('theme-color-meta')?.setAttribute(
       'content',
-      nextIsDark ? '#141414' : '#FFFFFF'
+      getThemeMetaColor(nextIsDark, uiStore.uiTheme)
     )
     uiStore.dark = nextIsDark
   }

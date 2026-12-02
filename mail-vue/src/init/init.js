@@ -1,6 +1,8 @@
 import {useUserStore} from "@/store/user.js";
 import {useSettingStore} from "@/store/setting.js";
 import {useAccountStore} from "@/store/account.js";
+import {useUiStore} from "@/store/ui.js";
+import {syncAccountUiTheme} from "@/utils/ui-theme.js";
 import {loginUserInfo} from "@/request/my.js";
 import {permsToRouter} from "@/perm/perm.js";
 import router from "@/router";
@@ -11,6 +13,7 @@ export async function init() {
     const settingStore = useSettingStore();
     const userStore = useUserStore();
     const accountStore = useAccountStore();
+    const uiStore = useUiStore();
 
     const token = localStorage.getItem('token');
     if (!settingStore.lang) {
@@ -39,6 +42,7 @@ export async function init() {
             accountStore.currentAccountId = user.account.accountId;
             accountStore.currentAccount = user.account;
             userStore.user = user;
+            syncAccountUiTheme(uiStore, user);
 
             const routers = permsToRouter(user.permKeys);
             routers.forEach(routerData => {
@@ -47,6 +51,7 @@ export async function init() {
         }
 
     } else {
+        syncAccountUiTheme(uiStore, null);
         setting = await websiteConfig();
         settingStore.settings = setting;
         settingStore.domainList = setting.domainList;

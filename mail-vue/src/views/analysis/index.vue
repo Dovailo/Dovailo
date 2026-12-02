@@ -204,7 +204,7 @@ let emailColumn = null
 let sendGauge = null
 let first = true
 let boxKey = ref(0)
-let senderPieLeft = window.innerWidth < 500 ? `${window.innerWidth - 110}` : '72%'
+let senderPieLeft = window.innerWidth < 500 ? '74%' : '72%'
 let analysisDark = uiStore.dark
 
 onMounted(() => {
@@ -295,7 +295,7 @@ function initPicture() {
 }
 
 function setStyle() {
-  senderPieLeft = window.innerWidth < 500 ? `${window.innerWidth - 110}` : '72%'
+  senderPieLeft = window.innerWidth < 500 ? '74%' : '72%'
   emailColumnData.barWidth = window.innerWidth > 767 ? '40%' : '60%'
 }
 
@@ -351,8 +351,8 @@ function createSenderPie() {
         data: senderData.value,
         name: '',
         type: 'pie',
-        radius: ['40%', '65%'],
-        center: [senderPieLeft, '45%'],
+        radius: window.innerWidth < 500 ? ['34%', '56%'] : ['40%', '65%'],
+        center: [senderPieLeft, '50%'],
         avoidLabelOverlap: false,
         itemStyle: {
           borderRadius: 4,

@@ -10,7 +10,8 @@
         :class="{ active: activeName === item.name }"
         @click="go(item.name)"
       >
-        <Icon :icon="item.icon" width="15" height="15" />
+        <WiseIcon v-if="uiStore.uiTheme === 'wise'" :name="wiseIconMap[item.name] || 'settings'" :size="15" />
+        <Icon v-else :icon="item.icon" width="15" height="15" />
         <span>{{ $t(item.labelKey) }}</span>
       </button>
     </div>
@@ -21,6 +22,7 @@
 import { computed, nextTick, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { Icon } from '@iconify/vue';
+import WiseIcon from '@/components/wise-icon/index.vue';
 import { useUiStore } from '@/store/ui.js';
 import { useUserStore } from '@/store/user.js';
 import { hasPerm } from '@/perm/perm.js';
@@ -33,6 +35,17 @@ const userStore = useUserStore();
 
 const trackRef = ref(null);
 const itemRefs = new Map();
+
+const wiseIconMap = {
+  send: 'sent',
+  draft: 'drafts',
+  analysis: 'analytics',
+  user: 'users',
+  'all-email': 'all-mail',
+  role: 'roles',
+  'reg-key': 'invite-key',
+  'sys-setting': 'sys-settings'
+};
 
 const activeName = computed(() => route.meta?.name || '');
 

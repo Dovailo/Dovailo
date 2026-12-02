@@ -1,8 +1,14 @@
 <template>
   <div class="account-box">
     <div class="head-opt">
-      <Icon v-perm="'account:add'" class="icon add" icon="ion:add-outline" width="23" height="23" @click="add"/>
-      <Icon class="icon refresh mobile-hide-refresh" icon="ion:reload" width="18" height="18" @click="refresh"/>
+      <span v-perm="'account:add'" class="icon add" @click="add">
+        <WiseIcon v-if="uiStore.uiTheme === 'wise'" name="plus" :size="18" />
+        <Icon v-else icon="ion:add-outline" width="23" height="23" />
+      </span>
+      <span class="icon refresh mobile-hide-refresh" @click="refresh">
+        <WiseIcon v-if="uiStore.uiTheme === 'wise'" name="refresh" :size="17" />
+        <Icon v-else icon="ion:reload" width="18" height="18" />
+      </span>
     </div>
     <PullRefresh class="account-ptr" :on-refresh="pullRefresh">
     <el-scrollbar class="scrollbar" ref="scrollbarRef">
@@ -22,25 +28,35 @@
                   :show-after="250"
               >
                 <span class="opt-icon-wrap" @click="setAllReceive(item)">
-                  <Icon v-if="!item.allReceive" icon="eva:email-fill" width="22" height="22" color="#fccb1a"/>
-                  <Icon v-else icon="flat-color-icons:folder" width="22" height="22" color="#23c4f1" />
+                  <template v-if="uiStore.uiTheme === 'wise'">
+                    <span class="wise-receive-chip" :class="{ 'is-all': item.allReceive }">
+                      <WiseIcon :name="item.allReceive ? 'mail-all' : 'mail-single'" :size="15" />
+                    </span>
+                  </template>
+                  <template v-else>
+                    <Icon v-if="!item.allReceive" icon="eva:email-fill" width="22" height="22" color="#fccb1a"/>
+                    <Icon v-else icon="flat-color-icons:folder" width="22" height="22" color="#23c4f1" />
+                  </template>
                 </span>
               </el-tooltip>
             </div>
             <div class="settings" @click.stop>
               <el-tooltip effect="dark" :content="$t('copyEmailTip')" placement="bottom" :show-after="250">
                 <span class="opt-icon-wrap" @click.stop="copyAccount(item.email)">
-                  <Icon icon="fluent-color:clipboard-24" width="22" height="22"/>
+                  <WiseIcon v-if="uiStore.uiTheme === 'wise'" name="copy" :size="16" />
+                  <Icon v-else icon="fluent-color:clipboard-24" width="22" height="22"/>
                 </span>
               </el-tooltip>
               <el-tooltip v-if="showNullSetting(item)" effect="dark" :content="$t('noMailboxActionTip')" placement="bottom" :show-after="250">
                 <span class="opt-icon-wrap disabled">
-                  <Icon icon="fluent:settings-24-filled" width="21" height="21" color="#909399"/>
+                  <WiseIcon v-if="uiStore.uiTheme === 'wise'" name="more" :size="17" />
+                  <Icon v-else icon="fluent:settings-24-filled" width="21" height="21" color="#909399"/>
                 </span>
               </el-tooltip>
               <el-dropdown v-else trigger="click" placement="bottom-end">
                 <span class="opt-icon-wrap" role="button" tabindex="0" :title="$t('mailboxSettingTip')" :aria-label="$t('mailboxSettingTip')">
-                  <Icon icon="fluent:settings-24-filled" width="21" height="21" color="#909399"/>
+                  <WiseIcon v-if="uiStore.uiTheme === 'wise'" name="more" :size="17" />
+                  <Icon v-else icon="fluent:settings-24-filled" width="21" height="21" color="#909399"/>
                 </span>
                 <template #dropdown>
                   <el-dropdown-menu>
@@ -149,7 +165,9 @@
   </div>
 </template>
 <script setup>
+import {useUiStore} from "@/store/ui.js";
 import {Icon} from "@iconify/vue";
+import WiseIcon from "@/components/wise-icon/index.vue";
 import {computed, nextTick, reactive, ref, watch} from "vue";
 import {
   accountList,
@@ -174,6 +192,7 @@ import PullRefresh from "@/components/pull-refresh/index.vue";
 
 const {t} = useI18n();
 const userStore = useUserStore();
+const uiStore = useUiStore();
 const unreadStore = useUnreadStore();
 const accountStore = useAccountStore();
 const settingStore = useSettingStore();

@@ -13,7 +13,10 @@
     <template #banner>
       <div class="trash-banner">
         <div class="trash-banner-text">
-          <Icon class="trash-banner-icon" icon="hugeicons:delete-02" width="17" height="17"/>
+          <span v-if="uiStore.uiTheme === 'wise'" class="trash-banner-badge">
+            <WiseIcon name="trash" :size="16" />
+          </span>
+          <Icon v-else class="trash-banner-icon" icon="hugeicons:delete-02" width="17" height="17"/>
           <span>{{ $t('trashNotice') }}</span>
         </div>
         <el-button
@@ -36,6 +39,8 @@
 import {computed, defineOptions, onMounted, ref} from "vue";
 import {ElMessage, ElMessageBox} from "element-plus";
 import {Icon} from "@iconify/vue";
+import WiseIcon from "@/components/wise-icon/index.vue";
+import {useUiStore} from "@/store/ui.js";
 import {useI18n} from "vue-i18n";
 import emailScroll from "@/components/email-scroll/index.vue";
 import {emailEmptyTrash, emailPermanentDelete, emailRestore, emailTrashList} from "@/request/email.js";
@@ -49,6 +54,7 @@ defineOptions({
 const {t} = useI18n();
 const scroll = ref({});
 const emailStore = useEmailStore();
+const uiStore = useUiStore();
 const emptyLoading = ref(false);
 
 const trashTotal = computed(() => scroll.value?.total || scroll.value?.emailList?.length || 0);

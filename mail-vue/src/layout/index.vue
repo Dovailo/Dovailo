@@ -15,6 +15,7 @@
             <Header />
         </el-header>
         <MobileSubnav />
+        <div v-if="showWiseMobileTitle" class="wise-mobile-page-title"><h1>{{ $t(route.meta.title) }}</h1></div>
         <Main />
         <MobileTabbar />
       </el-main>
@@ -29,7 +30,8 @@ import Header from '@/layout/header/index.vue'
 import Main from '@/layout/main/index.vue'
 import MobileSubnav from '@/layout/mobile-subnav/index.vue'
 import MobileTabbar from '@/layout/mobile-tabbar/index.vue'
-import { ref, onMounted, onBeforeUnmount, watch } from 'vue'
+import { computed, ref, onMounted, onBeforeUnmount, watch } from 'vue'
+import { useRoute } from 'vue-router'
 import {useUiStore} from "@/store/ui.js";
 import writer from '@/layout/write/index.vue'
 import {syncPush} from "@/push/push.js";
@@ -38,6 +40,8 @@ import {useUnreadStore} from "@/store/unread.js";
 import {inboxWs, isAutoRefreshEnabled} from "@/websocket/client.js";
 
 const uiStore = useUiStore();
+const route = useRoute();
+const showWiseMobileTitle = computed(() => uiStore.uiTheme === 'wise' && Boolean(route.meta?.title) && !['setting', 'content'].includes(route.meta?.name));
 const settingStore = useSettingStore();
 const unreadStore = useUnreadStore();
 const inboxUnreadRealtime = {
@@ -176,11 +180,11 @@ onBeforeUnmount(() => {
 }
 
 @media (max-width: 767px) {
-  .aside,
-  .aside-show,
-  .el-aside-hide,
-  .overlay-show,
-  .overlay-hide {
+  :global(html:not([data-ui-theme="wise"])) .aside,
+  :global(html:not([data-ui-theme="wise"])) .aside-show,
+  :global(html:not([data-ui-theme="wise"])) .el-aside-hide,
+  :global(html:not([data-ui-theme="wise"])) .overlay-show,
+  :global(html:not([data-ui-theme="wise"])) .overlay-hide {
     display: none !important;
   }
 }

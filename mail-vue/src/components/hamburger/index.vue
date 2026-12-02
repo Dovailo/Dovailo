@@ -1,6 +1,13 @@
 <template>
-  <div style="padding: 0 15px;cursor: pointer" @click="toggleClick">
+  <div class="hamburger-wrap" @click="toggleClick">
+    <template v-if="uiStore.uiTheme === 'wise'">
+      <svg class="wise-hamburger-mobile" width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M4 7h16M4 12h16M4 17h11" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>
+      </svg>
+      <WiseIcon name="sidebar" :size="20" class="wise-hamburger-desktop" />
+    </template>
     <svg
+      v-else
       :class="{'is-active':isActive}"
       class="hamburger"
       viewBox="0 0 1024 1024"
@@ -15,6 +22,10 @@
 </template>
 
 <script setup>
+import WiseIcon from '@/components/wise-icon/index.vue'
+import {useUiStore} from '@/store/ui.js'
+
+const uiStore = useUiStore()
 defineProps({
   isActive: {
     type: Boolean,
@@ -22,13 +33,21 @@ defineProps({
   }
 })
 
-const emit = defineEmits()
+const emit = defineEmits(['toggleClick'])
 const toggleClick = () => {
   emit('toggleClick');
 }
 </script>
 
 <style scoped>
+.hamburger-wrap {
+  padding: 0 15px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
 .hamburger {
   display: inline-block;
   vertical-align: middle;
@@ -38,5 +57,23 @@ const toggleClick = () => {
 
 .hamburger.is-active {
   transform: rotate(180deg);
+}
+
+.wise-hamburger-mobile {
+  display: none;
+}
+
+.wise-hamburger-desktop {
+  display: inline-block;
+}
+
+@media (max-width: 1024px) {
+  .wise-hamburger-mobile {
+    display: inline-block;
+  }
+
+  .wise-hamburger-desktop {
+    display: none;
+  }
 }
 </style>

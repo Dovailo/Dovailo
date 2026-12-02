@@ -2,37 +2,45 @@
   <div class="box">
     <div class="header-actions">
       <span class="action-btn back-btn" @click="handleBack">
-        <Icon class="icon" icon="material-symbols-light:arrow-back-ios-new" width="20" height="20"/>
+        <WiseIcon v-if="uiStore.uiTheme === 'wise'" class="icon" name="back" :size="20" />
+        <Icon v-else class="icon" icon="material-symbols-light:arrow-back-ios-new" width="20" height="20"/>
       </span>
       <div class="header-actions-group">
         <el-tooltip v-if="emailStore.contentData.showRestore" effect="dark" :content="$t('restore')">
           <span class="action-btn" @click="handleRestore">
-            <Icon class="icon" icon="fluent:arrow-undo-20-regular" width="20" height="20"/>
+            <WiseIcon v-if="uiStore.uiTheme === 'wise'" class="icon" name="restore" :size="19" />
+            <Icon v-else class="icon" icon="fluent:arrow-undo-20-regular" width="20" height="20"/>
           </span>
         </el-tooltip>
         <el-tooltip effect="dark" :content="emailStore.contentData.delType === 'trash' ? $t('permanentDelete') : $t('delete')">
           <span v-perm="'email:delete'" class="action-btn" @click="handleDelete">
-            <Icon class="icon" icon="uiw:delete" width="16" height="16"/>
+            <WiseIcon v-if="uiStore.uiTheme === 'wise'" class="icon" name="trash" :size="18" />
+            <Icon v-else class="icon" icon="uiw:delete" width="16" height="16"/>
           </span>
         </el-tooltip>
         <span class="star action-btn" v-if="emailStore.contentData.showStar" @click="changeStar">
-          <Icon class="icon" v-if="email.isStar" icon="fluent-color:star-16" width="20" height="20"/>
+          <WiseIcon v-if="uiStore.uiTheme === 'wise'" class="icon" :name="email.isStar ? 'star-filled' : 'star'" :size="19" />
+          <Icon class="icon" v-else-if="email.isStar" icon="fluent-color:star-16" width="20" height="20"/>
           <Icon class="icon" v-else icon="solar:star-line-duotone" width="18.5" height="18.5"/>
         </span>
         <span class="action-btn" v-if="emailStore.contentData.showReply" v-perm="'email:send'" @click="openReply">
-          <Icon class="icon" icon="fluent-mdl2:reply" width="19" height="19" />
+          <WiseIcon v-if="uiStore.uiTheme === 'wise'" class="icon" name="reply" :size="19" />
+          <Icon v-else class="icon" icon="fluent-mdl2:reply" width="19" height="19" />
         </span>
         <span class="action-btn" v-if="emailStore.contentData.showReply" v-perm="'email:send'" @click="openForward">
-          <Icon class="icon" icon="iconoir:arrow-up-right" width="20" height="20" />
+          <WiseIcon v-if="uiStore.uiTheme === 'wise'" class="icon" name="forward" :size="19" />
+          <Icon v-else class="icon" icon="iconoir:arrow-up-right" width="20" height="20" />
         </span>
         <el-tooltip effect="dark" :content="$t('viewRawEmail')">
           <span class="action-btn" @click="openRawEmail">
-            <Icon class="icon" icon="fluent:code-20-regular" width="20" height="20" />
+            <WiseIcon v-if="uiStore.uiTheme === 'wise'" class="icon" name="code" :size="19" />
+            <Icon v-else class="icon" icon="fluent:code-20-regular" width="20" height="20" />
           </span>
         </el-tooltip>
         <el-tooltip effect="dark" :content="$t('downloadEmail')">
           <span class="action-btn" :class="{ 'is-disabled': downloadLoading }" @click="handleDownloadEmail">
-            <Icon class="icon" icon="system-uicons:push-down" width="20" height="20" />
+            <WiseIcon v-if="uiStore.uiTheme === 'wise'" class="icon" name="download" :size="19" />
+            <Icon v-else class="icon" icon="system-uicons:push-down" width="20" height="20" />
           </span>
         </el-tooltip>
       </div>
@@ -233,6 +241,7 @@ import {useRouter} from 'vue-router'
 import {ElMessage, ElMessageBox} from 'element-plus'
 import {emailDelete, emailPermanentDelete, emailRead, emailRestore, emailAiSummarize, emailAiTranslate, emailRaw, emailDownload} from "@/request/email.js";
 import {Icon} from "@iconify/vue";
+import WiseIcon from "@/components/wise-icon/index.vue";
 import {useEmailStore} from "@/store/email.js";
 import {useUnreadStore} from "@/store/unread.js";
 import {useAccountStore} from "@/store/account.js";

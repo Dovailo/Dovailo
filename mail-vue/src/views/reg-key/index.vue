@@ -1,7 +1,10 @@
 <template>
   <div class="reg-key">
     <div class="header-actions">
-      <Icon class="icon" icon="ion:add-outline" width="23" height="23" @click="openAdd"/>
+      <span class="icon wise-action-btn" @click="openAdd">
+        <WiseIcon v-if="uiStore.uiTheme === 'wise'" name="plus" :size="18" />
+        <Icon v-else icon="ion:add-outline" width="23" height="23" />
+      </span>
       <div class="search">
         <el-input
             v-model="params.code"
@@ -10,9 +13,18 @@
         >
         </el-input>
       </div>
-      <Icon class="icon" icon="iconoir:search" @click="search" width="20" height="20"/>
-      <Icon class="icon mobile-hide-refresh" icon="ion:reload" width="18" height="18" @click="refresh"/>
-      <Icon class="icon" icon="fluent:broom-sparkle-16-regular" width="22" height="22" @click="clearNotUse"/>
+      <span class="icon wise-action-btn" @click="search">
+        <WiseIcon v-if="uiStore.uiTheme === 'wise'" name="search" :size="17" />
+        <Icon v-else icon="iconoir:search" width="20" height="20" />
+      </span>
+      <span class="icon wise-action-btn mobile-hide-refresh" @click="refresh">
+        <WiseIcon v-if="uiStore.uiTheme === 'wise'" name="refresh" :size="17" />
+        <Icon v-else icon="ion:reload" width="18" height="18" />
+      </span>
+      <span class="icon wise-action-btn" @click="clearNotUse">
+        <WiseIcon v-if="uiStore.uiTheme === 'wise'" name="broom" :size="17" />
+        <Icon v-else icon="fluent:broom-sparkle-16-regular" width="22" height="22" />
+      </span>
     </div>
 
     <PullRefresh class="ptr-wrap" :on-refresh="pullRefresh">
@@ -45,7 +57,8 @@
             <div class="info-right">
               <el-dropdown class="setting" trigger="click" placement="bottom-end">
                 <span class="setting-trigger" role="button" tabindex="0" :aria-label="$t('tabSetting')">
-                  <Icon icon="fluent:settings-24-filled" width="21" height="21" style="color: var(--secondary-text-color)"/>
+                  <WiseIcon v-if="uiStore.uiTheme === 'wise'" name="more" :size="18" />
+                  <Icon v-else icon="fluent:settings-24-filled" width="21" height="21" style="color: var(--secondary-text-color)"/>
                 </span>
                 <template #dropdown>
                   <el-dropdown-menu>
@@ -102,6 +115,8 @@
 <script setup>
 import {defineOptions, nextTick, reactive, ref, watch} from "vue"
 import {Icon} from "@iconify/vue";
+import WiseIcon from "@/components/wise-icon/index.vue";
+import {useUiStore} from "@/store/ui.js";
 import loading from "@/components/loading/index.vue";
 import {useSettingStore} from "@/store/setting.js";
 import {roleSelectUse} from "@/request/role.js";
@@ -118,6 +133,7 @@ defineOptions({
 })
 
 const roleStore = useRoleStore();
+const uiStore = useUiStore();
 const settingStore = useSettingStore();
 const params = reactive({
   code: '',

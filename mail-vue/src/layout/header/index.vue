@@ -4,7 +4,7 @@
       <hanburger class="mobile-hide-hamburger" @click="changeAside"></hanburger>
       <span class="breadcrumb-item">{{ $t(route.meta.title) }}</span>
     </div>
-    <div v-perm="'email:send'" class="writer-box">
+    <div v-perm="'email:send'" class="writer-box" :class="{ 'wise-hide-compose': uiStore.uiTheme === 'wise' && !isMailRoute }">
       <el-button
         class="writer"
         size="default"
@@ -12,7 +12,8 @@
         @click="openSend"
       >
         <el-icon :size="23">
-          <Icon icon="hugeicons:quill-write-01"/>
+          <WiseIcon v-if="uiStore.uiTheme === 'wise'" name="compose" :size="19" />
+          <Icon v-else icon="hugeicons:quill-write-01"/>
         </el-icon>
       </el-button>
     </div>
@@ -46,12 +47,13 @@
         popper-class="detail-dropdown"
         @visible-change="userCardVisible = $event"
       >
-        <div class="avatar">
+        <div class="avatar" :class="{ 'is-open': userCardVisible }">
           <div class="avatar-text">
             <img v-if="userAvatarUrl && !avatarLoadError" class="avatar-img" :src="userAvatarUrl" alt="" @error="avatarLoadError = true"/>
             <div v-else>{{ formatName(userStore.user.email) }}</div>
           </div>
-          <Icon class="setting-icon" icon="mingcute:down-small-fill" width="24" height="24"/>
+          <WiseIcon v-if="uiStore.uiTheme === 'wise'" class="setting-icon wise-chevron" name="chevron-down" :size="15" />
+          <Icon v-else class="setting-icon" icon="mingcute:down-small-fill" width="24" height="24"/>
         </div>
         <template #dropdown>
           <div class="user-details">
@@ -129,6 +131,7 @@ import hanburger from '@/components/hamburger/index.vue'
 import {logout} from "@/request/login.js";
 import {clearLocalPush} from "@/push/push.js";
 import {Icon} from "@iconify/vue";
+import WiseIcon from "@/components/wise-icon/index.vue";
 import {useUiStore} from "@/store/ui.js";
 import {useUserStore} from "@/store/user.js";
 import {useRoute} from "vue-router";
@@ -142,6 +145,7 @@ import allEmailSearch from '@/components/all-email-search/index.vue'
 import {useEmailStore} from '@/store/email.js'
 import {useSendStore} from '@/store/send.js'
 import {cvtR2Url} from "@/utils/convert.js";
+import {syncAccountUiTheme} from "@/utils/ui-theme.js";
 
 const {t} = useI18n();
 const route = useRoute();
@@ -168,6 +172,7 @@ const sentSearchOptions = computed(() => [
   {label: t('searchRecipientAddress'), type: 'recipientAddress'},
 ])
 const accountPanelShow = computed(() => uiStore.accountShow && hasPerm('account:query'))
+const isMailRoute = computed(() => ['email', 'send', 'draft', 'star', 'trash', 'all-email', 'content'].includes(route.meta?.name))
 const showInboxSearch = computed(() =>
   route.meta.name === 'email' || isMailboxDetail('inbox')
 )
@@ -314,6 +319,7 @@ function clickLogout() {
   logout().then(() => {
     clearLocalPush()
     localStorage.removeItem("token")
+    syncAccountUiTheme(uiStore, null)
     router.replace('/login')
   }).finally(() => {
     logoutLoading.value = false
@@ -620,7 +626,7 @@ onBeforeUnmount(() => {
     align-items: center;
   }
 
-  .mobile-hide-hamburger {
+  :global(html:not([data-ui-theme="wise"])) .mobile-hide-hamburger {
     display: none !important;
   }
 

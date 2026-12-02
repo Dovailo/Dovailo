@@ -4,14 +4,16 @@
       <div class="title">
         <div class="title-left">
           <span class="title-text">
-            <Icon icon="hugeicons:quill-write-01" width="28" height="28"/>
+            <WiseIcon v-if="uiStore.uiTheme === 'wise'" name="compose" :size="20" />
+            <Icon v-else icon="hugeicons:quill-write-01" width="28" height="28"/>
           </span>
           <span class="sender">{{ $t('sender') }}:</span>
           <span class="sender-name">{{ form.name }}</span>
           <span class="send-email"><{{ form.sendEmail }}></span>
         </div>
-        <div @click="close" style="cursor: pointer;">
-          <Icon icon="material-symbols-light:close-rounded" width="22" height="22"/>
+        <div class="wise-close-btn" @click="close" style="cursor: pointer;">
+          <WiseIcon v-if="uiStore.uiTheme === 'wise'" name="close" :size="17" />
+          <Icon v-else icon="material-symbols-light:close-rounded" width="22" height="22"/>
         </div>
       </div>
       <div class="container">
@@ -166,6 +168,8 @@
 import tinyEditor from '@/components/tiny-editor/index.vue'
 import {h, nextTick, onMounted, onUnmounted, reactive, ref, toRaw, computed} from "vue";
 import {Icon} from "@iconify/vue";
+import WiseIcon from "@/components/wise-icon/index.vue";
+import {useUiStore} from "@/store/ui.js";
 import {useUserStore} from "@/store/user.js";
 import {emailSend} from "@/request/email.js";
 import {isEmail} from "@/utils/verify-utils.js";
@@ -200,6 +204,7 @@ const emailStore = useEmailStore();
 const accountStore = useAccountStore()
 const editor = ref({})
 const userStore = useUserStore();
+const uiStore = useUiStore();
 const show = ref(false);
 const percent = ref(0)
 let percentMessage = null

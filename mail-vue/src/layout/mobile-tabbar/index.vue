@@ -31,7 +31,8 @@
         @click="go(tab.name)"
       >
         <span class="tab-icon-wrap">
-          <Icon :icon="tab.icon" :width="tab.size" :height="tab.size" />
+          <WiseIcon v-if="uiStore.uiTheme === 'wise'" :name="tab.wiseIcon" :size="20" />
+          <Icon v-else :icon="tab.icon" :width="tab.size" :height="tab.size" />
           <span v-if="tab.name === 'email' && unreadStore.total" class="tab-badge">
             {{ unreadStore.total > 99 ? '99+' : unreadStore.total }}
           </span>
@@ -46,6 +47,7 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { Icon } from '@iconify/vue';
+import WiseIcon from '@/components/wise-icon/index.vue';
 import { useUnreadStore } from '@/store/unread.js';
 import { useUiStore } from '@/store/ui.js';
 import { useUserStore } from '@/store/user.js';
@@ -62,6 +64,7 @@ const dockRef = ref(null);
 const isPressing = ref(false);
 const tabRefs = new Map();
 const lastManageRoute = ref('');
+const lastMailRoute = ref('email');
 
 const pillStyle = reactive({
   left: 0,
@@ -76,22 +79,35 @@ const permittedManageItems = computed(() => {
 
 const canManage = computed(() => permittedManageItems.value.length > 0);
 
+const MAIL_ROUTE_NAMES = new Set(['email', 'send', 'draft', 'star', 'trash']);
+
 const visibleTabs = computed(() => {
   void userStore.user?.permKeys?.length;
+  if (uiStore.uiTheme === 'wise') {
+    const wiseTabs = [
+      { name: 'email', labelKey: 'tabMail', icon: 'hugeicons:mailbox-01', wiseIcon: 'inbox', size: 22 }
+    ];
+    if (canManage.value) {
+      wiseTabs.push({ name: 'manage', labelKey: 'manage', icon: 'fluent:shield-task-20-regular', wiseIcon: 'manage', size: 22 });
+    }
+    wiseTabs.push({ name: 'setting', labelKey: 'tabSettings', icon: 'fluent:settings-48-regular', wiseIcon: 'settings', size: 22 });
+    return wiseTabs;
+  }
+
   const tabs = [
-    { name: 'email', labelKey: 'inbox', icon: 'hugeicons:mailbox-01', size: 20 }
+    { name: 'email', labelKey: 'inbox', icon: 'hugeicons:mailbox-01', wiseIcon: 'inbox', size: 20 }
   ];
   if (hasPerm('email:send')) {
-    tabs.push({ name: 'send', labelKey: 'sent', icon: 'cil:send', size: 19 });
+    tabs.push({ name: 'send', labelKey: 'sent', icon: 'cil:send', wiseIcon: 'sent', size: 19 });
   }
   tabs.push(
-    { name: 'star', labelKey: 'tabStarred', icon: 'solar:star-line-duotone', size: 20 },
-    { name: 'trash', labelKey: 'trash', icon: 'hugeicons:delete-02', size: 19 }
+    { name: 'star', labelKey: 'tabStarred', icon: 'solar:star-line-duotone', wiseIcon: 'star', size: 20 },
+    { name: 'trash', labelKey: 'trash', icon: 'hugeicons:delete-02', wiseIcon: 'trash', size: 19 }
   );
   if (canManage.value) {
-    tabs.push({ name: 'manage', labelKey: 'manage', icon: 'fluent:shield-task-20-regular', size: 20 });
+    tabs.push({ name: 'manage', labelKey: 'manage', icon: 'fluent:shield-task-20-regular', wiseIcon: 'manage', size: 20 });
   }
-  tabs.push({ name: 'setting', labelKey: 'tabSettings', icon: 'fluent:settings-48-regular', size: 20 });
+  tabs.push({ name: 'setting', labelKey: 'tabSettings', icon: 'fluent:settings-48-regular', wiseIcon: 'settings', size: 20 });
   return tabs;
 });
 
@@ -100,6 +116,7 @@ const routeMetaName = computed(() => route.meta?.name || '');
 const activeTabName = computed(() => {
   const current = routeMetaName.value;
   if (MANAGE_ROUTE_NAMES.has(current)) return 'manage';
+  if (uiStore.uiTheme === 'wise' && MAIL_ROUTE_NAMES.has(current)) return 'email';
   if (current === 'draft') return 'send';
   return current;
 });
@@ -109,6 +126,9 @@ const showTabbar = computed(() => routeMetaName.value !== 'content');
 watch(routeMetaName, (name) => {
   if (MANAGE_ROUTE_NAMES.has(name)) {
     lastManageRoute.value = name;
+  }
+  if (MAIL_ROUTE_NAMES.has(name)) {
+    lastMailRoute.value = name;
   }
 }, { immediate: true });
 
@@ -168,6 +188,18 @@ function go(name) {
     const target = allowed.some(item => item.name === lastManageRoute.value)
       ? lastManageRoute.value
       : allowed[0].name;
+    if (route.name !== target) {
+      router.push({ name: target }).catch(() => {});
+    }
+    return;
+  }
+
+  if (name === 'email' && uiStore.uiTheme === 'wise') {
+    const saved = lastMailRoute.value;
+    const canSend = hasPerm('email:send');
+    const target = (saved && MAIL_ROUTE_NAMES.has(saved) && ((saved !== 'send' && saved !== 'draft') || canSend))
+      ? saved
+      : 'email';
     if (route.name !== target) {
       router.push({ name: target }).catch(() => {});
     }

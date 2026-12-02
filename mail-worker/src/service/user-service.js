@@ -58,6 +58,7 @@ const userService = {
 		user.role = roleRow;
 		user.type = userRow.type;
 		user.avatar = userRow.avatar && userRow.avatar !== 'avatar' ? userRow.avatar : '';
+		user.uiTheme = userRow.uiTheme === 'wise' ? 'wise' : 'classic';
 
 		if (c.env.admin === userRow.email) {
 			user.role = constant.ADMIN_ROLE
@@ -77,6 +78,23 @@ const userService = {
 		}
 		const { salt, hash } = await cryptoUtils.hashPassword(password);
 		await orm(c).update(user).set({ password: hash, salt: salt }).where(eq(user.userId, userId)).run();
+	},
+
+	async ensureUiThemeColumn(c) {
+		try {
+			await c.env.db.prepare(`ALTER TABLE user ADD COLUMN ui_theme TEXT NOT NULL DEFAULT 'classic';`).run();
+		} catch (e) {
+			if (!String(e?.message || '').includes('duplicate column')) {
+				console.warn('ensureUiThemeColumn:', e?.message);
+			}
+		}
+	},
+
+	async setUiTheme(c, params, userId) {
+		const uiTheme = params?.uiTheme === 'wise' ? 'wise' : 'classic';
+		await this.ensureUiThemeColumn(c);
+		await orm(c).update(user).set({ uiTheme }).where(eq(user.userId, userId)).run();
+		return uiTheme;
 	},
 
 	async ensureAvatarColumn(c) {

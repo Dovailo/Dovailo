@@ -1,0 +1,894 @@
+/* ==========================================================================
+   Dovailo — Wise Unified App Shell (Desktop Web + Portrait Mobile Wise App)
+   - Pure solid canvas, ZERO liquid glass, ZERO shadows, ZERO glows
+   - iOS spring motion curves everywhere
+   ========================================================================== */
+
+html[data-ui-theme="wise"] {
+  .layout,
+  .main-container,
+  .main-view {
+    background: var(--wise-canvas);
+  }
+
+  /* iOS Spring Drawer & Account Rail Transitions */
+  .el-aside,
+  .aside-show,
+  .el-aside-hide {
+    transition: transform 380ms var(--wise-ios-ease) !important;
+  }
+
+  .overlay-show,
+  .overlay-hide {
+    background: rgba(14, 15, 12, 0.34) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    transition: opacity 280ms var(--wise-ios-ease) !important;
+  }
+
+  .main-box-show,
+  .main-box-hide {
+    .show,
+    .hide {
+      transition: transform 360ms var(--wise-ios-ease), opacity 220ms var(--wise-ios-ease) !important;
+    }
+
+    .block-show,
+    .block-hide {
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      background: rgba(14, 15, 12, 0.34) !important;
+      transition: opacity 260ms var(--wise-ios-ease) !important;
+    }
+
+    @media (max-width: 767px) {
+      .show {
+        border-right: 1px solid var(--wise-border-ring) !important;
+        border-radius: 0 var(--wise-radius-2xl) var(--wise-radius-2xl) 0;
+        overflow: hidden;
+      }
+    }
+  }
+
+  /* ==================== Top Header (Solid Pure Canvas, No Glass/Border) ==================== */
+  .layout-header {
+    background: var(--wise-canvas) !important;
+    border-bottom: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    height: 68px;
+
+    @media (max-width: 767px) {
+      height: calc(60px + var(--safe-top));
+      background: var(--wise-canvas) !important;
+      border-bottom: none !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+    }
+  }
+
+  .header {
+    padding-right: 20px;
+
+    @media (max-width: 767px) {
+      padding: 0 12px 0 8px;
+      gap: 6px;
+    }
+
+    .header-btn {
+      gap: 10px;
+
+      @media (max-width: 767px) {
+        padding-left: 4px !important;
+        gap: 10px;
+      }
+    }
+
+    .hamburger-wrap {
+      width: 40px;
+      height: 40px;
+      padding: 0 !important;
+      margin-left: 14px;
+      border-radius: 50%;
+      background: var(--wise-canvas);
+      border: 1px solid var(--wise-border-ring);
+      color: var(--wise-ink);
+      transition:
+        background-color 180ms var(--wise-ios-ease),
+        border-color 180ms var(--wise-ios-ease),
+        transform 180ms var(--wise-ios-press);
+
+      &:hover {
+        background: var(--wise-canvas-soft);
+        border-color: var(--wise-border-strong);
+      }
+
+      &:active {
+        transform: scale(0.92);
+      }
+
+      @media (max-width: 767px) {
+        margin-left: 2px;
+        border-color: var(--wise-border-ring);
+      }
+    }
+
+    .breadcrumb-item {
+      font-family: var(--wise-display-font);
+      font-size: 24px;
+      font-weight: 900;
+      letter-spacing: -0.035em;
+      color: var(--wise-ink);
+      margin-left: 2px;
+
+      @media (max-width: 767px) {
+        font-size: 21px;
+        margin-left: 0;
+      }
+    }
+
+    .writer-box .writer {
+      width: 40px;
+      height: 40px;
+      border-radius: 50% !important;
+      background: var(--el-color-primary) !important;
+      color: var(--accent-on-primary, #FFFFFF) !important;
+      transition: transform 180ms var(--wise-ios-press), background-color 180ms var(--wise-ios-ease);
+      --el-button-bg-color: var(--el-color-primary);
+      --el-button-hover-bg-color: var(--accent-hover, var(--el-color-primary-dark-2));
+      --el-button-text-color: var(--accent-on-primary, #FFFFFF);
+
+      &:active {
+        transform: scale(0.92);
+      }
+    }
+
+    .toolbar .avatar {
+      border-radius: var(--wise-radius-pill);
+      padding: 3px 10px 3px 3px;
+      gap: 6px;
+      background: var(--wise-canvas);
+      border: 1px solid var(--wise-border-ring);
+      transition:
+        border-color 180ms var(--wise-ios-ease),
+        background-color 180ms var(--wise-ios-ease),
+        transform 180ms var(--wise-ios-press);
+
+      &:hover {
+        border-color: var(--wise-border-strong);
+        background: var(--wise-canvas-soft);
+      }
+
+      &:active {
+        transform: scale(0.95);
+      }
+
+      &.is-open {
+        border-color: var(--wise-border-ink);
+        background: var(--wise-canvas-soft);
+
+        .wise-chevron {
+          transform: rotate(180deg);
+        }
+      }
+
+      .avatar-text {
+        background: var(--accent-pale);
+        color: var(--accent-deep, var(--el-color-primary));
+        border: none;
+        font-weight: 800;
+      }
+
+      .setting-icon {
+        margin-right: 0;
+        color: var(--wise-ink);
+        transition: transform 280ms var(--wise-ios-ease);
+      }
+    }
+  }
+
+  /* ==================== Search Pill — Fixed Desktop Collapse & Mobile Popup ==================== */
+  .email-search,
+  .all-email-search {
+    height: 42px;
+
+    .search-placeholder {
+      height: 42px;
+      border-radius: var(--wise-radius-pill);
+      padding: 0 16px;
+      background: var(--wise-canvas-soft);
+      border: 1px solid transparent;
+      color: var(--wise-body);
+      transition:
+        border-color 180ms var(--wise-ios-ease),
+        background-color 180ms var(--wise-ios-ease),
+        transform 160ms var(--wise-ios-press);
+
+      &:hover {
+        background: var(--wise-canvas-muted);
+      }
+
+      &:active {
+        transform: scale(0.99);
+      }
+    }
+
+    .search-placeholder-text {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .mobile-search-button {
+      width: 40px !important;
+      height: 40px !important;
+      border-radius: 50% !important;
+      background: var(--wise-canvas-soft) !important;
+      border: 1px solid var(--wise-border-ring) !important;
+      color: var(--wise-ink) !important;
+      transition: transform 180ms var(--wise-ios-press), background-color 180ms var(--wise-ios-ease);
+
+      &:active {
+        transform: scale(0.92);
+      }
+    }
+
+    .search-panel-shell {
+      background: transparent;
+    }
+
+    .search-panel {
+      border-radius: var(--wise-radius-xl) !important;
+      background: var(--wise-canvas) !important;
+      border: 1px solid var(--wise-border-ring) !important;
+      box-shadow: none !important;
+    }
+
+    .search-panel-fade-enter-active {
+      transition:
+        opacity 220ms var(--wise-ios-ease),
+        transform 300ms var(--wise-ios-spring) !important;
+    }
+
+    .search-panel-fade-leave-active {
+      transition:
+        opacity 160ms var(--wise-ios-ease),
+        transform 180ms var(--wise-ios-ease) !important;
+    }
+
+    .search-panel-fade-enter-from,
+    .search-panel-fade-leave-to {
+      opacity: 0 !important;
+      transform: translate3d(0, -10px, 0) scale(0.96) !important;
+    }
+
+    .search-input {
+      margin: 6px 10px 0;
+      padding: 4px 6px 8px;
+      border-bottom: 1px solid var(--wise-border);
+    }
+
+    .search-content-title,
+    .search-date-label {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--wise-mute);
+    }
+
+    .search-actions {
+      gap: 10px;
+      padding: 20px 16px 16px;
+    }
+  }
+
+  /* Desktop search alignment: stays anchored to left side cleanly when account rail collapses */
+  @media (min-width: 768px) {
+    .header .email-search,
+    .header .all-email-search {
+      position: absolute !important;
+      left: 176px !important;
+      right: auto !important;
+      top: 50% !important;
+      transform: translateY(-50%) !important;
+      width: min(440px, calc(100% - 310px)) !important;
+      transition:
+        left 360ms var(--wise-ios-ease),
+        width 360ms var(--wise-ios-ease) !important;
+
+      .search-panel-shell {
+        top: 0 !important;
+      }
+    }
+
+    .header .email-search.account-show,
+    .header .all-email-search.account-show {
+      left: 274px !important;
+      width: min(440px, calc(100% - 408px)) !important;
+    }
+  }
+
+  /* Mobile portrait search popup: drops neatly below header, never touches top screen edge */
+  @media (max-width: 767px) {
+    .header .email-search .search-panel-shell,
+    .header .all-email-search .search-panel-shell {
+      position: fixed !important;
+      top: calc(70px + var(--safe-top)) !important;
+      left: 12px !important;
+      right: 12px !important;
+      width: auto !important;
+      translate: none !important;
+      z-index: 1200 !important;
+    }
+  }
+
+  /* ==================== User Profile Popover ==================== */
+  .detail-dropdown.el-popper {
+    border-radius: var(--wise-radius-xl) !important;
+    overflow: hidden;
+    padding: 0 !important;
+  }
+
+  .user-details {
+    background: var(--wise-canvas);
+    padding: 12px 12px 10px;
+
+    .details-avatar {
+      margin-top: 8px;
+      width: 56px;
+      height: 56px;
+      background: var(--accent-pale);
+      color: var(--accent-deep, var(--el-color-primary));
+      border: 1.5px solid var(--wise-border-ring);
+      font-weight: 800;
+      font-size: 21px;
+    }
+
+    .user-name {
+      font-family: var(--wise-display-font);
+      font-weight: 900;
+      font-size: 18px;
+      letter-spacing: -0.025em;
+      color: var(--wise-ink);
+    }
+
+    .detail-email {
+      margin-top: 4px;
+      padding: 4px 12px;
+      border-radius: var(--wise-radius-pill);
+      background: var(--wise-canvas-soft);
+      color: var(--wise-body);
+      transition: background-color 160ms var(--wise-ios-ease);
+
+      &:hover {
+        background: var(--wise-canvas-muted);
+        color: var(--wise-ink);
+      }
+    }
+
+    .action-tile {
+      background: var(--wise-canvas-soft) !important;
+      border: none !important;
+      border-radius: var(--wise-radius-lg) !important;
+    }
+
+    .logout {
+      padding: 0 4px 4px;
+
+      .el-button {
+        border-radius: var(--wise-radius-pill) !important;
+        height: 42px;
+        background: var(--el-color-primary) !important;
+        color: var(--accent-on-primary, #FFFFFF) !important;
+        font-weight: 700;
+
+        &:hover {
+          background: var(--accent-hover, var(--el-color-primary-dark-2)) !important;
+        }
+      }
+    }
+  }
+
+  /* ==================== Left Sidebar & Mobile Hamburger Drawer ==================== */
+  .aside-show {
+    border-right: 1px solid var(--wise-border);
+
+    @media (max-width: 1024px) {
+      background: var(--wise-canvas) !important;
+      border-right: 1px solid var(--wise-border-ring) !important;
+      border-radius: 0 var(--wise-radius-2xl) var(--wise-radius-2xl) 0;
+      overflow: hidden;
+    }
+  }
+
+  .aside {
+    .scroll,
+    .el-scrollbar__wrap--hidden-default {
+      background: var(--wise-canvas) !important;
+    }
+
+    .title {
+      font-family: var(--wise-display-font);
+      color: var(--wise-ink) !important;
+      font-weight: 900;
+      font-size: 22px;
+      letter-spacing: -0.035em;
+      margin: 14px 14px 16px;
+      padding: 0 6px;
+
+      .logo {
+        width: 36px;
+        height: 36px;
+        padding: 5px;
+        border-radius: 12px;
+        background: var(--wise-canvas-soft);
+        border: 1px solid var(--wise-border);
+      }
+    }
+
+    .compose-bar {
+      display: flex !important;
+      height: 46px;
+      margin: 2px 16px 18px;
+      width: calc(100% - 32px);
+      border-radius: var(--wise-radius-pill) !important;
+      background: var(--el-color-primary) !important;
+      color: var(--accent-on-primary, #FFFFFF) !important;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      transition: background-color 200ms var(--wise-ios-ease), transform 180ms var(--wise-ios-press);
+
+      &:hover {
+        background: var(--accent-hover, var(--el-color-primary-dark-2)) !important;
+      }
+
+      &:active {
+        transform: scale(0.96);
+      }
+    }
+
+    .manage-title {
+      color: var(--wise-mute) !important;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      margin-top: 22px;
+      margin-bottom: 8px;
+      padding-left: 26px;
+    }
+
+    .el-menu {
+      width: 256px;
+    }
+
+    .el-menu-item {
+      --el-menu-item-height: 44px;
+      height: 44px;
+      line-height: 44px;
+      margin: 3px 14px !important;
+      padding: 0 16px !important;
+      border-radius: var(--wise-radius-pill) !important;
+      color: var(--wise-body) !important;
+      font-weight: 600;
+      transition:
+        background-color 180ms var(--wise-ios-ease),
+        color 180ms var(--wise-ios-ease),
+        transform 160ms var(--wise-ios-press);
+
+      &:hover {
+        background: var(--wise-canvas-soft) !important;
+        color: var(--wise-ink) !important;
+      }
+
+      &:active {
+        transform: scale(0.97);
+      }
+    }
+
+    .choose-item {
+      background: var(--wise-canvas-soft) !important;
+      color: var(--wise-ink) !important;
+      font-weight: 800 !important;
+
+      &::before {
+        content: "";
+        position: absolute;
+        left: 6px;
+        top: 50%;
+        bottom: auto;
+        transform: translateY(-50%);
+        width: 4px;
+        height: 18px;
+        border-radius: var(--wise-radius-pill);
+        background: var(--el-color-primary);
+      }
+    }
+
+    .unread-badge {
+      background: var(--el-color-primary) !important;
+      color: var(--accent-on-primary, #FFFFFF) !important;
+      font-weight: 700;
+      font-size: 11.5px;
+      min-width: 22px;
+      height: 22px;
+      line-height: 22px;
+      padding: 0 7px;
+    }
+  }
+
+  /* ==================== Account Rail — Flat Soft-Stone Balance Cards & Exact Circular Icons ==================== */
+  .account-box {
+    background: var(--wise-canvas) !important;
+    border-right: 1px solid var(--wise-border) !important;
+
+    .head-opt {
+      height: 48px;
+      padding: 0 14px;
+      gap: 8px;
+      background: var(--wise-canvas);
+      box-shadow: none !important;
+
+      .icon {
+        display: inline-flex !important;
+        align-items: center;
+        justify-content: center;
+        width: 36px;
+        height: 36px;
+        padding: 0;
+        border-radius: 50%;
+        background: var(--wise-canvas);
+        border: 1px solid var(--wise-border-ring);
+        color: var(--wise-ink);
+        transition:
+          background-color 180ms var(--wise-ios-ease),
+          border-color 180ms var(--wise-ios-ease),
+          transform 160ms var(--wise-ios-press);
+
+        &:hover {
+          background: var(--wise-canvas-soft);
+          border-color: var(--wise-border-strong);
+          color: var(--wise-ink);
+        }
+
+        &:active {
+          transform: scale(0.92);
+        }
+      }
+    }
+
+    .item {
+      background: var(--wise-canvas-soft) !important;
+      border-radius: var(--wise-radius-xl) !important;
+      border: 1.5px solid transparent !important;
+      padding: 14px 16px !important;
+      margin: 0 12px 10px !important;
+      transition:
+        background-color 180ms var(--wise-ios-ease),
+        border-color 180ms var(--wise-ios-ease),
+        transform 180ms var(--wise-ios-press);
+
+      &:hover {
+        background: var(--wise-canvas-muted) !important;
+      }
+
+      &:active {
+        transform: scale(0.98);
+      }
+
+      .account {
+        font-weight: 800;
+        font-size: 14px;
+        letter-spacing: -0.015em;
+        color: var(--wise-ink);
+        margin-bottom: 12px;
+
+        .unread-badge {
+          background: var(--el-color-primary) !important;
+          color: var(--accent-on-primary, #FFFFFF) !important;
+          font-size: 11px;
+          font-weight: 700;
+        }
+      }
+
+      .opt {
+        align-items: center;
+
+        .settings {
+          gap: 8px;
+        }
+
+        /* Exact 34x34 perfect circles (no oval distortion!) */
+        .opt-icon-wrap {
+          display: inline-flex !important;
+          align-items: center !important;
+          justify-content: center !important;
+          width: 34px !important;
+          height: 34px !important;
+          min-width: 34px !important;
+          min-height: 34px !important;
+          padding: 0 !important;
+          aspect-ratio: 1 / 1;
+          box-sizing: border-box !important;
+          flex-shrink: 0 !important;
+          border-radius: 50% !important;
+          background: var(--wise-canvas) !important;
+          border: 1px solid var(--wise-border-ring) !important;
+          color: var(--wise-ink) !important;
+          transition:
+            background-color 180ms var(--wise-ios-ease),
+            border-color 180ms var(--wise-ios-ease),
+            transform 160ms var(--wise-ios-press);
+
+          &:hover {
+            background: var(--wise-canvas-hover) !important;
+            border-color: var(--wise-border-strong) !important;
+            transform: none !important;
+          }
+
+          &:active {
+            transform: scale(0.91) !important;
+          }
+        }
+
+        .send-email .opt-icon-wrap {
+          background: transparent !important;
+          border: none !important;
+
+          &:hover {
+            background: transparent !important;
+          }
+        }
+
+        .wise-receive-chip {
+          display: inline-flex !important;
+          align-items: center !important;
+          justify-content: center !important;
+          width: 34px !important;
+          height: 34px !important;
+          min-width: 34px !important;
+          min-height: 34px !important;
+          padding: 0 !important;
+          aspect-ratio: 1 / 1;
+          box-sizing: border-box !important;
+          flex-shrink: 0 !important;
+          border-radius: 50% !important;
+          background: var(--wise-canvas);
+          border: 1px solid var(--wise-border-ring);
+          color: var(--wise-ink);
+          transition:
+            background-color 180ms var(--wise-ios-ease),
+            border-color 180ms var(--wise-ios-ease),
+            color 180ms var(--wise-ios-ease),
+            transform 160ms var(--wise-ios-press);
+
+          &:hover {
+            background: var(--wise-canvas-hover);
+          }
+
+          &.is-all {
+            background: var(--accent-pale);
+            border-color: transparent;
+            color: var(--accent-deep, var(--el-color-primary));
+          }
+        }
+      }
+    }
+
+    .item:first-child {
+      margin-top: 6px !important;
+    }
+
+    .item-choose {
+      background: var(--wise-canvas) !important;
+      border: 2px solid var(--el-color-primary) !important;
+
+      .account {
+        font-weight: 900;
+        color: var(--wise-ink) !important;
+      }
+    }
+  }
+
+  /* ==================== Mobile Subnav & Flat Zero-Glass Wise 3-Tab Bottom Dock ==================== */
+  @media (max-width: 767px) {
+    /* Hide redundant top subnav pill bar in Wise mode — all folders & admin routes live in top-left hamburger drawer */
+    .mobile-subnav {
+      display: none !important;
+    }
+
+    /* NO Liquid Glass, NO backdrop blur, NO specular sheen — solid flat Wise pill dock */
+    .mobile-tabbar-layer {
+      .mobile-tabbar-scrim {
+        display: none !important;
+      }
+
+      .mobile-tabbar {
+        width: min(308px, calc(100vw - 40px - var(--safe-left) - var(--safe-right))) !important;
+        height: 62px !important;
+        padding: 5px !important;
+        border-radius: var(--wise-radius-pill) !important;
+        background: var(--wise-canvas-soft) !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+        border: 1px solid var(--wise-border-ring) !important;
+        box-shadow: none !important;
+        transition: transform 240ms var(--wise-ios-ease);
+
+        &::before,
+        &::after {
+          display: none !important;
+        }
+
+        .liquid-active-pill {
+          top: 5px !important;
+          bottom: 5px !important;
+          border-radius: var(--wise-radius-pill) !important;
+          background: var(--wise-canvas) !important;
+          border: 1px solid var(--wise-border-ring) !important;
+          backdrop-filter: none !important;
+          -webkit-backdrop-filter: none !important;
+          box-shadow: none !important;
+          transition:
+            transform 380ms var(--wise-ios-ease),
+            width 340ms var(--wise-ios-ease),
+            opacity 180ms ease !important;
+        }
+
+        .tab-item {
+          color: var(--wise-mute) !important;
+          gap: 3px;
+          transition: color 200ms var(--wise-ios-ease), transform 160ms var(--wise-ios-press);
+
+          &:active {
+            transform: scale(0.92);
+          }
+
+          &.active {
+            color: var(--wise-ink) !important;
+
+            .wise-icon {
+              color: var(--el-color-primary) !important;
+            }
+
+            .tab-label {
+              font-weight: 800;
+              color: var(--wise-ink) !important;
+            }
+          }
+        }
+
+        .tab-label {
+          font-size: 11px;
+          font-weight: 600;
+        }
+
+        .tab-badge {
+          background: var(--el-color-primary) !important;
+          color: var(--accent-on-primary, #FFFFFF) !important;
+        }
+      }
+
+      &.is-dark .mobile-tabbar {
+        background: var(--wise-canvas-soft) !important;
+        border: 1px solid var(--wise-border-ring) !important;
+
+        .liquid-active-pill {
+          background: var(--wise-canvas-hover) !important;
+          border: 1px solid var(--wise-border-ring) !important;
+        }
+
+        .tab-item {
+          color: var(--wise-mute) !important;
+
+          &.active {
+            color: var(--wise-ink) !important;
+          }
+        }
+      }
+    }
+  }
+
+  /* ==================== Wise Portrait Mobile 4-Side Uniform 18px Grid & Large Editorial Header ==================== */
+  .wise-mobile-page-title,
+  .wise-mobile-only {
+    display: none;
+  }
+
+  @media (max-width: 767px) {
+    --wise-mobile-gutter: 18px;
+
+    .layout-header {
+      height: calc(68px + var(--safe-top)) !important;
+      padding-top: calc(18px + var(--safe-top)) !important;
+      padding-bottom: 10px !important;
+      box-sizing: border-box !important;
+    }
+
+    .header {
+      padding: 0 var(--wise-mobile-gutter) !important;
+      gap: 10px !important;
+      align-items: center !important;
+
+      .header-btn {
+        padding-left: 0 !important;
+        margin: 0 !important;
+      }
+
+      .hamburger-wrap {
+        margin-left: 0 !important;
+      }
+
+      .toolbar {
+        padding-left: 0 !important;
+        margin: 0 !important;
+      }
+
+      .breadcrumb-item {
+        display: none !important;
+      }
+
+      .writer-box.wise-hide-compose {
+        display: none !important;
+      }
+    }
+
+    .header .email-search .search-panel-shell,
+    .header .all-email-search .search-panel-shell {
+      top: calc(74px + var(--safe-top)) !important;
+      left: var(--wise-mobile-gutter) !important;
+      right: var(--wise-mobile-gutter) !important;
+    }
+
+    .wise-mobile-page-title {
+      display: block !important;
+      flex-shrink: 0;
+      padding: 10px var(--wise-mobile-gutter) 12px !important;
+      background: var(--wise-canvas);
+      box-sizing: border-box;
+
+      h1 {
+        margin: 0;
+        font-family: var(--wise-display-font);
+        font-size: 28px;
+        font-weight: 900;
+        letter-spacing: -0.035em;
+        line-height: 1.12;
+        color: var(--wise-ink);
+      }
+    }
+
+    .wise-mobile-only {
+      display: block;
+    }
+
+    .mobile-tabbar-layer {
+      padding-bottom: calc(18px + var(--safe-bottom)) !important;
+
+      .mobile-tabbar {
+        margin: 0 auto !important;
+        width: min(312px, calc(100vw - 36px - var(--safe-left) - var(--safe-right))) !important;
+      }
+    }
+
+    /* Hide desktop scrollbar gutters on portrait mobile so right rail matches left rail to the pixel */
+    .email-container .scroll,
+    .email-container .virtual,
+    .el-scrollbar__wrap,
+    .settings-container,
+    .settings-page {
+      scrollbar-width: none !important;
+      -ms-overflow-style: none !important;
+
+      &::-webkit-scrollbar {
+        display: none !important;
+        width: 0 !important;
+        height: 0 !important;
+      }
+    }
+
+    .el-scrollbar__bar.is-vertical {
+      display: none !important;
+    }
+  }
+}

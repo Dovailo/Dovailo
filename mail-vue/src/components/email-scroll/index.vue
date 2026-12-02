@@ -18,27 +18,33 @@
           <Icon icon="material-symbols-light:close-rounded" width="16" height="16"/>
           <span>{{ checkedEmailCount }}</span>
         </button>
-        <Icon class="icon reload mobile-hide-refresh" icon="ion:reload" width="18" height="18" @click="refresh"/>
+        <WiseIcon v-if="uiStore.uiTheme === 'wise'" class="icon reload mobile-hide-refresh" name="refresh" :size="18" @click="refresh" />
+        <Icon v-else class="icon reload mobile-hide-refresh" icon="ion:reload" width="18" height="18" @click="refresh"/>
         <slot name="first"></slot>
         <el-tooltip v-if="props.type === 'trash' && getSelectedMailsIds().length > 0" effect="dark" :content="t('restore')">
           <span class="icon-trigger" role="button" tabindex="0" @click="handleRestore">
-            <Icon class="icon" icon="fluent:arrow-undo-20-regular" width="19" height="19"/>
+            <WiseIcon v-if="uiStore.uiTheme === 'wise'" class="icon" name="restore" :size="18" />
+            <Icon v-else class="icon" icon="fluent:arrow-undo-20-regular" width="19" height="19"/>
           </span>
         </el-tooltip>
         <el-tooltip v-if="getSelectedMailsIds().length > 0" v-perm="'email:delete'" effect="dark" :content="props.type === 'trash' ? t('permanentDelete') : t('delete')">
           <span class="icon-trigger" role="button" tabindex="0" @click="handleDelete">
-            <Icon class="icon delete" icon="uiw:delete" width="16" height="16"/>
+            <WiseIcon v-if="uiStore.uiTheme === 'wise'" class="icon delete" name="trash" :size="18" />
+            <Icon v-else class="icon delete" icon="uiw:delete" width="16" height="16"/>
           </span>
         </el-tooltip>
-        <Icon v-perm="'email:delete'" class="icon delete" icon="fluent:mail-read-20-regular" width="21" height="21"
-              v-if="getSelectedMailsIds().length > 0 && showUnread"
-              @click="handleRead"/>
+        <span v-perm="'email:delete'" v-if="getSelectedMailsIds().length > 0 && showUnread" class="icon-trigger" @click="handleRead">
+          <WiseIcon v-if="uiStore.uiTheme === 'wise'" class="icon delete" name="mail-read" :size="19" />
+          <Icon v-else class="icon delete" icon="fluent:mail-read-20-regular" width="21" height="21"/>
+        </span>
       </div>
 
       <div class="header-right">
         <span class="email-count" v-if="total">{{ $t('emailCount', {total: total}) }}</span>
-        <Icon v-if="showAccountIcon" class="more-icon icon" width="16" height="16" icon="akar-icons:dot-grid-fill"
-              @click="changeAccountShow"/>
+        <span v-if="showAccountIcon" class="icon-trigger more-icon" @click="changeAccountShow">
+          <WiseIcon v-if="uiStore.uiTheme === 'wise'" class="icon" name="accounts" :size="19" />
+          <Icon v-else class="icon" width="16" height="16" icon="akar-icons:dot-grid-fill"/>
+        </span>
       </div>
     </div>
 
@@ -75,8 +81,13 @@
                   @toggle="toggleRowChecked(item)"
               />
               <div @click.stop="starChange(item)" class="pc-star" v-if="showStar">
-                <Icon v-if="item.isStar" icon="fluent-color:star-16" width="20" height="20"/>
-                <Icon v-else icon="solar:star-line-duotone" width="18" height="18"/>
+                <template v-if="uiStore.uiTheme === 'wise'">
+                  <WiseIcon :name="item.isStar ? 'star-filled' : 'star'" :size="18" />
+                </template>
+                <template v-else>
+                  <Icon v-if="item.isStar" icon="fluent-color:star-16" width="20" height="20"/>
+                  <Icon v-else icon="solar:star-line-duotone" width="18" height="18"/>
+                </template>
               </div>
               <div v-if="!showStar"></div>
               <div class="title" :class="accountShow ? 'title-column' : 'title-column'">
@@ -99,7 +110,8 @@
                       <slot name="name" :email="item"><span v-html="item.nameHtml"></span></slot>
                     </span>
                     <span>
-                      <Icon v-if="item.isStar" icon="fluent-color:star-16" width="18" height="18"/>
+                      <WiseIcon v-if="item.isStar && uiStore.uiTheme === 'wise'" name="star-filled" :size="16" />
+                      <Icon v-else-if="item.isStar" icon="fluent-color:star-16" width="18" height="18"/>
                     </span>
                   </span>
                   <span class="phone-time">{{ item.formatCreateTime }}</span>
@@ -271,6 +283,7 @@
 
 <script setup>
 import {Icon} from "@iconify/vue";
+import WiseIcon from "@/components/wise-icon/index.vue";
 import skeletonBlock from "@/components/email-scroll/skeleton/index.vue"
 import SenderAvatar from "@/components/sender-avatar/index.vue"
 import PullRefresh from "@/components/pull-refresh/index.vue"
@@ -444,10 +457,11 @@ const list = computed(() => {
 })
 
 const itemHeight = computed(() => {
+    const isWise = uiStore.uiTheme === 'wise';
     if (props.type === 'all-email') {
-      return isMobile.value ? 132 : 65;
-    } else  {
-      return isMobile.value ? 83 : 48;
+      return isMobile.value ? (isWise ? 140 : 132) : (isWise ? 104 : 65);
+    } else {
+      return isMobile.value ? (isWise ? 90 : 83) : (isWise ? 82 : 48);
     }
 })
 

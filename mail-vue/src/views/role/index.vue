@@ -1,8 +1,21 @@
 <template>
   <div class="perm-box">
     <div class="header-actions">
-      <Icon class="icon" icon="ion:add-outline" width="23" height="23" @click="openAddRole"/>
-      <Icon class="icon mobile-hide-refresh" icon="ion:reload" width="18" height="18" @click="refresh"/>
+      <span class="icon wise-action-btn" @click="openAddRole">
+        <WiseIcon v-if="uiStore.uiTheme === 'wise'" name="plus" :size="18" />
+        <Icon v-else icon="ion:add-outline" width="23" height="23" />
+      </span>
+      <span class="icon wise-action-btn mobile-hide-refresh" @click="refresh">
+        <WiseIcon v-if="uiStore.uiTheme === 'wise'" name="refresh" :size="17" />
+        <Icon v-else icon="ion:reload" width="18" height="18" />
+      </span>
+    </div>
+    <!-- Wise Portrait Mobile Role Controls -->
+    <div v-if="uiStore.uiTheme === 'wise'" class="wise-mobile-only wise-mobile-role-controls">
+      <button type="button" class="wise-add-pill" @click="openAddRole">
+        <WiseIcon name="plus" :size="15" />
+        <span>{{ $t('add') }}</span>
+      </button>
     </div>
     <PullRefresh class="ptr-wrap" :on-refresh="pullRefresh">
     <el-scrollbar class="perm-scrollbar">
@@ -47,6 +60,31 @@
           </template>
         </el-table-column>
       </el-table>
+      <!-- Wise Portrait Mobile Open Role List -->
+      <div v-if="uiStore.uiTheme === 'wise'" class="wise-mobile-only wise-mobile-list">
+        <div v-for="row in roles" :key="row.roleId" class="wise-mobile-row" @click="openRoleSet(row)">
+          <div class="wise-mobile-icon-ring"><WiseIcon name="roles" :size="19" /></div>
+          <div class="wise-mobile-row-body">
+            <div class="wise-mobile-row-title">
+              <span>{{ row.name }}</span>
+              <span v-if="row.isDefault" class="wise-mini-pill is-accent">{{ $t('default') }}</span>
+            </div>
+            <div class="wise-mobile-row-meta">{{ row.description || ('#' + row.sort) }}</div>
+          </div>
+          <div class="wise-mobile-row-action" @click.stop>
+            <el-dropdown trigger="click" placement="bottom-end">
+              <button type="button" class="wise-circle-tool" :aria-label="$t('action')"><WiseIcon name="more" :size="17" /></button>
+              <template #dropdown>
+                <el-dropdown-menu>
+                  <el-dropdown-item @click="openRoleSet(row)">{{ $t('change') }}</el-dropdown-item>
+                  <el-dropdown-item @click="setDef(row)">{{ $t('default') }}</el-dropdown-item>
+                  <el-dropdown-item @click="delRole(row)">{{ $t('delete') }}</el-dropdown-item>
+                </el-dropdown-menu>
+              </template>
+            </el-dropdown>
+          </div>
+        </div>
+      </div>
     </el-scrollbar>
     </PullRefresh>
     <el-dialog top="5vh" class="dialog" v-model="roleFormShow" @closed="resetForm">
@@ -146,6 +184,8 @@
 </template>
 <script setup>
 import {Icon} from "@iconify/vue";
+import WiseIcon from "@/components/wise-icon/index.vue";
+import {useUiStore} from "@/store/ui.js";
 import {defineOptions, nextTick, reactive, ref} from "vue";
 import {roleAdd, roleDelete, rolePermTree, roleRoleList, roleSet, roleSetDef} from "@/request/role.js";
 import loading from '@/components/loading/index.vue';
@@ -164,6 +204,7 @@ const {domainList} = useSettingStore();
 const {t, locale} = useI18n();
 const userStore = useUserStore();
 const roleStore = useRoleStore();
+const uiStore = useUiStore();
 const roleFormShow = ref(false)
 const treeList = reactive([])
 const roles = ref([])

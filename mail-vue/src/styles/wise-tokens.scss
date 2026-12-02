@@ -1,0 +1,855 @@
+/* ==========================================================================
+   Dovailo — Wise Unified Design Tokens, iOS Motion Curves & Primitives
+   - Accent-harmonized subtle canvas & soft surfaces (set via theme-color.js)
+   - Zero shadows, zero glows, zero glassmorphism
+   - Crisp circular icon rings, full-pill CTAs, seamless split buttons
+   - Authentic 50x28 iOS circular-thumb switches & clean rounded select menus
+   - Apple iOS / Wise spring motion curves everywhere
+   ========================================================================== */
+
+html[data-ui-theme="wise"] {
+  --wise-border: color-mix(in srgb, var(--wise-ink, #0E0F0F) 8%, transparent);
+  --wise-border-ring: color-mix(in srgb, var(--wise-ink, #0E0F0F) 14%, transparent);
+  --wise-border-strong: color-mix(in srgb, var(--wise-ink, #0E0F0F) 24%, transparent);
+  --wise-border-ink: var(--wise-ink, #0E0F0F);
+
+  --wise-page-max: 860px;
+  --wise-wide-max: 1140px;
+
+  --wise-ios-ease: cubic-bezier(0.32, 0.72, 0, 1);
+  --wise-ios-spring: cubic-bezier(0.22, 1.06, 0.36, 1);
+  --wise-ios-press: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --wise-display-font: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+
+  --wise-radius-sm: 8px;
+  --wise-radius-md: 12px;
+  --wise-radius-lg: 18px;
+  --wise-radius-xl: 22px;
+  --wise-radius-2xl: 28px;
+  --wise-radius-pill: 9999px;
+
+  --el-bg-color: var(--wise-canvas);
+  --el-bg-color-page: var(--wise-canvas);
+  --el-bg-color-overlay: var(--wise-surface-elevated, var(--wise-canvas));
+  --el-text-color-primary: var(--wise-ink);
+  --el-text-color-regular: var(--wise-body);
+  --el-text-color-secondary: var(--wise-mute);
+  --el-text-color-placeholder: var(--wise-mute);
+  --el-border-color: var(--wise-border-ring);
+  --el-border-color-light: var(--wise-border);
+  --el-border-color-lighter: color-mix(in srgb, var(--wise-ink, #0E0F0F) 6%, transparent);
+  --el-fill-color-light: var(--wise-canvas-soft);
+  --el-fill-color-lighter: var(--wise-canvas-soft);
+  --el-fill-color-blank: var(--wise-canvas);
+
+  --el-color-success: #2EAD4B;
+  --el-color-warning: #B86700;
+  --el-color-danger: #D03238;
+
+  --extra-light-fill: var(--wise-canvas-soft);
+  --settings-page-background: var(--wise-canvas);
+  --light-ill: var(--wise-canvas-soft);
+  --light-border: var(--wise-border);
+  --light-border-color: var(--wise-border);
+  --base-border-color: var(--wise-border-ring);
+  --dark-border: var(--wise-border-strong);
+  --base-fill: var(--wise-canvas-soft);
+  --regular-text-color: var(--wise-body);
+  --secondary-text-color: var(--wise-mute);
+  --form-desc-color: var(--wise-mute);
+  --header-actions-border: none;
+
+  --aside-backgound: var(--wise-canvas);
+  --aside-bg-gradient: var(--wise-canvas);
+  --aside-menu-active-background: var(--wise-canvas-soft);
+  --aside-right-border: none;
+
+  --account-panel-background: var(--wise-canvas);
+  --account-card-background: var(--wise-canvas-soft);
+  --choose-account-background: var(--wise-canvas);
+
+  --email-scroll-content-color: var(--wise-mute);
+  --email-hover-background: var(--wise-canvas-soft);
+  --email-right-click-background: #FFF6CC;
+  --loadding-background: color-mix(in srgb, var(--wise-canvas) 88%, transparent);
+
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  font-feature-settings: "calt" 1;
+
+  body {
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    font-feature-settings: "calt" 1;
+    background: var(--wise-canvas);
+    color: var(--wise-ink);
+    -webkit-font-smoothing: antialiased;
+  }
+}
+
+html[data-ui-theme="wise"].dark {
+  --wise-border: color-mix(in srgb, var(--wise-ink, #F3F4F5) 9%, transparent);
+  --wise-border-ring: color-mix(in srgb, var(--wise-ink, #F3F4F5) 16%, transparent);
+  --wise-border-strong: color-mix(in srgb, var(--wise-ink, #F3F4F5) 26%, transparent);
+  --wise-border-ink: var(--wise-ink, #F3F4F5);
+
+  --el-bg-color: var(--wise-canvas);
+  --el-bg-color-page: var(--wise-canvas);
+  --el-bg-color-overlay: var(--wise-surface-elevated, var(--wise-canvas-soft));
+  --el-text-color-primary: var(--wise-ink);
+  --el-text-color-regular: var(--wise-body);
+  --el-text-color-secondary: var(--wise-mute);
+  --el-text-color-placeholder: var(--wise-mute);
+  --el-border-color: var(--wise-border-ring);
+  --el-border-color-light: var(--wise-border);
+  --el-border-color-lighter: color-mix(in srgb, var(--wise-ink, #F3F4F5) 6%, transparent);
+  --el-fill-color-blank: var(--wise-canvas);
+  --el-fill-color-light: var(--wise-canvas-soft);
+  --el-fill-color-lighter: var(--wise-canvas-soft);
+  --el-fill-color: var(--wise-canvas-muted);
+  --el-fill-color-darker: var(--wise-canvas);
+
+  --extra-light-fill: var(--wise-canvas-soft);
+  --settings-page-background: var(--wise-canvas);
+  --light-ill: var(--wise-canvas-soft);
+  --light-border: var(--wise-border);
+  --light-border-color: var(--wise-border);
+  --base-border-color: var(--wise-border-ring);
+  --dark-border: var(--wise-border-strong);
+  --base-fill: var(--wise-canvas-soft);
+  --regular-text-color: var(--wise-body);
+  --secondary-text-color: var(--wise-mute);
+  --form-desc-color: var(--wise-mute);
+
+  --aside-backgound: var(--wise-canvas);
+  --aside-bg-gradient: var(--wise-canvas);
+  --aside-menu-active-background: var(--wise-canvas-soft);
+  --account-panel-background: var(--wise-canvas);
+  --account-card-background: var(--wise-canvas-soft);
+  --choose-account-background: var(--wise-canvas-muted);
+  --email-scroll-content-color: var(--wise-mute);
+  --email-hover-background: var(--wise-canvas-soft);
+  --email-right-click-background: rgba(255, 219, 94, 0.14);
+  --loadding-background: color-mix(in srgb, var(--wise-canvas) 88%, transparent);
+}
+
+/* ==========================================================================
+   Global Wise Primitives & Apple iOS Motion System
+   ========================================================================== */
+html[data-ui-theme="wise"] {
+  /* Full-pill Wise Buttons (100% custom accent driven, generous proportions, zero shadow) */
+  .el-button {
+    border-radius: var(--wise-radius-pill) !important;
+    min-height: 38px;
+    padding: 8px 18px;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    box-shadow: none !important;
+    transition:
+      background-color 180ms var(--wise-ios-ease),
+      border-color 180ms var(--wise-ios-ease),
+      color 180ms var(--wise-ios-ease),
+      transform 180ms var(--wise-ios-press);
+
+    &.el-button--small {
+      min-height: 34px;
+      height: auto;
+      padding: 6px 15px;
+      font-size: 13px;
+    }
+
+    &.is-text,
+    &.is-link {
+      min-height: 32px;
+      padding: 6px 12px;
+    }
+
+    &:active:not(.is-disabled) {
+      transform: scale(0.96);
+    }
+  }
+
+  /* Seamless unified Wise pill for split buttons (e.g. Compose Send + dropdown caret) */
+  .el-button-group {
+    display: inline-flex;
+    align-items: stretch;
+    border-radius: var(--wise-radius-pill);
+    overflow: hidden;
+
+    > .el-button {
+      border-radius: 0 !important;
+      margin: 0 !important;
+
+      &:first-child {
+        border-top-left-radius: var(--wise-radius-pill) !important;
+        border-bottom-left-radius: var(--wise-radius-pill) !important;
+        padding-left: 18px;
+        padding-right: 13px;
+      }
+
+      &:last-child {
+        border-top-right-radius: var(--wise-radius-pill) !important;
+        border-bottom-right-radius: var(--wise-radius-pill) !important;
+        padding-left: 10px;
+        padding-right: 13px;
+      }
+
+      &:only-child {
+        border-radius: var(--wise-radius-pill) !important;
+      }
+    }
+
+    .el-dropdown__caret-button {
+      border-left: none !important;
+
+      &::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 8px;
+        bottom: 8px;
+        width: 1px;
+        height: auto !important;
+        background: color-mix(in srgb, var(--accent-on-primary, #FFFFFF) 28%, transparent) !important;
+        opacity: 1 !important;
+      }
+    }
+  }
+
+  .el-button--primary:not(.is-plain):not(.is-text):not(.is-link) {
+    background: var(--el-color-primary) !important;
+    border-color: transparent !important;
+    color: var(--accent-on-primary, #FFFFFF) !important;
+
+    &:hover:not(.is-disabled) {
+      background: var(--accent-hover, var(--el-color-primary-dark-2)) !important;
+      color: var(--accent-on-primary, #FFFFFF) !important;
+    }
+  }
+
+  .el-button--primary.is-plain {
+    background: var(--accent-pale) !important;
+    border-color: transparent !important;
+    color: var(--accent-deep, var(--el-color-primary)) !important;
+
+    &:hover:not(.is-disabled) {
+      background: var(--accent-pale-hover) !important;
+      color: var(--accent-deep, var(--el-color-primary)) !important;
+    }
+  }
+
+  .el-button--default:not(.is-text):not(.is-link) {
+    background: var(--wise-canvas-soft);
+    border: 1px solid var(--wise-border-ring);
+    color: var(--wise-ink);
+
+    &:hover:not(.is-disabled) {
+      background: var(--wise-canvas-muted);
+      border-color: var(--wise-border-strong);
+      color: var(--wise-ink);
+    }
+  }
+
+  .el-button--danger.is-plain {
+    background: #FDECEC !important;
+    border: 1px solid rgba(208, 50, 56, 0.16) !important;
+    color: #A72027 !important;
+
+    &:hover:not(.is-disabled) {
+      background: #FAD8D8 !important;
+    }
+  }
+
+  &.dark .el-button--danger.is-plain {
+    background: rgba(239, 68, 68, 0.16) !important;
+    border: 1px solid rgba(239, 68, 68, 0.28) !important;
+    color: #FF8589 !important;
+
+    &:hover:not(.is-disabled) {
+      background: rgba(239, 68, 68, 0.24) !important;
+    }
+  }
+
+  /* Inputs & Selects — crisp flat border, zero glow ring */
+  .el-input__wrapper,
+  .el-select__wrapper,
+  .el-textarea__inner {
+    border-radius: var(--wise-radius-md) !important;
+    background-color: var(--wise-canvas) !important;
+    box-shadow: none !important;
+    border: 1px solid var(--wise-border-ring) !important;
+    transition: border-color 180ms var(--wise-ios-ease), background-color 180ms var(--wise-ios-ease);
+
+    &:hover {
+      border-color: var(--wise-border-strong) !important;
+    }
+
+    &.is-focus,
+    &.is-focused,
+    &:focus {
+      border-color: var(--el-color-primary) !important;
+      box-shadow: none !important;
+    }
+  }
+
+  .el-select__wrapper {
+    min-height: 38px !important;
+    padding: 4px 14px !important;
+    border-radius: var(--wise-radius-pill) !important;
+    background-color: var(--wise-canvas-soft) !important;
+    font-weight: 600;
+    color: var(--wise-ink) !important;
+  }
+
+  .el-select__placeholder {
+    color: var(--wise-ink) !important;
+    font-weight: 600;
+  }
+
+  /* Generous Wise pill stepper with circular tactile +/- buttons */
+  .el-input-number {
+    height: 38px !important;
+    line-height: 38px !important;
+    width: 136px !important;
+
+    .el-input__wrapper {
+      height: 38px !important;
+      padding: 0 38px !important;
+      border-radius: var(--wise-radius-pill) !important;
+      background-color: var(--wise-canvas-soft) !important;
+      border: 1px solid var(--wise-border-ring) !important;
+    }
+
+    .el-input__inner {
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--wise-ink);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .el-input-number__decrease,
+    .el-input-number__increase {
+      top: 5px !important;
+      bottom: 5px !important;
+      width: 28px !important;
+      height: 28px !important;
+      border-radius: 50% !important;
+      background: var(--wise-surface-elevated, var(--wise-canvas)) !important;
+      border: 1px solid var(--wise-border-ring) !important;
+      color: var(--wise-ink) !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      transition: background-color 150ms var(--wise-ios-ease), transform 140ms var(--wise-ios-press);
+
+      &:hover:not(.is-disabled) {
+        background: var(--wise-canvas-hover) !important;
+        color: var(--wise-ink) !important;
+      }
+
+      &:active:not(.is-disabled) {
+        transform: scale(0.9);
+      }
+    }
+
+    .el-input-number__decrease {
+      left: 5px !important;
+    }
+
+    .el-input-number__increase {
+      right: 5px !important;
+    }
+  }
+
+  .el-tag {
+    border-radius: var(--wise-radius-pill) !important;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    border: none !important;
+    padding: 0 10px;
+  }
+
+  .el-tag--primary {
+    background: var(--accent-pale) !important;
+    color: var(--accent-deep, var(--el-color-primary)) !important;
+  }
+
+  .el-tag--success {
+    background: #E2F6D5 !important;
+    color: #054D28 !important;
+  }
+
+  .el-tag--danger {
+    background: #FDECEC !important;
+    color: #A72027 !important;
+  }
+
+  .el-tag--info {
+    background: var(--wise-canvas-soft) !important;
+    color: var(--wise-mute) !important;
+  }
+
+  &.dark {
+    .el-tag--success {
+      background: rgba(46, 173, 75, 0.2) !important;
+      color: #6EE78F !important;
+    }
+    .el-tag--danger {
+      background: rgba(208, 50, 56, 0.22) !important;
+      color: #FF8A8E !important;
+    }
+  }
+
+  /* Authentic 50x28 circular-thumb iOS Switch */
+  .el-switch {
+    --el-switch-off-color: var(--wise-canvas-muted);
+    --el-switch-on-color: var(--el-color-primary);
+    height: 30px !important;
+
+    .el-switch__core {
+      min-width: 50px !important;
+      height: 28px !important;
+      border-radius: var(--wise-radius-pill) !important;
+      background: var(--wise-canvas-muted) !important;
+      border: 1px solid var(--wise-border-ring) !important;
+      transition: background-color 240ms var(--wise-ios-ease), border-color 240ms var(--wise-ios-ease) !important;
+
+      .el-switch__action {
+        width: 22px !important;
+        height: 22px !important;
+        left: 2px !important;
+        background: #FFFFFF !important;
+        box-shadow: none !important;
+        transition: left 260ms var(--wise-ios-ease), transform 180ms var(--wise-ios-press) !important;
+      }
+    }
+
+    &.is-checked .el-switch__core {
+      background: var(--el-color-primary) !important;
+      border-color: transparent !important;
+
+      .el-switch__action {
+        left: calc(100% - 24px) !important;
+        background: var(--accent-on-primary, #FFFFFF) !important;
+      }
+    }
+
+    &:active:not(.is-disabled) .el-switch__core .el-switch__action {
+      transform: scale(0.92);
+    }
+  }
+
+  .el-checkbox__inner {
+    border-radius: 6px;
+    border-color: var(--wise-border-strong);
+    transition: all 160ms var(--wise-ios-ease);
+  }
+
+  /* Dialogs & Message Boxes — iOS spring presentation, flat crisp border */
+  .el-overlay {
+    background-color: rgba(14, 15, 12, 0.38);
+  }
+
+  .dialog-fade-enter-active {
+    transition: opacity 240ms var(--wise-ios-ease) !important;
+  }
+  .dialog-fade-leave-active {
+    transition: opacity 180ms var(--wise-ios-ease) !important;
+  }
+
+  .el-dialog,
+  .el-message-box {
+    border-radius: var(--wise-radius-2xl) !important;
+    background: var(--wise-canvas);
+    border: 1px solid var(--wise-border-ring) !important;
+    box-shadow: none !important;
+    padding: 24px;
+    animation: wiseIosSheetIn 320ms var(--wise-ios-ease) both;
+  }
+
+  .el-dialog__title,
+  .el-message-box__title {
+    font-family: var(--wise-display-font);
+    font-weight: 900;
+    font-size: 20px;
+    letter-spacing: -0.03em;
+    color: var(--wise-ink);
+  }
+
+  .el-dialog__headerbtn {
+    border-radius: 50%;
+    width: 36px;
+    height: 36px;
+    top: 16px;
+    right: 16px;
+    background: var(--wise-canvas-soft);
+    transition: background-color 180ms var(--wise-ios-ease), transform 160ms var(--wise-ios-press);
+
+    &:hover {
+      background: var(--wise-canvas-muted);
+    }
+
+    &:active {
+      transform: scale(0.92);
+    }
+  }
+
+  /* ==================== Genuine iOS Spring Transitions & Clip-Free Rounded Menus ==================== */
+  .el-popper.is-light,
+  .el-dropdown__popper.el-popper,
+  .el-select__popper.el-popper,
+  .el-picker__popper.el-popper {
+    border-radius: 18px !important;
+    border: 1px solid var(--wise-border-ring) !important;
+    background: var(--wise-surface-elevated, var(--wise-canvas)) !important;
+    box-shadow: none !important;
+    overflow: hidden !important;
+
+    .el-popper__arrow {
+      display: none !important;
+    }
+  }
+
+  .el-select-dropdown {
+    background: transparent !important;
+    border-radius: 18px !important;
+    overflow: hidden !important;
+  }
+
+  .el-select-dropdown__wrap {
+    overflow-x: hidden !important;
+  }
+
+  .el-select-dropdown__list {
+    padding: 6px !important;
+    margin: 0 !important;
+  }
+
+  .el-select-dropdown__item {
+    border-radius: 11px !important;
+    height: 38px !important;
+    line-height: 38px !important;
+    padding: 0 14px !important;
+    margin: 1px 0 !important;
+    font-size: 14px !important;
+    font-weight: 600 !important;
+    color: var(--wise-ink) !important;
+    background: transparent !important;
+    transition: background-color 150ms var(--wise-ios-ease), color 150ms var(--wise-ios-ease);
+
+    &.is-hovering,
+    &.hover,
+    &:hover {
+      background: var(--wise-canvas-soft) !important;
+    }
+
+    &.is-selected,
+    &.selected {
+      background: var(--accent-pale) !important;
+      color: var(--accent-deep, var(--el-color-primary)) !important;
+      font-weight: 700 !important;
+    }
+  }
+
+  /* Replace Element Plus's crude scaleY el-zoom-in-top with iOS spring scale+translate */
+  .el-zoom-in-top-enter-active {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    transition:
+      opacity 220ms var(--wise-ios-ease),
+      transform 280ms var(--wise-ios-spring) !important;
+    transform-origin: top center;
+  }
+
+  .el-zoom-in-top-leave-active {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    transition:
+      opacity 160ms var(--wise-ios-ease),
+      transform 180ms var(--wise-ios-ease) !important;
+    transform-origin: top center;
+  }
+
+  .el-zoom-in-top-enter-from,
+  .el-zoom-in-top-leave-to {
+    opacity: 0 !important;
+    transform: translate3d(0, -10px, 0) scale(0.94) !important;
+  }
+
+  .detail-dropdown.el-zoom-in-top-enter-active,
+  .detail-dropdown.el-zoom-in-top-leave-active {
+    transform-origin: top right !important;
+  }
+
+  .detail-dropdown.el-zoom-in-top-enter-from,
+  .detail-dropdown.el-zoom-in-top-leave-to {
+    opacity: 0 !important;
+    transform: translate3d(0, -12px, 0) scale(0.92) !important;
+  }
+
+  .el-dropdown-menu {
+    padding: 6px;
+    border-radius: 18px;
+    background: var(--wise-surface-elevated, var(--wise-canvas));
+  }
+
+  .el-dropdown-menu__item {
+    border-radius: 11px;
+    font-weight: 600;
+    padding: 9px 14px;
+    color: var(--wise-ink);
+    transition: background-color 160ms var(--wise-ios-ease), transform 140ms var(--wise-ios-press);
+
+    &:not(.is-disabled):hover,
+    &:not(.is-disabled):focus {
+      background: var(--wise-canvas-soft);
+      color: var(--wise-ink);
+    }
+
+    &:not(.is-disabled):active {
+      transform: scale(0.97);
+    }
+  }
+
+  .el-message {
+    border-radius: var(--wise-radius-pill) !important;
+    padding: 10px 18px !important;
+    border: 1px solid var(--wise-border-ring) !important;
+    box-shadow: none !important;
+    font-weight: 600;
+  }
+
+  .el-notification {
+    border-radius: var(--wise-radius-xl) !important;
+    border: 1px solid var(--wise-border-ring) !important;
+    box-shadow: none !important;
+  }
+
+  .el-radio-button__inner {
+    border-radius: var(--wise-radius-pill) !important;
+    border: 1px solid var(--wise-border-ring) !important;
+    background: var(--wise-canvas);
+    color: var(--wise-ink);
+    font-weight: 600;
+    box-shadow: none !important;
+    transition: all 200ms var(--wise-ios-ease);
+  }
+
+  .el-radio-button.is-active .el-radio-button__inner {
+    background: var(--wise-canvas) !important;
+    border: 1.5px solid var(--wise-border-ink) !important;
+    color: var(--wise-ink) !important;
+    font-weight: 700;
+    box-shadow: none !important;
+  }
+
+  /* Unified Borderless Wise Ledger Table */
+  .el-table {
+    --el-table-bg-color: var(--wise-canvas);
+    --el-table-tr-bg-color: var(--wise-canvas);
+    --el-table-header-bg-color: var(--wise-canvas-soft);
+    --el-table-row-hover-bg-color: var(--wise-canvas-soft);
+    --el-table-border-color: transparent;
+    --el-table-header-text-color: var(--wise-mute);
+    --el-table-text-color: var(--wise-ink);
+    background: var(--wise-canvas) !important;
+
+    .el-table__inner-wrapper::before,
+    .el-table__inner-wrapper::after,
+    &::before {
+      display: none !important;
+    }
+
+    thead th.el-table__cell {
+      font-size: 12px;
+      font-weight: 700 !important;
+      letter-spacing: 0.03em;
+      padding: 12px 0;
+      border-bottom: none !important;
+      background: var(--wise-canvas-soft) !important;
+
+      &:first-child {
+        border-top-left-radius: 14px;
+        border-bottom-left-radius: 14px;
+      }
+
+      &:last-child {
+        border-top-right-radius: 14px;
+        border-bottom-right-radius: 14px;
+      }
+    }
+
+    tbody tr.el-table__row {
+      transition: background-color 180ms var(--wise-ios-ease);
+
+      td.el-table__cell {
+        padding: 14px 0;
+        border-bottom: 1px solid var(--wise-border) !important;
+        transition: background-color 180ms var(--wise-ios-ease);
+      }
+
+      &:last-child td.el-table__cell {
+        border-bottom: none !important;
+      }
+
+      &:hover td.el-table__cell {
+        background: var(--wise-canvas-soft) !important;
+
+        &:first-child {
+          border-top-left-radius: 14px;
+          border-bottom-left-radius: 14px;
+        }
+
+        &:last-child {
+          border-top-right-radius: 14px;
+          border-bottom-right-radius: 14px;
+        }
+      }
+    }
+  }
+
+  .el-pagination {
+    gap: 4px;
+
+    button,
+    .el-pager li {
+      border-radius: var(--wise-radius-pill) !important;
+      font-weight: 700;
+      min-width: 34px;
+      height: 34px;
+      line-height: 34px;
+      background: transparent;
+      color: var(--wise-body);
+      transition: all 180ms var(--wise-ios-ease);
+
+      &:hover:not(.is-disabled) {
+        background: var(--wise-canvas-soft);
+        color: var(--wise-ink);
+      }
+
+      &.is-active {
+        background: var(--el-color-primary) !important;
+        color: var(--accent-on-primary, #FFFFFF) !important;
+      }
+    }
+  }
+
+  /* View entrance iOS motion */
+  .main-view.wise-view-entering {
+    animation: wiseIosViewEnter 260ms var(--wise-ios-ease) both;
+  }
+}
+
+@keyframes wiseIosViewEnter {
+  from {
+    opacity: 0.45;
+    transform: translate3d(0, 8px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes wiseIosSheetIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+/* Universal ZERO-shadow, ZERO-glow, ZERO-gradient guarantee across ALL Wise surfaces */
+html[data-ui-theme="wise"] {
+  --dovailo-grad: var(--el-color-primary) !important;
+  --dovailo-badge-grad: var(--el-color-primary) !important;
+
+  *:not(.crop-circle),
+  *::before,
+  *::after {
+    box-shadow: none !important;
+    -webkit-box-shadow: none !important;
+  }
+
+  .el-checkbox__inner,
+  .el-checkbox__input.is-focus .el-checkbox__inner,
+  .el-checkbox__input.is-checked .el-checkbox__inner {
+    outline: none !important;
+    box-shadow: none !important;
+  }
+
+  /* iOS spring circular selection animation for sender-avatar (zero square, zero gradient, zero glow) */
+  .sender-avatar {
+    border-radius: 50% !important;
+    background: transparent !important;
+    perspective: none !important;
+
+    .avatar-flipper {
+      transform: none !important;
+      transform-style: flat !important;
+      transition: transform 180ms var(--wise-ios-press) !important;
+    }
+
+    .avatar-front {
+      border-radius: 50% !important;
+      backface-visibility: visible !important;
+      transition: opacity 200ms var(--wise-ios-ease), transform 240ms var(--wise-ios-ease) !important;
+    }
+
+    .avatar-back {
+      border-radius: 50% !important;
+      backface-visibility: visible !important;
+      background: var(--el-color-primary) !important;
+      color: var(--accent-on-primary, #FFFFFF) !important;
+      opacity: 0 !important;
+      transform: scale(0.62) !important;
+      pointer-events: none;
+      transition: opacity 200ms var(--wise-ios-ease), transform 280ms var(--wise-ios-spring) !important;
+    }
+
+    &.is-checked {
+      background: transparent !important;
+
+      .avatar-flipper {
+        transform: none !important;
+      }
+
+      .avatar-front {
+        opacity: 0 !important;
+        transform: scale(0.72) !important;
+      }
+
+      .avatar-back {
+        opacity: 1 !important;
+        transform: scale(1) !important;
+      }
+    }
+  }
+
+  /* Clearly visible menu item hover highlight in dark mode + crisp dark tooltips */
+  &.dark {
+    .el-dropdown-menu__item:not(.is-disabled):hover,
+    .el-dropdown-menu__item:not(.is-disabled):focus,
+    .el-select-dropdown__item.is-hovering,
+    .el-select-dropdown__item.hover,
+    .el-select-dropdown__item:hover {
+      background: color-mix(in srgb, var(--wise-ink) 12%, transparent) !important;
+      color: var(--wise-ink) !important;
+    }
+
+    .el-popper.is-dark {
+      background: var(--wise-canvas-hover) !important;
+      color: var(--wise-ink) !important;
+      border: 1px solid var(--wise-border-ring) !important;
+      border-radius: 10px !important;
+
+      .el-popper__arrow::before {
+        background: var(--wise-canvas-hover) !important;
+        border-color: var(--wise-border-ring) !important;
+      }
+    }
+  }
+}

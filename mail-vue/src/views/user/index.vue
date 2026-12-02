@@ -1,7 +1,10 @@
 <template>
   <div class="user-box">
     <div class="header-actions">
-      <Icon class="icon" icon="ion:add-outline" width="23" height="23" @click="openAdd"/>
+      <span class="icon wise-action-btn" @click="openAdd">
+        <WiseIcon v-if="uiStore.uiTheme === 'wise'" name="plus" :size="18" />
+        <Icon v-else icon="ion:add-outline" width="23" height="23" />
+      </span>
       <div class="search">
         <el-input
             v-model="params.email"
@@ -17,13 +20,43 @@
         <el-option :key="1" :label="$t('banned')" :value="1"/>
         <el-option :key="-2" :label="$t('deleted')" :value="-2"/>
       </el-select>
-      <Icon class="icon" icon="iconoir:search" @click="search" width="20" height="20"/>
-      <Icon class="icon" @click="changeTimeSort" icon="material-symbols-light:timer-arrow-down-outline"
-            v-if="params.timeSort === 1" width="28" height="28"/>
-      <Icon class="icon" @click="changeTimeSort" icon="material-symbols-light:timer-arrow-up-outline" v-else width="28"
-            height="28"/>
-      <Icon class="icon mobile-hide-refresh" icon="ion:reload" width="18" height="18" @click="refresh"/>
-      <Icon class="icon" icon="uiw:delete" width="16" height="16" @click="delUser"/>
+      <span class="icon wise-action-btn" @click="search">
+        <WiseIcon v-if="uiStore.uiTheme === 'wise'" name="search" :size="17" />
+        <Icon v-else icon="iconoir:search" width="20" height="20" />
+      </span>
+      <span class="icon wise-action-btn" @click="changeTimeSort">
+        <WiseIcon v-if="uiStore.uiTheme === 'wise'" :name="params.timeSort === 1 ? 'sort-desc' : 'sort-asc'" :size="18" />
+        <Icon v-else-if="params.timeSort === 1" icon="material-symbols-light:timer-arrow-down-outline" width="28" height="28"/>
+        <Icon v-else icon="material-symbols-light:timer-arrow-up-outline" width="28" height="28"/>
+      </span>
+      <span class="icon wise-action-btn mobile-hide-refresh" @click="refresh">
+        <WiseIcon v-if="uiStore.uiTheme === 'wise'" name="refresh" :size="17" />
+        <Icon v-else icon="ion:reload" width="18" height="18" />
+      </span>
+      <span class="icon wise-action-btn" @click="delUser">
+        <WiseIcon v-if="uiStore.uiTheme === 'wise'" name="trash" :size="17" />
+        <Icon v-else icon="uiw:delete" width="16" height="16" />
+      </span>
+    </div>
+    <!-- Wise Portrait Mobile Controls (matching Wise App Recipients screen) -->
+    <div v-if="uiStore.uiTheme === 'wise'" class="wise-mobile-only wise-mobile-user-controls">
+      <div class="wise-filter-row">
+        <div class="wise-filter-pills">
+          <button type="button" class="wise-filter-pill" :class="{ active: params.status === -1 }" @click="params.status = -1; search()">{{ $t('all') }}</button>
+          <button type="button" class="wise-filter-pill" :class="{ active: params.status === 0 }" @click="params.status = 0; search()">{{ $t('active') }}</button>
+          <button type="button" class="wise-filter-pill" :class="{ active: params.status === 1 }" @click="params.status = 1; search()">{{ $t('banned') }}</button>
+          <button type="button" class="wise-filter-pill" :class="{ active: params.status === -2 }" @click="params.status = -2; search()">{{ $t('deleted') }}</button>
+        </div>
+        <button type="button" class="wise-add-pill" @click="openAdd">
+          <WiseIcon name="plus" :size="15" />
+          <span>{{ $t('add') }}</span>
+        </button>
+      </div>
+      <div class="wise-search-row">
+        <el-input v-model="params.email" class="wise-mobile-search-input" :placeholder="$t('searchByEmail')" @keyup.enter="search" clearable />
+        <button type="button" class="wise-circle-tool" @click="search" :aria-label="$t('search')"><WiseIcon name="search" :size="16" /></button>
+        <button type="button" class="wise-circle-tool" @click="changeTimeSort"><WiseIcon :name="params.timeSort === 1 ? 'sort-desc' : 'sort-asc'" :size="16" /></button>
+      </div>
     </div>
     <PullRefresh class="ptr-wrap" :on-refresh="pullRefresh">
     <el-scrollbar ref="scrollbarRef" class="scrollbar">
@@ -115,6 +148,39 @@
             </template>
           </el-table-column>
         </el-table>
+        <!-- Wise Portrait Mobile Open User List -->
+        <div v-if="uiStore.uiTheme === 'wise'" class="wise-mobile-only wise-mobile-list">
+          <div v-for="row in users" :key="row.userId" class="wise-mobile-row" @click="openDetails(row)">
+            <div class="wise-mobile-avatar">{{ (row.email || 'U').charAt(0).toUpperCase() }}</div>
+            <div class="wise-mobile-row-body">
+              <div class="wise-mobile-row-title">{{ row.email }}</div>
+              <div class="wise-mobile-row-meta">
+                <span>{{ toRoleName(row.type) || row.role?.name || 'Member' }}</span>
+                <span>·</span>
+                <span>{{ $t('tabReceived') }} {{ Number.isFinite(Number(row.receiveEmailCount)) ? row.receiveEmailCount : 0 }}</span>
+                <span v-if="row.isDel === 1" class="wise-mini-pill is-muted">{{ $t('deleted') }}</span>
+                <span v-else-if="row.status === 1" class="wise-mini-pill is-danger">{{ $t('banned') }}</span>
+              </div>
+            </div>
+            <div class="wise-mobile-row-action" @click.stop>
+              <el-dropdown v-if="!(row.type === 0 && userStore.user.type !== 0)" trigger="click" placement="bottom-end">
+                <button type="button" class="wise-circle-tool" :aria-label="$t('action')"><WiseIcon name="more" :size="17" /></button>
+                <template #dropdown>
+                  <el-dropdown-menu>
+                    <el-dropdown-item @click="openSetPwd(row)">{{ $t('chgPwd') }}</el-dropdown-item>
+                    <el-dropdown-item @click="openSetType(row)">{{ $t('perm') }}</el-dropdown-item>
+                    <template v-if="row.type !== 0">
+                      <el-dropdown-item v-if="row.isDel !== 1" @click="setStatus(row)">{{ setStatusName(row) }}</el-dropdown-item>
+                      <el-dropdown-item v-else @click="restore(row)">{{ $t('restore') }}</el-dropdown-item>
+                    </template>
+                    <el-dropdown-item @click="openAccountList(row.userId)">{{ $t('account') }}</el-dropdown-item>
+                    <el-dropdown-item @click="openDetails(row)">{{ $t('details') }}</el-dropdown-item>
+                  </el-dropdown-menu>
+                </template>
+              </el-dropdown>
+            </div>
+          </div>
+        </div>
         <div class="pagination" v-if="total > 10">
           <el-pagination
               :size="pageSize"
@@ -394,6 +460,8 @@ import {
 } from '@/request/user.js'
 import {roleSelectUse} from "@/request/role.js";
 import {Icon} from "@iconify/vue";
+import WiseIcon from "@/components/wise-icon/index.vue";
+import {useUiStore} from "@/store/ui.js";
 import loading from "@/components/loading/index.vue";
 import PullRefresh from "@/components/pull-refresh/index.vue";
 import {tzDayjs} from "@/utils/day.js";
@@ -406,6 +474,7 @@ import {useI18n} from 'vue-i18n';
 defineOptions({
   name: 'user'
 })
+const uiStore = useUiStore();
 
 const {t, locale} = useI18n();
 const roleStore = useRoleStore()

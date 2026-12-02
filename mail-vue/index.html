@@ -14,10 +14,15 @@
   <meta name="format-detection" content="telephone=no">
   <link rel="icon" href="/public/mail.png" type="image/png">
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
   <script>
     const uiStoreStr = localStorage.getItem('ui')
     let isDark = false
+    let uiTheme = 'classic'
+    const root = document.documentElement
     if (uiStoreStr) {
       const uiStore = JSON.parse(uiStoreStr)
       if (uiStore.themeMode === 'auto') {
@@ -29,7 +34,9 @@
       } else {
         isDark = Boolean(uiStore.dark)
       }
-      const root = document.documentElement
+      if (localStorage.getItem('token') && !location.pathname.startsWith('/login') && uiStore.uiTheme === 'wise') {
+        uiTheme = 'wise'
+      }
       root.setAttribute('class', isDark ? 'dark' : '');
       const accentMap = {
         blue: isDark ? '#3B82F6' : '#2563EB',
@@ -46,8 +53,12 @@
         root.style.setProperty('--el-color-primary', accentHex);
       }
     }
+    root.setAttribute('data-ui-theme', uiTheme);
     const metaTag = document.getElementById('theme-color-meta');
-    metaTag.setAttribute('content', isDark ? '#141414' : '#FFFFFF');
+    const metaColor = uiTheme === 'wise'
+      ? (isDark ? '#111310' : '#FFFFFF')
+      : (isDark ? '#141414' : '#FFFFFF');
+    metaTag.setAttribute('content', metaColor);
   </script>
 </head>
 <style>
@@ -56,6 +67,12 @@
   }
   html.dark {
     background: #141414;
+  }
+  html[data-ui-theme="wise"] {
+    background: #FFFFFF;
+  }
+  html[data-ui-theme="wise"].dark {
+    background: #111310;
   }
   #loading-first {
     position: fixed;

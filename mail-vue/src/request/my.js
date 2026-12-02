@@ -12,6 +12,10 @@ export function userDelete() {
     return http.delete('/my/delete')
 }
 
+export function setUiTheme(uiTheme) {
+    return http.put('/my/setUiTheme', {uiTheme}, {noMsg: true})
+}
+
 export function setAvatar(avatar) {
     return http.put('/my/setAvatar', {avatar})
 }

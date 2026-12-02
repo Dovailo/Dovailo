@@ -53,7 +53,7 @@ watch(() => props.defValue, (newValue) => {
   }
 });
 
-watch(() => [uiStore.dark, settingStore.lang], () => {
+watch(() => [uiStore.dark, uiStore.uiTheme, settingStore.lang], () => {
   destroyEditor();
   initEditor();
 });
@@ -96,10 +96,16 @@ function initEditor() {
     forced_root_block: 'div',
     skin: `${uiStore.dark ? 'oxide-dark' : 'oxide'}`,
     content_css: `/tinymce/css/index.css,${uiStore.dark ? 'dark' : 'default'}`,
-    content_style: `:root {
-         --scrollbar-track-color: ${uiStore.dark ? '#141414' : '#FFFFFF'};
+    content_style: (() => {
+      const isWise = uiStore.uiTheme === 'wise';
+      const cs = getComputedStyle(document.documentElement);
+      const wiseCanvas = cs.getPropertyValue('--wise-canvas').trim() || (uiStore.dark ? '#111112' : '#FFFFFF');
+      const wiseInk = cs.getPropertyValue('--wise-ink').trim() || (uiStore.dark ? '#F3F4F5' : '#0E0F0F');
+      return `:root {
+         --scrollbar-track-color: ${isWise ? wiseCanvas : (uiStore.dark ? '#141414' : '#FFFFFF')};
          --scrollbar-thumb-color: ${uiStore.dark ? '#636466' : '#A8ABB2'};
-    }`,
+      }${isWise ? ` body { background: ${wiseCanvas} !important; color: ${wiseInk} !important; font-family: Inter, -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif; margin: 14px 4px; }` : ''}`;
+    })(),
     plugins: 'link image advlist lists  emoticons fullscreen  table preview code',
     toolbar: 'bold emoticons forecolor backcolor italic fontsize | alignleft aligncenter alignright alignjustify | outdent indent |  bullist numlist | link image  | table code preview fullscreen',
     toolbar_mode: 'scrolling',

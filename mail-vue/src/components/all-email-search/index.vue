@@ -1,7 +1,8 @@
 <template>
   <div ref="searchRef" class="all-email-search">
     <div class="search-placeholder" @click="openSearch">
-      <Icon icon="bytesize:search" width="20" height="20"/>
+      <WiseIcon v-if="uiStore.uiTheme === 'wise'" name="search" :size="18" />
+      <Icon v-else icon="bytesize:search" width="20" height="20"/>
       <span class="search-placeholder-text" :class="{ 'has-search-text': savedSearchSummary }" :title="savedSearchSummary">
         {{ savedSearchSummary || t('searchMail') }}
       </span>
@@ -14,7 +15,8 @@
       @click="openSearch"
     >
       <el-icon :size="20">
-        <Icon icon="bytesize:search"/>
+        <WiseIcon v-if="uiStore.uiTheme === 'wise'" name="search" :size="19" />
+        <Icon v-else icon="bytesize:search"/>
       </el-icon>
     </el-button>
     <Transition name="search-panel-fade" @after-enter="focusInputOnDesktop">
@@ -88,6 +90,7 @@
 import {computed, onBeforeUnmount, onMounted, ref, watch} from 'vue'
 import {useRoute} from 'vue-router'
 import {Icon} from '@iconify/vue'
+import WiseIcon from '@/components/wise-icon/index.vue'
 import {useI18n} from 'vue-i18n'
 import {useAllEmailStore} from '@/store/all-email.js'
 import {useUiStore} from '@/store/ui.js'

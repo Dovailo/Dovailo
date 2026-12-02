@@ -20,6 +20,9 @@
                   <div class="avatar-hover-mask">
                     <Icon icon="fluent:camera-24-regular" width="18" height="18"/>
                   </div>
+                  <span v-if="uiStore.uiTheme === 'wise'" class="wise-avatar-cam-badge" aria-hidden="true">
+                    <WiseIcon name="camera" :size="14" />
+                  </span>
                 </div>
                 <div class="identity-text">
                   <div class="identity-name-row">
@@ -237,6 +240,10 @@
                   <el-option label="English" value="en" @pointerdown.prevent.stop="changeLang('en')"/>
                 </el-select>
               </div>
+            </div>
+            <div class="theme-block">
+              <div class="row-label" style="margin-bottom: 12px">{{$t('uiStyle')}}</div>
+              <UiThemeSelector/>
             </div>
             <div class="theme-block">
               <div class="row-label" style="margin-bottom: 12px">{{$t('themeStyle')}}</div>
@@ -532,6 +539,7 @@
 <script setup>
 import {computed, onMounted, reactive, ref, watch, defineOptions} from 'vue'
 import {Icon} from "@iconify/vue";
+import WiseIcon from "@/components/wise-icon/index.vue";
 import {resetPassword, userDelete, setAvatar, deleteAvatar, mcpTokenList, mcpTokenCreate, mcpTokenDelete, mcpAuditConfigGet, mcpAuditConfigSet, mcpAuditLogsList, mcpAuditLogsClear} from "@/request/my.js";
 import {cvtR2Url} from "@/utils/convert.js";
 import {useUserStore} from "@/store/user.js";
@@ -542,6 +550,7 @@ import {useI18n} from "vue-i18n";
 import {useSettingStore} from "@/store/setting.js";
 import {useUiStore} from "@/store/ui.js";
 import ThemeSelector from "@/components/theme-selector/index.vue";
+import UiThemeSelector from "@/components/ui-theme-selector/index.vue";
 import AvatarCropper from "@/components/avatar-cropper/index.vue";
 import {ACCENT_PRESETS, DEFAULT_ACCENT_COLOR, isCustomHexAccent} from "@/utils/theme-color.js";
 import QRCode from "qrcode";
