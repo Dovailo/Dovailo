@@ -94,7 +94,7 @@ function go(name) {
     flex-shrink: 0;
     background: var(--el-bg-color);
     border-bottom: 1px solid var(--light-border-color);
-    padding: 8px 0;
+    padding: 0;
     z-index: 30;
   }
 
@@ -104,7 +104,7 @@ function go(name) {
     gap: 8px;
     overflow-x: auto;
     overflow-y: hidden;
-    padding: 0 14px;
+    padding: 8px 14px;
     -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
 
@@ -128,8 +128,8 @@ function go(name) {
     cursor: pointer;
     color: var(--regular-text-color);
     background: var(--base-fill);
-    border: 1px solid transparent;
-    transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease, transform 120ms ease;
+    border: 0;
+    transition: background-color 180ms ease, color 180ms ease, transform 120ms ease;
     -webkit-tap-highlight-color: transparent;
 
     &:active {
@@ -140,13 +140,13 @@ function go(name) {
       color: #ffffff;
       font-weight: 600;
       background: var(--el-color-primary);
-      box-shadow: 0 4px 12px -3px rgba(var(--accent-rgb), 0.48);
+      box-shadow: none;
     }
   }
 
   .mobile-subnav.is-dark .subnav-pill:not(.active) {
     background: rgba(255, 255, 255, 0.06);
-    border-color: rgba(255, 255, 255, 0.07);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07);
     color: rgba(235, 238, 245, 0.78);
   }
 }
