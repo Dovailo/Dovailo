@@ -1,6 +1,6 @@
 <template>
   <div class="email-container">
-    <div class="header-actions">
+    <div class="header-actions" :class="{ 'is-selecting': checkedEmailCount > 0 }">
       <el-checkbox
           v-model="checkAll"
           :indeterminate="isIndeterminate"
@@ -9,7 +9,15 @@
       >
       </el-checkbox>
       <div class="header-left" :style="'padding-left:' + actionLeft">
-
+        <button
+            v-if="checkedEmailCount > 0"
+            type="button"
+            class="selection-pill"
+            @click="clearSelection"
+        >
+          <Icon icon="material-symbols-light:close-rounded" width="16" height="16"/>
+          <span>{{ checkedEmailCount }}</span>
+        </button>
         <Icon class="icon reload" icon="ion:reload" width="18" height="18" @click="refresh"/>
         <slot name="first"></slot>
         <el-tooltip v-if="props.type === 'trash' && getSelectedMailsIds().length > 0" effect="dark" :content="t('restore')">
@@ -53,6 +61,14 @@
                            v-model="item.checked"
                            :disabled="!item.checked && isSelectMax"
                            @click.stop></el-checkbox>
+              <SenderAvatar
+                  class="mobile-row-avatar"
+                  :name="item.avatarName"
+                  :email="item.avatarEmail"
+                  :checked="item.checked"
+                  :disabled="!item.checked && isSelectMax"
+                  @toggle="toggleRowChecked(item)"
+              />
               <div @click.stop="starChange(item)" class="pc-star" v-if="showStar">
                 <Icon v-if="item.isStar" icon="fluent-color:star-16" width="20" height="20"/>
                 <Icon v-else icon="solar:star-line-duotone" width="18" height="18"/>
@@ -250,6 +266,7 @@
 <script setup>
 import {Icon} from "@iconify/vue";
 import skeletonBlock from "@/components/email-scroll/skeleton/index.vue"
+import SenderAvatar from "@/components/sender-avatar/index.vue"
 import {computed, onActivated, reactive, ref, watch, nextTick, onMounted, onUnmounted } from "vue";
 import {useEmailStore} from "@/store/email.js";
 import {useUnreadStore} from "@/store/unread.js";
@@ -868,6 +885,35 @@ function toggleRowChecked(email) {
   email.checked = !email.checked
 }
 
+function clearSelection() {
+  emailList.forEach(item => {
+    item.checked = false
+  })
+  updateCheckStatus()
+}
+
+function resolveAvatarInfo(email) {
+  if (props.type === 'send' || email.type === 1) {
+    let first = null
+    if (email.recipient) {
+      try {
+        const list = typeof email.recipient === 'string' ? JSON.parse(email.recipient) : email.recipient
+        if (Array.isArray(list) && list.length > 0) {
+          first = list[0]
+        }
+      } catch {}
+    }
+    return {
+      name: first?.name || email.toName || email.name || '',
+      email: first?.address || email.toEmail || email.sendEmail || ''
+    }
+  }
+  return {
+    name: email.name || '',
+    email: email.sendEmail || ''
+  }
+}
+
 function jumpDetails(email) {
 
   if (dropdownShow.value) {
@@ -966,6 +1012,9 @@ function formatTrashRemain(deleteTime) {
 
 function handleList(list) {
   list.forEach(email => {
+    const avatarInfo = resolveAvatarInfo(email);
+    email.avatarName = avatarInfo.name;
+    email.avatarEmail = avatarInfo.email;
     email.formatCreateTime = fromNow(email.createTime);
     if (props.type === 'trash') {
       email.trashRemainText = formatTrashRemain(email.deleteTime);
@@ -1195,6 +1244,9 @@ function renderHighlight(value) {
     padding-left: 15px;
     padding-right: 20px;
     justify-content: center;
+    @media (max-width: 767px) {
+      display: none;
+    }
   }
 
   .all-email-checkbox {
@@ -1207,6 +1259,17 @@ function renderHighlight(value) {
       height: 100%;
       align-self: start;
       padding-bottom: 30px;
+    }
+    @media (max-width: 767px) {
+      display: none;
+    }
+  }
+
+  .mobile-row-avatar {
+    display: none;
+    @media (max-width: 767px) {
+      display: inline-flex;
+      margin: 0 12px 0 14px;
     }
   }
 
@@ -1522,7 +1585,30 @@ function renderHighlight(value) {
   }
 }
 
+.selection-pill {
+  display: none;
+}
+
 @media (max-width: 767px) {
+  .header-actions.is-selecting {
+    background: var(--el-color-primary-light-9);
+  }
+
+  .selection-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    height: 26px;
+    padding: 0 9px 0 6px;
+    border-radius: 999px;
+    background: var(--el-color-primary);
+    color: #ffffff;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
   .virtual :deep(> div) {
     padding-bottom: calc(88px + var(--safe-bottom));
   }

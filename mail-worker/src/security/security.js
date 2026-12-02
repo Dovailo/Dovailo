@@ -20,7 +20,8 @@ const exclude = [
 	'/test',
 	'/oauth',
 	'/passkey/login',
-	'/mcp'
+	'/mcp',
+	'/avatar'
 ];
 
 const requirePerms = [
