@@ -1477,13 +1477,13 @@ function renderHighlight(value) {
   .header-right {
     display: grid;
     grid-template-columns: auto auto;
-    align-items: start;
+    align-items: center;
     height: 100%;
-    color: var(--el-text-color-primary);;
+    color: var(--el-text-color-primary);
 
     .email-count {
       white-space: nowrap;
-      margin-top: 6px;
+      line-height: 1;
     }
   }
 
@@ -1497,7 +1497,6 @@ function renderHighlight(value) {
   }
 
   .more-icon {
-    margin-top: 8px;
     margin-left: 15px;
   }
 
@@ -1518,13 +1517,16 @@ function renderHighlight(value) {
     }
 
     .more-icon {
-      margin-top: 2px;
       margin-left: 8px;
     }
   }
 }
 
 @media (max-width: 767px) {
+  .virtual :deep(> div) {
+    padding-bottom: calc(88px + var(--safe-bottom));
+  }
+
   .email-row {
     &:active {
       background-color: var(--email-hover-background);

@@ -1718,11 +1718,13 @@ function submitPwd() {
   flex-wrap: wrap;
 }
 
-@media (max-width: 640px) {
-  .setting-scroll {
-    padding-bottom: calc(20px + var(--safe-bottom));
+@media (max-width: 767px) {
+  .box {
+    padding-bottom: calc(96px + var(--safe-bottom)) !important;
   }
+}
 
+@media (max-width: 640px) {
   .mcp-endpoint-box {
     flex-wrap: wrap;
     gap: 6px;

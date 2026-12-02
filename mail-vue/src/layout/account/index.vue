@@ -620,7 +620,7 @@ path[fill="#ffdda1"] {
     overflow: auto;
     @media (max-width: 767px) {
       height: calc(100% - 44px);
-      padding-bottom: calc(12px + var(--safe-bottom));
+      padding-bottom: calc(88px + var(--safe-bottom));
     }
 
     .empty {

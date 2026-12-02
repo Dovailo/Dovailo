@@ -2015,6 +2015,9 @@ function editSetting(settingForm, refreshStatus = true) {
     display: flex;
     flex-direction: column;
     justify-content: space-between;
+    @media (max-width: 767px) {
+      padding-bottom: calc(96px + var(--safe-bottom));
+    }
   }
 }
 
