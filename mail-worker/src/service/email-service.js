@@ -209,10 +209,9 @@ const emailService = {
 
 		let [list, totalRow, latestEmail] = await Promise.all([listQuery, totalQuery, latestEmailQuery]);
 
-		list = list.map(item => ({
-			...item,
-			isStar: item.starId != null ? 1 : 0
-		}));
+		for (const item of list) {
+			item.isStar = item.starId != null ? 1 : 0;
+		}
 
 		if (full) {
 			await this.emailAddAtt(c, list);
@@ -232,8 +231,8 @@ const emailService = {
 	},
 
 	toListText(item) {
-		const raw = emailUtils.formatText(item.text) || emailUtils.htmlToText(item.content);
-		return raw.replace(/\s+/g, ' ').trim().slice(0, EMAIL_LIST_TEXT_LEN);
+		return emailUtils.formatListText(item.text, EMAIL_LIST_TEXT_LEN)
+			|| emailUtils.htmlToListText(item.content, EMAIL_LIST_TEXT_LEN);
 	},
 
 	applyListText(list) {
@@ -465,10 +464,9 @@ const emailService = {
 
 		let [list, totalRow] = await Promise.all([listQuery, totalQuery]);
 
-		list = list.map(item => ({
-			...item,
-			isStar: item.starId != null ? 1 : 0
-		}));
+		for (const item of list) {
+			item.isStar = item.starId != null ? 1 : 0;
+		}
 
 		if (full) {
 			await this.emailAddAtt(c, list);
@@ -1552,11 +1550,19 @@ const emailService = {
 		if (emailIds.length > 0) {
 
 			const attList = await attService.selectByEmailIds(c, emailIds);
+			const attMap = new Map();
+			for (const attRow of attList) {
+				let bucket = attMap.get(attRow.emailId);
+				if (!bucket) {
+					bucket = [];
+					attMap.set(attRow.emailId, bucket);
+				}
+				bucket.push(attRow);
+			}
 
-			list.forEach(emailRow => {
-				const atts = attList.filter(attRow => attRow.emailId === emailRow.emailId);
-				emailRow.attList = atts;
-			});
+			for (const emailRow of list) {
+				emailRow.attList = attMap.get(emailRow.emailId) || [];
+			}
 		}
 	},
 

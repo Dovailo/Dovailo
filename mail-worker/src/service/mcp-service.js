@@ -18,6 +18,7 @@ import settingService from './setting-service';
 import analysisService from './analysis-service';
 import permService from './perm-service';
 import emailUtils from '../utils/email-utils';
+import { sqlBriefContent, sqlBriefText } from '../lib/email-list-columns';
 import { toUtc } from '../utils/date-uitil';
 import { emailConst, isDel, userConst } from '../const/entity-const';
 import BizError from '../error/biz-error';
@@ -78,7 +79,7 @@ function escapeLikePattern(str) {
 }
 
 function formatEmailSummaryRow(r, extra = {}) {
-	const plain = (r.text || emailUtils.htmlToText(r.content || '') || '').trim();
+	const snippet = emailUtils.formatListText(r.text, 220) || emailUtils.htmlToListText(r.content, 220);
 	return {
 		emailId: r.emailId,
 		from: r.sendEmail ?? r.from ?? '',
@@ -90,7 +91,7 @@ function formatEmailSummaryRow(r, extra = {}) {
 		status: r.status,
 		unread: r.unread === emailConst.unread.UNREAD,
 		createTime: r.createTime,
-		snippet: plain.slice(0, 220),
+		snippet,
 		...extra
 	};
 }
@@ -1192,8 +1193,8 @@ const mcpService = {
 							type: email.type,
 							status: email.status,
 							unread: email.unread,
-							text: email.text,
-							content: email.content,
+							text: sqlBriefText(email.text).as('text'),
+							content: sqlBriefContent(email.text, email.content).as('content'),
 							createTime: email.createTime
 						})
 						.from(star)
@@ -1214,8 +1215,8 @@ const mcpService = {
 							type: email.type,
 							status: email.status,
 							unread: email.unread,
-							text: email.text,
-							content: email.content,
+							text: sqlBriefText(email.text).as('text'),
+							content: sqlBriefContent(email.text, email.content).as('content'),
 							createTime: email.createTime,
 							deleteTime: email.deleteTime
 						})
@@ -1386,8 +1387,8 @@ const mcpService = {
 							status: email.status,
 							unread: email.unread,
 							isDel: email.isDel,
-							text: email.text,
-							content: email.content,
+							text: sqlBriefText(email.text).as('text'),
+							content: sqlBriefContent(email.text, email.content).as('content'),
 							createTime: email.createTime
 						})
 						.from(email)
