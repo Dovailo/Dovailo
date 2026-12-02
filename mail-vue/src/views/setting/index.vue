@@ -49,94 +49,103 @@
                 <input ref="avatarInputRef" type="file" accept="image/*" class="avatar-file-input" @change="onAvatarChange"/>
               </div>
             </div>
-
-            <div class="setting-row">
-              <div class="row-meta">
-                <div class="row-label">{{$t('password')}}</div>
-              </div>
-              <div class="row-action">
-                <el-button size="default" @click="pwdShow = true">{{$t('changePwdBtn')}}</el-button>
-              </div>
-            </div>
           </div>
         </section>
 
-        <!-- 卡片 2：通行密钥 -->
-        <section class="setting-card">
-          <div class="card-header">
-            <div class="card-heading">
-              <Icon class="card-icon" icon="fluent:key-24-regular" width="18" height="18"/>
-              <span class="title">{{$t('passkeyTitle')}}</span>
-            </div>
-            <el-button size="small" type="primary" :disabled="!passkeySupported" :loading="passkeyLoading" @click="addPasskey">
-              {{$t('passkeyAdd')}}
-            </el-button>
-          </div>
-          <div class="card-body">
-            <div class="section-desc">{{ passkeySupported ? $t('passkeyDesc') : $t('passkeyUnsupported') }}</div>
-            <div class="passkey-list" v-if="passkeys.length">
-              <div class="passkey-item" v-for="item in passkeys" :key="item.passkeyId">
-                <div class="passkey-badge">
-                  <Icon icon="fluent:fingerprint-20-regular" width="18" height="18"/>
-                </div>
-                <div class="passkey-info">
-                  <div class="passkey-name">{{ item.name || 'Passkey' }}</div>
-                  <div class="passkey-meta">
-                    {{ item.lastUsedTime ? `${$t('passkeyLastUsed')}: ${item.lastUsedTime}` : `${$t('passkeyCreatedAt')}: ${item.createTime}` }}
-                  </div>
-                </div>
-                <el-button size="small" text type="danger" :loading="passkeyDeletingId === item.passkeyId" @click="removePasskey(item)">
-                  {{$t('delete')}}
-                </el-button>
-              </div>
-            </div>
-            <div class="passkey-empty-box" v-else-if="passkeySupported">
-              <Icon icon="fluent:key-20-regular" width="18" height="18"/>
-              <span>{{$t('passkeyEmpty')}}</span>
-            </div>
-          </div>
-        </section>
-
-        <!-- 卡片 2.2：两步验证 (2FA) -->
+        <!-- 卡片 2：安全设置（密码 + 通行密钥 + 两步验证） -->
         <section class="setting-card">
           <div class="card-header">
             <div class="card-heading">
               <Icon class="card-icon" icon="fluent:shield-lock-24-regular" width="18" height="18"/>
-              <span class="title">{{$t('twoFaTitle')}}</span>
-              <el-tag size="small" :type="totpEnabled ? 'success' : 'info'" effect="light">
-                {{ totpEnabled ? $t('twoFaEnabled') : $t('twoFaDisabled') }}
-              </el-tag>
+              <span class="title">{{$t('securitySettings')}}</span>
             </div>
-            <el-button
-              v-if="!totpEnabled"
-              size="small"
-              type="primary"
-              :loading="totpLoading"
-              @click="openTotpSetup"
-            >
-              {{$t('twoFaEnableBtn')}}
-            </el-button>
-            <el-button
-              v-else
-              size="small"
-              type="danger"
-              plain
-              :loading="totpLoading"
-              @click="openTotpDisable"
-            >
-              {{$t('twoFaDisableBtn')}}
-            </el-button>
           </div>
           <div class="card-body">
-            <div class="section-desc">{{$t('twoFaDesc')}}</div>
-            <div class="totp-enabled-box" v-if="totpEnabled">
-              <div class="passkey-badge totp-badge">
-                <Icon icon="fluent:shield-checkmark-20-regular" width="18" height="18"/>
+            <!-- 登录密码 -->
+            <div class="security-section security-password-section">
+              <div class="security-section-header no-bottom-gap">
+                <div class="security-section-title">
+                  <Icon class="security-sub-icon" icon="fluent:password-20-regular" width="16" height="16"/>
+                  <span class="row-label">{{$t('password')}}</span>
+                </div>
+                <el-button size="small" @click="pwdShow = true">{{$t('changePwdBtn')}}</el-button>
               </div>
-              <div class="passkey-info">
-                <div class="passkey-name">{{$t('twoFaTitle')}}</div>
-                <div class="passkey-meta" v-if="totpEnableTime">
-                  {{$t('twoFaEnabledAt')}}: {{ totpEnableTime }}
+            </div>
+
+            <!-- 通行密钥 -->
+            <div class="security-section">
+              <div class="security-section-header">
+                <div class="security-section-title">
+                  <Icon class="security-sub-icon" icon="fluent:key-20-regular" width="16" height="16"/>
+                  <span class="row-label">{{$t('passkeyTitle')}}</span>
+                </div>
+                <el-button size="small" type="primary" :disabled="!passkeySupported" :loading="passkeyLoading" @click="addPasskey">
+                  {{$t('passkeyAdd')}}
+                </el-button>
+              </div>
+              <div class="security-section-desc">{{ passkeySupported ? $t('passkeyDesc') : $t('passkeyUnsupported') }}</div>
+              <div class="passkey-list" v-if="passkeys.length">
+                <div class="passkey-item" v-for="item in passkeys" :key="item.passkeyId">
+                  <div class="passkey-badge">
+                    <Icon icon="fluent:fingerprint-20-regular" width="18" height="18"/>
+                  </div>
+                  <div class="passkey-info">
+                    <div class="passkey-name">{{ item.name || 'Passkey' }}</div>
+                    <div class="passkey-meta">
+                      {{ item.lastUsedTime ? `${$t('passkeyLastUsed')}: ${item.lastUsedTime}` : `${$t('passkeyCreatedAt')}: ${item.createTime}` }}
+                    </div>
+                  </div>
+                  <el-button size="small" text type="danger" :loading="passkeyDeletingId === item.passkeyId" @click="removePasskey(item)">
+                    {{$t('delete')}}
+                  </el-button>
+                </div>
+              </div>
+              <div class="passkey-empty-box" v-else-if="passkeySupported">
+                <Icon icon="fluent:key-20-regular" width="18" height="18"/>
+                <span>{{$t('passkeyEmpty')}}</span>
+              </div>
+            </div>
+
+            <!-- 两步验证 (2FA) -->
+            <div class="security-section">
+              <div class="security-section-header">
+                <div class="security-section-title">
+                  <Icon class="security-sub-icon" icon="fluent:shield-checkmark-20-regular" width="16" height="16"/>
+                  <span class="row-label">{{$t('twoFaTitle')}}</span>
+                  <el-tag size="small" :type="totpEnabled ? 'success' : 'info'" effect="light">
+                    {{ totpEnabled ? $t('twoFaEnabled') : $t('twoFaDisabled') }}
+                  </el-tag>
+                </div>
+                <el-button
+                  v-if="!totpEnabled"
+                  size="small"
+                  type="primary"
+                  :loading="totpLoading"
+                  @click="openTotpSetup"
+                >
+                  {{$t('twoFaEnableBtn')}}
+                </el-button>
+                <el-button
+                  v-else
+                  size="small"
+                  type="danger"
+                  plain
+                  :loading="totpLoading"
+                  @click="openTotpDisable"
+                >
+                  {{$t('twoFaDisableBtn')}}
+                </el-button>
+              </div>
+              <div class="security-section-desc" :class="{ 'no-bottom-gap': !totpEnabled }">{{$t('twoFaDesc')}}</div>
+              <div class="totp-enabled-box" v-if="totpEnabled">
+                <div class="passkey-badge totp-badge">
+                  <Icon icon="fluent:shield-checkmark-20-regular" width="18" height="18"/>
+                </div>
+                <div class="passkey-info">
+                  <div class="passkey-name">{{$t('twoFaTitle')}}</div>
+                  <div class="passkey-meta" v-if="totpEnableTime">
+                    {{$t('twoFaEnabledAt')}}: {{ totpEnableTime }}
+                  </div>
                 </div>
               </div>
             </div>
@@ -1304,12 +1313,11 @@ function submitPwd() {
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 16px 0 18px;
-  border-bottom: 1px solid var(--light-border-color);
+  padding: 12px 0 4px;
 
   @media (max-width: 600px) {
-    flex-direction: column;
-    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 0 2px;
   }
 }
 
@@ -1319,6 +1327,10 @@ function submitPwd() {
   gap: 16px;
   min-width: 0;
   flex: 1;
+
+  @media (max-width: 600px) {
+    gap: 12px;
+  }
 }
 
 .setting-avatar {
@@ -1338,6 +1350,12 @@ function submitPwd() {
   background: rgba(var(--accent-rgb), 0.14);
   border: 2px solid rgba(var(--accent-rgb), 0.28);
   transition: transform 0.2s ease, box-shadow 0.2s ease;
+
+  @media (max-width: 600px) {
+    width: 48px;
+    height: 48px;
+    font-size: 18px;
+  }
 
   &:hover {
     transform: scale(1.03);
@@ -1391,10 +1409,19 @@ function submitPwd() {
   text-overflow: ellipsis;
   white-space: nowrap;
   max-width: 260px;
+
+  @media (max-width: 600px) {
+    font-size: 15px;
+    max-width: 100%;
+  }
 }
 
 .name-input {
   width: 170px;
+
+  @media (max-width: 600px) {
+    width: 125px;
+  }
 }
 
 .inline-edit-btn {
@@ -1406,12 +1433,12 @@ function submitPwd() {
   font-size: 12px;
   font-weight: 500;
   color: var(--el-color-primary);
-  background: rgba(37, 99, 235, 0.08);
+  background: rgba(var(--accent-rgb), 0.1);
   cursor: pointer;
   transition: background-color 0.15s ease;
 
   &:hover {
-    background: rgba(37, 99, 235, 0.15);
+    background: rgba(var(--accent-rgb), 0.18);
   }
 }
 
@@ -1428,6 +1455,16 @@ function submitPwd() {
   align-items: center;
   gap: 6px;
   flex-shrink: 0;
+
+  @media (max-width: 600px) {
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+
+    .el-button + .el-button {
+      margin-left: 0;
+    }
+  }
 }
 
 .avatar-file-input {
@@ -1484,7 +1521,53 @@ function submitPwd() {
   border-bottom: 1px solid var(--light-border-color);
 }
 
-/* 通行密钥 */
+/* 安全设置（通行密钥 + 两步验证） */
+.security-section {
+  padding: 15px 0;
+  border-bottom: 1px solid var(--light-border-color);
+
+  &:last-child {
+    border-bottom: none;
+    padding-bottom: 2px;
+  }
+}
+
+.security-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+
+  &.no-bottom-gap {
+    margin-bottom: 0;
+  }
+}
+
+.security-section-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+.security-sub-icon {
+  color: var(--el-color-primary);
+  flex-shrink: 0;
+}
+
+.security-section-desc {
+  margin-bottom: 12px;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--secondary-text-color);
+
+  &.no-bottom-gap {
+    margin-bottom: 0;
+  }
+}
+
 .section-desc {
   padding-top: 12px;
   margin-bottom: 14px;
@@ -1517,7 +1600,7 @@ function submitPwd() {
   align-items: center;
   justify-content: center;
   color: var(--el-color-primary);
-  background: rgba(37, 99, 235, 0.1);
+  background: rgba(var(--accent-rgb), 0.12);
   flex-shrink: 0;
 }
 
@@ -1543,7 +1626,7 @@ function submitPwd() {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 18px 16px;
+  padding: 14px 16px;
   border-radius: 12px;
   border: 1px dashed var(--light-border-color);
   background: var(--extra-light-fill);

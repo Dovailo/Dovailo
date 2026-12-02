@@ -11,10 +11,11 @@
         </el-input>
       </div>
       <Icon class="icon" icon="iconoir:search" @click="search" width="20" height="20"/>
-      <Icon class="icon" icon="ion:reload" width="18" height="18" @click="refresh"/>
+      <Icon class="icon mobile-hide-refresh" icon="ion:reload" width="18" height="18" @click="refresh"/>
       <Icon class="icon" icon="fluent:broom-sparkle-16-regular" width="22" height="22" @click="clearNotUse"/>
     </div>
 
+    <PullRefresh class="ptr-wrap" :on-refresh="pullRefresh">
     <el-scrollbar class="scrollbar">
       <div  class="loading" :class="regKeyLoading ? 'loading-show' : 'loading-hide'" :style="regKeyFirst ? 'background: transparent' : ''">
         <loading/>
@@ -60,6 +61,7 @@
         <el-empty v-if="!regKeyFirst" :image-size="isMobile ? 120 : null" :description="$t('noCodeFound')"/>
       </div>
     </el-scrollbar>
+    </PullRefresh>
     <el-dialog v-model="showAdd" :title="$t('addRegKey')">
       <div class="container">
         <el-input v-model="addForm.code" :placeholder="$t('regKey')" @keyup.enter="submit">
@@ -107,6 +109,7 @@ import {getTextWidth} from "@/utils/text.js";
 import dayjs from "dayjs";
 import {tzDayjs} from "@/utils/day.js";
 import {useI18n} from "vue-i18n";
+import PullRefresh from "@/components/pull-refresh/index.vue";
 
 defineOptions({
   name: 'reg-key'
@@ -244,6 +247,11 @@ function refresh() {
   getList(true)
 }
 
+function pullRefresh() {
+  params.code = null
+  return getList(false)
+}
+
 function search() {
   getList(true)
 }
@@ -252,13 +260,15 @@ function getList(showLoading = false) {
   if (showLoading) {
     regKeyLoading.value = true
   }
-  regKeyList(params).then(list => {
+  return regKeyList(params).then(list => {
     regKeyData.length = 0
     regKeyData.push(...list)
     regKeyLoading.value = false
     setTimeout(() => {
       regKeyFirst.value = false
     },200)
+  }).finally(() => {
+    regKeyLoading.value = false
   })
 }
 
@@ -397,15 +407,20 @@ function openAdd() {
 .reg-key {
   height: 100%;
   overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.ptr-wrap {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
 }
 
 .scrollbar {
-  height: calc(100% - 48px);
+  height: 100%;
   position: relative;
   background: var(--settings-page-background);
-  @media (max-width: 372px) {
-    height: calc(100% - 85px);
-  }
 
   .code-box {
     padding: 15px 15px 25px 15px;
@@ -538,6 +553,7 @@ function openAdd() {
 }
 
 .header-actions {
+  flex-shrink: 0;
   padding: 9px 15px;
   display: flex;
   gap: 18px;

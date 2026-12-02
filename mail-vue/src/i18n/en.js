@@ -34,7 +34,7 @@ const en = {
     mailboxSettingTip: 'More options',
     noMailboxActionTip: 'No available actions',
     save: 'Save',
-    profile: 'Account and password',
+    profile: 'Profile',
     avatar: 'Avatar',
     changeAvatar: 'Change',
     removeAvatar: 'Remove',
@@ -588,6 +588,11 @@ const en = {
     accentEmerald: 'Emerald',
     accentTeal: 'Teal',
     accentCustom: 'Custom',
+    pullToRefresh: 'Pull to refresh',
+    releaseToRefresh: 'Release to refresh',
+    refreshing: 'Refreshing...',
+    refreshed: 'Updated',
+    securitySettings: 'Security',
 }
 
 export default en

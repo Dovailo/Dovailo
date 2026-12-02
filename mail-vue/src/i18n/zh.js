@@ -34,7 +34,7 @@ const zh = {
     mailboxSettingTip: '更多操作',
     noMailboxActionTip: '暂无可用操作',
     save: '保存',
-    profile: '账户与密码',
+    profile: '个人资料',
     avatar: '头像',
     changeAvatar: '更换头像',
     removeAvatar: '移除',
@@ -588,5 +588,10 @@ const zh = {
     accentEmerald: '翡翠绿',
     accentTeal: '松石青',
     accentCustom: '自定义',
+    pullToRefresh: '下拉刷新',
+    releaseToRefresh: '松开刷新',
+    refreshing: '正在刷新...',
+    refreshed: '已刷新',
+    securitySettings: '安全设置',
 }
 export default zh

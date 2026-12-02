@@ -380,3 +380,10 @@ html[data-theme-to="light"]::view-transition-old(root) {
         max-width: calc(100vw - 16px) !important;
     }
 }
+
+/* Hide toolbar refresh buttons on mobile & touch WebApp (replaced by pull-to-refresh) */
+@media (max-width: 767px), (display-mode: standalone) and (pointer: coarse) {
+    .mobile-hide-refresh {
+        display: none !important;
+    }
+}

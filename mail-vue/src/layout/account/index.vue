@@ -2,8 +2,9 @@
   <div class="account-box">
     <div class="head-opt">
       <Icon v-perm="'account:add'" class="icon add" icon="ion:add-outline" width="23" height="23" @click="add"/>
-      <Icon class="icon refresh" icon="ion:reload" width="18" height="18" @click="refresh"/>
+      <Icon class="icon refresh mobile-hide-refresh" icon="ion:reload" width="18" height="18" @click="refresh"/>
     </div>
+    <PullRefresh class="account-ptr" :on-refresh="pullRefresh">
     <el-scrollbar class="scrollbar" ref="scrollbarRef">
       <div v-infinite-scroll="getAccountList" :infinite-scroll-distance="600" :infinite-scroll-immediate="false">
         <el-card class="item" :class="itemBg(item.accountId)" v-for="(item, index) in accounts" :key="item.accountId"
@@ -96,6 +97,7 @@
       </div>
 
     </el-scrollbar>
+    </PullRefresh>
     <el-dialog v-model="showAdd" :title="$t('addAccount')">
       <div class="container">
         <el-input v-model="addForm.email" ref="addRef" type="text" :placeholder="$t('emailAccount')" autocomplete="off" @keyup.enter="submit">
@@ -170,6 +172,7 @@ import {hasPerm} from "@/perm/perm.js"
 import {useI18n} from "vue-i18n";
 import {AccountAllReceiveEnum} from "@/enums/account-enum.js";
 import {reloadTurnstileScript} from "@/utils/turnstile-script.js";
+import PullRefresh from "@/components/pull-refresh/index.vue";
 
 const {t} = useI18n();
 const userStore = useUserStore();
@@ -391,6 +394,23 @@ function refresh() {
   unreadStore.refresh()?.catch(err => console.error(err))
 }
 
+async function pullRefresh() {
+  if (loading.value || followLoading.value) {
+    return
+  }
+  const list = await accountList(0, queryParams.size, null)
+  queryParams.accountId = 0
+  queryParams.lastSort = null
+  noLoading.value = list.length < queryParams.size
+  accounts.splice(0, accounts.length, ...list)
+  if (accounts.length > 0 && !accounts.some(a => a.accountId === accountStore.currentAccountId)) {
+    accountStore.currentAccount = accounts[0]
+  }
+  first = false
+  scrollbarRef.value?.setScrollTop?.(0)
+  await unreadStore.refresh()?.catch(err => console.error(err))
+}
+
 function changeAccount(account) {
   accountStore.currentAccountId = account.accountId
   accountStore.currentAccount = account
@@ -580,8 +600,11 @@ path[fill="#ffdda1"] {
   background-color: var(--extra-light-fill);
   height: 100%;
   overflow: hidden;
+  display: flex;
+  flex-direction: column;
 
   .head-opt {
+    flex-shrink: 0;
     display: flex;
     align-items: center;
     gap: 6px;
@@ -589,6 +612,12 @@ path[fill="#ffdda1"] {
     box-shadow: var(--header-actions-border);
     padding: 0 12px;
     background: var(--el-bg-color);
+
+    @media (max-width: 767px), (display-mode: standalone) and (pointer: coarse) {
+      &:not(:has(.add)) {
+        display: none;
+      }
+    }
 
     .icon {
       cursor: pointer;
@@ -612,14 +641,17 @@ path[fill="#ffdda1"] {
     }
   }
 
-  .scrollbar {
-    width: 100%;
+  .account-ptr {
     flex: 1;
     min-height: 0;
-    height: calc(100% - 40px);
+    width: 100%;
+  }
+
+  .scrollbar {
+    width: 100%;
+    height: 100%;
     overflow: auto;
     @media (max-width: 767px) {
-      height: calc(100% - 44px);
       padding-bottom: calc(88px + var(--safe-bottom));
     }
 

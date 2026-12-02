@@ -18,7 +18,7 @@
           <Icon icon="material-symbols-light:close-rounded" width="16" height="16"/>
           <span>{{ checkedEmailCount }}</span>
         </button>
-        <Icon class="icon reload" icon="ion:reload" width="18" height="18" @click="refresh"/>
+        <Icon class="icon reload mobile-hide-refresh" icon="ion:reload" width="18" height="18" @click="refresh"/>
         <slot name="first"></slot>
         <el-tooltip v-if="props.type === 'trash' && getSelectedMailsIds().length > 0" effect="dark" :content="t('restore')">
           <Icon class="icon" icon="fluent:arrow-undo-20-regular" width="19" height="19" @click="handleRestore"/>
@@ -40,6 +40,7 @@
 
     <slot name="banner"></slot>
     <div ref="scroll" class="scroll">
+      <PullRefresh :on-refresh="pullRefresh" :get-scroll-top="() => scrollTop">
       <UseVirtualList ref="scrollbarRef"
                         @scroll="onScroll"
                         :list="list"
@@ -162,6 +163,7 @@
       <div class="empty" v-if="noLoading && emailList.length === 0 && !loading">
         <el-empty :image-size="isMobile ? 120 : null" :description="$t('noMessagesFound')"/>
       </div>
+      </PullRefresh>
     </div>
     <el-dropdown
         ref="dropdownRef"
@@ -267,6 +269,7 @@
 import {Icon} from "@iconify/vue";
 import skeletonBlock from "@/components/email-scroll/skeleton/index.vue"
 import SenderAvatar from "@/components/sender-avatar/index.vue"
+import PullRefresh from "@/components/pull-refresh/index.vue"
 import {computed, onActivated, reactive, ref, watch, nextTick, onMounted, onUnmounted } from "vue";
 import {useEmailStore} from "@/store/email.js";
 import {useUnreadStore} from "@/store/unread.js";
@@ -937,7 +940,8 @@ function jumpDetails(email) {
 }
 
 
-function getEmailList(refresh = false) {
+function getEmailList(refresh = false, options = {}) {
+  const silent = Boolean(options.silent);
 
   if (reqLock) return Promise.resolve(false);
 
@@ -953,14 +957,18 @@ function getEmailList(refresh = false) {
     }
 
   } else {
-    getSkeletonRows()
     emailId = 0
-    loading.value = true
     scrollTop = 0
+    if (!silent) {
+      getSkeletonRows()
+      loading.value = true
+    }
   }
 
   if (emailList.length === 0) {
-    loading.value = true
+    if (!silent) {
+      loading.value = true
+    }
   } else {
     followLoading.value = !refresh;
   }
@@ -969,7 +977,7 @@ function getEmailList(refresh = false) {
   return props.getEmailList(emailId, queryParam.size).then(async data => {
     let end = Date.now();
     let duration = end - start;
-    if (duration < 300 && !emailId) {
+    if (duration < 300 && !emailId && !silent) {
         await sleep(300 - duration)
     }
     firstLoad.value = false
@@ -979,16 +987,18 @@ function getEmailList(refresh = false) {
       checked: false
     }));
 
-
-    if (refresh) {
-      emailList.length = 0
-    }
-
     latestEmail.value = data.latestEmail
 
     handleList(list);
-    emailList.push(...list);
-    if (refresh) scrollbarRef.value?.setScrollTop(0);
+    if (refresh) {
+      emailList.splice(0, emailList.length, ...list)
+    } else {
+      emailList.push(...list);
+    }
+    if (refresh) {
+      scrollbarRef.value?.setScrollTop?.(0);
+      scrollbarRef.value?.scrollTo?.(0);
+    }
 
     noLoading.value = data.list.length < queryParam.size;
     followLoading.value = data.list.length >= queryParam.size;
@@ -1055,13 +1065,21 @@ watch(() => props.highlightText, () => {
 function refresh() {
   emit('refresh-before')
   if (props.skeleton) {
-    scrollbarRef.value.setScrollTop(0)
+    scrollbarRef.value?.setScrollTop?.(0)
   }
   checkAll.value = false;
   isIndeterminate.value = false;
   getEmailList(true).then(ok => {
     if (ok) emit('refresh-success')
   }).catch(() => {})
+}
+
+async function pullRefresh() {
+  emit('refresh-before')
+  checkAll.value = false;
+  isIndeterminate.value = false;
+  const ok = await getEmailList(true, { silent: true })
+  if (ok) emit('refresh-success')
 }
 
 function refreshList() {
@@ -1565,8 +1583,45 @@ function renderHighlight(value) {
 
   @media (max-width: 767px) {
     min-height: 44px;
-    padding: 4px 12px;
-    gap: 10px;
+    padding: 4px 14px;
+    gap: 8px;
+
+    :deep(> .el-checkbox) {
+      width: 40px;
+      height: 36px;
+      margin-right: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    :deep(> .el-checkbox .el-checkbox__input) {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    :deep(> .el-checkbox .el-checkbox__inner) {
+      width: 18px;
+      height: 18px;
+      border-radius: 5px;
+    }
+
+    :deep(> .el-checkbox .el-checkbox__inner::after) {
+      width: 4.5px;
+      height: 9px;
+      border-right-width: 2px;
+      border-bottom-width: 2px;
+    }
+
+    :deep(> .el-checkbox .el-checkbox__input.is-indeterminate .el-checkbox__inner::before) {
+      top: 7px;
+      height: 2px;
+    }
+
+    :deep(> .el-checkbox .el-checkbox__label) {
+      display: none;
+    }
 
     .header-left {
       column-gap: 16px;
