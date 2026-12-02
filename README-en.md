@@ -39,17 +39,29 @@
 
 ## Showcase
 
+### Desktop
+
 | ![](/doc/demo/en/demo.jpg) | ![](/doc/demo/en/demo1.jpg) |
 | :---: | :---: |
 | ![](/doc/demo/en/demo2.jpg) | ![](/doc/demo/en/demo3.jpg) |
 
+### Mobile & WebApp
+
+| <img src="doc/demo/webapp-inbox-dark.png" width="200" alt="WebApp Dark Inbox" /> | <img src="doc/demo/webapp-inbox-light.png" width="200" alt="WebApp Light Multi-Select" /> | <img src="doc/demo/webapp-security.png" width="200" alt="Profile & Security Settings" /> | <img src="doc/demo/webapp-theme.png" width="200" alt="Theme & Custom Accent Colors" /> |
+| :---: | :---: | :---: | :---: |
+| Dark Inbox · Circular Brand Avatars & Liquid Glass Dock | Light Mode · Avatar Flip Multi-Select & Pull-to-Refresh | Profile · Unified Security & MCP Settings | Appearance · 8 Accent Presets & Custom Picker |
+
 ## Features
 
-### 1. Modern Mail & Real-Time Experience
+### 1. Modern Mail, Mobile WebApp & Performance
 - **Multi-Domain & Multi-Mailbox**: Bind multiple domains, create aliases on the fly, and send via Cloudflare Email or Resend.
 - **Real-Time Delivery & Push**: Instant inbox updates and per-mailbox unread badges via Durable Objects WebSockets, plus PWA & iOS Home Screen Web Push notifications.
+- **Native-Grade Mobile & PWA WebApp**: Full iOS safe-area support, **iOS Liquid Glass floating capsule tabbar**, silent **pull-to-refresh** across all lists (replacing mobile toolbar refresh buttons), and touch-first ergonomics.
+- **Gmail-Style Circular Avatars & 3D Flip Multi-Select**: Edge-cached brand icons (preferring transparent/circular sources) paired with client-side pixel shape analysis for proportional circular framing, 12-palette initial fallback, and tap-to-flip multi-select.
+- **Show Original & `.eml` Export**: Inspect raw RFC 5322 headers/source with parsed **SPF / DKIM / DMARC** authentication badges, and download complete `.eml` files with R2 / S3 / KV attachments.
+- **High-Speed Zero-DOM List Engine**: Single-pass early-exit brief scanner with lean D1 column projections and `O(N+M)` attachment grouping dramatically reduces Worker CPU usage and speeds up inbox loads.
+- **Custom Accent Colors & Dark Mode**: Light / Dark / System themes with email body dark-mode compatibility, plus **8 curated accent color presets and a custom color picker** with zero-flash boot hydration.
 - **Recycle Bin & Attachments**: Soft-deleted emails move to Trash (restore, permanent delete, and 7-day auto-cleanup); attachments are stored on R2 / S3 with automatic KV fallback.
-- **Responsive & Dark Mode**: Seamless desktop/mobile UI with Light / Dark / System themes and dark-mode email body compatibility toggle.
 
 ### 2. Built-in AI Capabilities
 - **On-Demand Summary & Translation**: Summarize long emails and translate subject & body into multiple languages on demand without burning quota on every incoming message.
@@ -63,7 +75,7 @@
 - **Opt-In Audit Logs**: Disabled by default for zero DB overhead; when enabled, logs tool calls with tool/status filters and automatically purges records older than **7 days** via daily cron.
 
 ### 4. Security, Forwarding & Admin Console
-- **Modern Auth**: WebAuthn **Passkey** passwordless login, **TOTP 2FA**, OAuth (GitHub / Google / Linux.do), and Cloudflare Turnstile protection.
+- **Unified Security & Modern Auth**: Consolidated Security panel for password, WebAuthn **Passkey** passwordless login, and **TOTP 2FA**, plus OAuth (GitHub / Google / Linux.do) and Cloudflare Turnstile protection.
 - **Multi-Channel Forwarding**: Forward incoming emails to Telegram bots, external email addresses, or signed Webhooks with retry support.
 - **Admin & Open API**: RBAC roles & quotas, global mail search, invite codes, ECharts analytics dashboard, customizable Login UI, and REST Open API.
 
@@ -171,17 +183,17 @@ Dovailo
 │       ├── init/              # DB initialization & migrations
 │       ├── push/              # Web Push / iOS notifications
 │       ├── security/          # JWT & RBAC middleware
-│       ├── service/           # Core services (Mail, AI, MCP, Passkey, TOTP)
+│       ├── service/           # Core services (Mail, AI, MCP, Avatar Proxy, Passkey, TOTP)
 │       └── websocket/         # Durable Objects real-time hub
 └── mail-vue/                  # Vue 3 + Vite frontend
     ├── public/                # PWA icons & push service worker
     └── src/
-        ├── components/        # Reusable UI components
-        ├── layout/            # Navigation, composer & shell
-        ├── views/             # Inbox, detail, trash, settings & admin pages
+        ├── components/        # Pull-to-refresh, circular sender avatars, editor, ShadowHTML
+        ├── layout/            # Navigation, Liquid Glass mobile dock, composer & shell
+        ├── views/             # Inbox, detail (raw/EML), trash, settings & admin pages
         ├── request/           # API client modules
         ├── store/             # Pinia stores
-        └── utils/             # Language detection, dark-mode adapter, WebAuthn
+        └── utils/             # Accent colors, avatar shape analysis, lang detect, WebAuthn
 ```
 
 </details>

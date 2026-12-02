@@ -39,17 +39,29 @@
 
 ## 界面预览
 
+### 桌面端
+
 | ![](/doc/demo/demo.jpg) | ![](/doc/demo/demo1.jpg) |
 | :---: | :---: |
 | ![](/doc/demo/demo2.jpg) | ![](/doc/demo/demo3.jpg) |
 
+### 移动端 & WebApp
+
+| <img src="doc/demo/webapp-inbox-dark.png" width="200" alt="WebApp 深色收件箱" /> | <img src="doc/demo/webapp-inbox-light.png" width="200" alt="WebApp 浅色多选" /> | <img src="doc/demo/webapp-security.png" width="200" alt="个人资料与安全设置" /> | <img src="doc/demo/webapp-theme.png" width="200" alt="主题样式与自定义主题色" /> |
+| :---: | :---: | :---: | :---: |
+| 深色收件箱 · 圆形品牌头像与液态玻璃底栏 | 浅色模式 · 头像翻转多选与下拉刷新 | 个人资料 · 统一安全设置与 MCP | 主题样式 · 8 款预设与自定义主题色 |
+
 ## 核心功能
 
-### 1. 现代化邮件与实时体验
+### 1. 现代化邮件、移动 WebApp 与极致性能
 - **多域名与多子邮箱**：支持绑定多个域名、创建管理多个子邮箱，通过 Cloudflare Email / Resend 灵活收发与群发。
 - **实时收信与推送**：基于 Durable Objects WebSocket 实时推送新邮件与各子邮箱未读角标；支持 PWA 与 iOS 主屏幕 Web App 新邮件推送通知。
+- **原生级移动 WebApp 体验**：全面适配移动端与 iOS PWA 安全区，内置 **iOS 液态玻璃浮动胶囊底栏**、全列表**下拉刷新**（静默无缝更新，告别繁琐刷新按钮）与防误触手势优化。
+- **Gmail 风格发件人头像与多选**：通过 Worker 边缘缓存品牌图标（优先透明/圆形源）结合前端像素级自适应成圆与比例缩放，无图标域名平滑回退 12 色首字头像；点击头像 3D 翻转即可批量多选。
+- **原始邮件查验与 `.eml` 导出**：支持查看完整 RFC 5322 源码与原始邮件头，自动解析展示 **SPF / DKIM / DMARC** 认证徽章，并可一键下载含 R2 / S3 / KV 附件的标准 `.eml` 文件。
+- **高吞吐零 DOM 列表引擎**：采用单遍早停零 DOM 摘要扫描器配合 D1 精简列投影与线性附件聚合，大幅降低 Worker CPU 开销、显著提速列表加载。
+- **个性化外观与主题色**：支持浅色 / 深色 / 跟随系统与邮件正文暗色兼容，内置 **8 款精选主题色 + 自定义色盘**（首屏零闪烁预水合）。
 - **回收站与附件存储**：删除邮件先进入回收站（支持恢复、彻底删除与 7 天自动清理）；附件支持 R2 / 外部 S3 存储，未开通 R2 时自动降级至 KV。
-- **响应式与暗色模式**：桌面端与移动端自适应，支持浅色 / 深色 / 跟随系统主题及邮件正文暗色兼容切换。
 
 ### 2. AI 智能能力
 - **长邮件一键摘要 & 多语言翻译**：邮件详情页按需触发总结与翻译，不消耗日常收信配额。
@@ -63,7 +75,7 @@
 - **按需审计日志**：用户可自由开关 MCP 调用审计（默认关闭、零存储占用），开启后支持按工具与状态筛选，并由定时任务 **每 7 天自动清理**过期日志。
 
 ### 4. 安全认证、转发与运维后台
-- **现代身份认证**：支持 **Passkey（WebAuthn）** 免密登录、**TOTP 2FA** 双重验证、GitHub / Google / Linux.do OAuth 登录及 Cloudflare Turnstile 防护。
+- **统一安全中心与现代认证**：个人设置聚合密码、**Passkey（WebAuthn）** 免密登录与 **TOTP 2FA** 双重验证，同时支持 GitHub / Google / Linux.do OAuth 登录及 Cloudflare Turnstile 防护。
 - **多渠道转发**：支持自动转发至 Telegram 机器人、外部邮箱或自定义 Webhook（含签名与重试）。
 - **管理后台与开放 API**：内置 RBAC 细粒度权限与配额、全站邮件检索、邀请码、ECharts 统计面板、登录页 UI 深度自定义与 REST 开放接口。
 
@@ -171,17 +183,17 @@ Dovailo
 │       ├── init/              # 数据库初始化与增量迁移
 │       ├── push/              # Web Push / iOS 推送实现
 │       ├── security/          # JWT、RBAC 鉴权与上下文
-│       ├── service/           # 业务服务（邮件、AI、MCP、Passkey、TOTP 等）
+│       ├── service/           # 业务服务（邮件、AI、MCP、品牌头像代理、Passkey、TOTP 等）
 │       └── websocket/         # Durable Objects 实时连接中心
 └── mail-vue/                  # Vue 3 + Vite 前端应用
     ├── public/                # PWA 图标与 Service Worker
     └── src/
-        ├── components/        # 公共组件（编辑器、搜索、头像裁剪、ShadowHTML）
-        ├── layout/            # 侧边栏、写信弹窗、主布局
-        ├── views/             # 收件箱、详情、回收站、设置与管理后台
+        ├── components/        # 公共组件（下拉刷新、圆形发件人头像、编辑器、搜索、ShadowHTML）
+        ├── layout/            # 侧边栏、液态玻璃底栏、写信弹窗、主布局
+        ├── views/             # 收件箱、详情（含源码/EML）、回收站、设置与管理后台
         ├── request/           # API 请求封装
         ├── store/             # Pinia 状态管理
-        └── utils/             # 外语检测、暗色适配、WebAuthn 等工具
+        └── utils/             # 主题色、头像形状分析、外语检测、暗色适配、WebAuthn 等工具
 ```
 
 </details>
