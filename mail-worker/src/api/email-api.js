@@ -3,6 +3,7 @@ import emailService from '../service/email-service';
 import result from '../model/result';
 import userContext from '../security/user-context';
 import attService from '../service/att-service';
+import aiService from '../service/ai-service';
 
 app.get('/email/list', async (c) => {
 	const data = await emailService.list(c, c.req.query(), userContext.getUserId(c));
@@ -58,4 +59,14 @@ app.put('/email/read', async (c) => {
 	await emailService.read(c, await c.req.json(), userContext.getUserId(c));
 	return c.json(result.ok());
 })
+
+app.post('/email/ai/summarize', async (c) => {
+	const data = await aiService.summarizeEmail(c, await c.req.json(), userContext.getUserId(c));
+	return c.json(result.ok(data));
+});
+
+app.post('/email/ai/translate', async (c) => {
+	const data = await aiService.translateEmail(c, await c.req.json(), userContext.getUserId(c));
+	return c.json(result.ok(data));
+});
 

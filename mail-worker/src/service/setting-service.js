@@ -23,6 +23,38 @@ const settingService = {
 		}
 	},
 
+	async ensureAiConfigColumn(c) {
+		try {
+			await c.env.db.prepare(`ALTER TABLE setting ADD COLUMN ai_config TEXT NOT NULL DEFAULT '{}';`).run();
+		} catch (e) {
+			if (!String(e?.message || '').includes('duplicate column')) {
+				console.warn('ensureAiConfigColumn:', e?.message);
+			}
+		}
+	},
+
+	normalizeAiConfig(raw) {
+		let parsed = {};
+		if (typeof raw === 'string') {
+			try {
+				parsed = raw ? JSON.parse(raw) : {};
+			} catch {
+				parsed = {};
+			}
+		} else if (raw && typeof raw === 'object') {
+			parsed = raw;
+		}
+		const provider = ['auto', 'workers_ai', 'openai'].includes(parsed.provider) ? parsed.provider : 'auto';
+		return {
+			summaryEnabled: parsed.summaryEnabled !== false,
+			provider,
+			workersAiModel: String(parsed.workersAiModel || '').trim(),
+			apiBaseUrl: String(parsed.apiBaseUrl || '').trim(),
+			apiKey: String(parsed.apiKey || '').trim(),
+			apiModel: String(parsed.apiModel || '').trim()
+		};
+	},
+
 	async refresh(c) {
 		let settingRow;
 		try {
@@ -30,6 +62,7 @@ const settingService = {
 		} catch (e) {
 			if (String(e?.message || '').includes('no such column')) {
 				await this.ensureLoginUiColumn(c);
+				await this.ensureAiConfigColumn(c);
 				settingRow = await orm(c).select().from(setting).get();
 			} else {
 				throw e;
@@ -41,6 +74,7 @@ const settingService = {
 		} catch {
 			settingRow.loginUi = {};
 		}
+		settingRow.aiConfig = this.normalizeAiConfig(settingRow.aiConfig);
 		settingRow.r2Domain = '';
 		c.set('setting', settingRow);
 		await c.env.kv.put(KvConst.SETTING, JSON.stringify(settingRow));
@@ -88,6 +122,7 @@ const settingService = {
 
 		setting.emailPrefixFilter = setting.emailPrefixFilter.split(",").filter(Boolean);
 		setting.autoRefresh = Number(setting.autoRefresh) === 1 ? 1 : 2; // 1 关闭，2 开启
+		setting.aiConfig = this.normalizeAiConfig(setting.aiConfig);
 
 		c.set?.('setting', setting);
 		return setting;
@@ -95,10 +130,16 @@ const settingService = {
 
 	async get(c) {
 
-		const [settingRow, recordList] = await Promise.all([
+		const [settingRowRaw, recordList] = await Promise.all([
 			await this.query(c),
 			verifyRecordService.selectListByIP(c)
 		]);
+
+		const settingRow = {
+			...settingRowRaw,
+			resendTokens: { ...(settingRowRaw.resendTokens || {}) },
+			aiConfig: this.normalizeAiConfig(settingRowRaw.aiConfig)
+		};
 
 		settingRow.secretKey = settingRow.secretKey ? `${settingRow.secretKey.slice(0, 6)}******` : null;
 
@@ -111,6 +152,13 @@ const settingService = {
 		settingRow.tgBotToken = settingRow.tgBotToken ? `${settingRow.tgBotToken.slice(0, 20)}******` : null;
 		settingRow.hasR2 = !!c.env.r2
 		settingRow.hasCfEmail = !!c.env.email
+		settingRow.hasWorkersAi = !!c.env.ai
+		const hasThirdPartyApiKey = Boolean(settingRow.aiConfig.apiKey);
+		settingRow.aiConfig = {
+			...settingRow.aiConfig,
+			hasApiKey: hasThirdPartyApiKey,
+			apiKey: hasThirdPartyApiKey ? `${settingRow.aiConfig.apiKey.slice(0, 6)}******` : ''
+		};
 
 		let regVerifyOpen = false
 		let addVerifyOpen = false
@@ -163,11 +211,31 @@ const settingService = {
 				: JSON.stringify(params.loginUi || {});
 		}
 
+		if (params.aiConfig !== undefined) {
+			const existingAi = this.normalizeAiConfig(settingData.aiConfig);
+			const incoming = typeof params.aiConfig === 'string'
+				? this.normalizeAiConfig(params.aiConfig)
+				: (params.aiConfig || {});
+			const merged = {
+				...existingAi,
+				...incoming
+			};
+			if (incoming.clearApiKey) {
+				merged.apiKey = '';
+			} else if (!incoming.apiKey || String(incoming.apiKey).includes('******')) {
+				merged.apiKey = existingAi.apiKey;
+			}
+			delete merged.clearApiKey;
+			delete merged.hasApiKey;
+			params.aiConfig = JSON.stringify(this.normalizeAiConfig(merged));
+		}
+
 		try {
 			await orm(c).update(setting).set({ ...params }).returning().get();
 		} catch (e) {
 			if (String(e?.message || '').includes('no such column')) {
 				await this.ensureLoginUiColumn(c);
+				await this.ensureAiConfigColumn(c);
 				await orm(c).update(setting).set({ ...params }).returning().get();
 			} else {
 				throw e;
@@ -268,7 +336,11 @@ const settingService = {
 			googleSwitch: settingRow.googleSwitch,
 			minEmailPrefix: settingRow.minEmailPrefix,
 			projectLink: settingRow.projectLink,
-			loginUi: settingRow.loginUi || {}
+			loginUi: settingRow.loginUi || {},
+			aiAssistantEnabled: Boolean(
+				settingRow.aiConfig?.summaryEnabled !== false &&
+				(settingRow.hasWorkersAi || (settingRow.aiConfig?.apiBaseUrl && settingRow.aiConfig?.hasApiKey && settingRow.aiConfig?.apiModel))
+			)
 		};
 	},
 

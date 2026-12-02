@@ -45,3 +45,11 @@ export function emailSend(form,progress) {
         noMsg: true
     })
 }
+
+export function emailAiSummarize(emailId, lang) {
+    return http.post('/email/ai/summarize', {emailId, lang}, {timeout: 60 * 1000})
+}
+
+export function emailAiTranslate(emailId, targetLang) {
+    return http.post('/email/ai/translate', {emailId, targetLang}, {timeout: 60 * 1000})
+}

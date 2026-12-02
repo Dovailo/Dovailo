@@ -46,6 +46,68 @@
             <el-alert v-if="email.status === 3" :closable="false" :title="toMessage(email.message)" class="email-msg" type="error" show-icon />
             <el-alert v-if="email.status === 4" :closable="false" :title="$t('complained')" class="email-msg" type="warning" show-icon />
             <el-alert v-if="email.status === 5" :closable="false" :title="$t('delayed')" class="email-msg" type="warning" show-icon />
+            <div v-if="showAiToolbar" class="ai-toolbar">
+              <el-button size="small" :loading="aiSummaryLoading" @click="handleAiSummarize">
+                <Icon v-if="!aiSummaryLoading" icon="fluent:sparkle-20-regular" width="16" height="16" style="margin-right: 4px" />
+                {{ $t('aiSummarize') }}
+              </el-button>
+              <el-dropdown split-button size="small" :disabled="aiTranslateLoading" @click="handleAiTranslate(aiTargetLang)" @command="handleAiTranslate">
+                <span class="ai-btn-inner">
+                  <Icon v-if="!aiTranslateLoading" icon="fluent:translate-20-regular" width="16" height="16" style="margin-right: 4px" />
+                  {{ aiTranslateLoading ? $t('aiTranslating') : $t('aiTranslate') }}
+                </span>
+                <template #dropdown>
+                  <el-dropdown-menu>
+                    <el-dropdown-item v-for="lang in aiLangOptions" :key="lang.code" :command="lang.code">
+                      {{ lang.label }}
+                    </el-dropdown-item>
+                  </el-dropdown-menu>
+                </template>
+              </el-dropdown>
+            </div>
+            <div v-if="showForeignBanner" class="foreign-lang-banner">
+              <div class="foreign-lang-left">
+                <Icon icon="fluent:translate-20-filled" width="17" height="17" class="foreign-lang-icon" />
+                <span class="foreign-lang-text">
+                  {{ $t('aiForeignEmailHint', { lang: detectedLangLabel }) }}
+                </span>
+              </div>
+              <div class="foreign-lang-actions">
+                <el-button size="small" type="primary" :loading="aiTranslateLoading" @click="handleAiTranslate(foreignLangInfo.targetLang)">
+                  {{ $t('aiClickToTranslate') }}
+                </el-button>
+                <Icon class="foreign-lang-close" icon="material-symbols-light:close-rounded" width="18" height="18" @click="foreignBannerDismissed = true" />
+              </div>
+            </div>
+            <div v-if="aiSummaryResult" class="ai-result-card">
+              <div class="ai-result-header">
+                <div class="ai-result-title">
+                  <Icon icon="fluent:sparkle-20-filled" width="16" height="16" />
+                  <span>{{ $t('aiSummaryTitle') }}</span>
+                  <el-tag size="small" effect="plain" disable-transitions>{{ formatAiProvider(aiSummaryResult.provider) }}</el-tag>
+                </div>
+                <div class="ai-result-actions">
+                  <el-button size="small" text @click="copyAiText(aiSummaryResult.summary)">{{ $t('copy') }}</el-button>
+                  <el-button size="small" text @click="aiSummaryResult = null">{{ $t('close') }}</el-button>
+                </div>
+              </div>
+              <div class="ai-result-body">{{ aiSummaryResult.summary }}</div>
+            </div>
+            <div v-if="aiTranslateResult" class="ai-result-card">
+              <div class="ai-result-header">
+                <div class="ai-result-title">
+                  <Icon icon="fluent:translate-20-filled" width="16" height="16" />
+                  <span>{{ $t('aiTranslationTitle') }} ({{ getLangLabel(aiTranslateResult.targetLang) }})</span>
+                  <el-tag size="small" effect="plain" disable-transitions>{{ formatAiProvider(aiTranslateResult.provider) }}</el-tag>
+                </div>
+                <div class="ai-result-actions">
+                  <el-button size="small" text @click="copyAiText(`${aiTranslateResult.translatedSubject}\n\n${aiTranslateResult.translatedContent}`)">{{ $t('copy') }}</el-button>
+                  <el-button size="small" text @click="aiTranslateResult = null">{{ $t('close') }}</el-button>
+                </div>
+              </div>
+              <div v-if="aiTranslateResult.translatedSubject" class="ai-translated-subject">{{ aiTranslateResult.translatedSubject }}</div>
+              <div class="ai-result-body">{{ aiTranslateResult.translatedContent }}</div>
+            </div>
           </div>
           <el-scrollbar class="htm-scrollbar" :class="!email.attList?.length ? 'bottom-distance' : ''">
             <ShadowHtml class="shadow-html" :class="{ 'is-light-compat': emailLightCompat }" :html="formatImage(email.content)" :dark="emailDarkMode" v-if="email.content" />
@@ -91,7 +153,7 @@ import ShadowHtml from '@/components/shadow-html/index.vue'
 import {computed, reactive, ref, watch, onMounted, onUnmounted, nextTick} from "vue";
 import {useRouter} from 'vue-router'
 import {ElMessage, ElMessageBox} from 'element-plus'
-import {emailDelete, emailPermanentDelete, emailRead, emailRestore} from "@/request/email.js";
+import {emailDelete, emailPermanentDelete, emailRead, emailRestore, emailAiSummarize, emailAiTranslate} from "@/request/email.js";
 import {Icon} from "@iconify/vue";
 import {useEmailStore} from "@/store/email.js";
 import {useUnreadStore} from "@/store/unread.js";
@@ -106,7 +168,8 @@ import {allEmailDelete} from "@/request/all-email.js";
 import {useUiStore} from "@/store/ui.js";
 import {useI18n} from "vue-i18n";
 import {EmailUnreadEnum} from "@/enums/email-enum.js";
-const { t } = useI18n()
+import {detectForeignEmail} from "@/utils/lang-detect.js";
+const { t, locale } = useI18n()
 
 const uiStore = useUiStore();
 const settingStore = useSettingStore();
@@ -299,6 +362,96 @@ function changeStar() {
 
 const emailDarkMode = computed(() => uiStore.dark && !uiStore.darkEmailCompat)
 const emailLightCompat = computed(() => uiStore.dark && uiStore.darkEmailCompat)
+
+const aiLangOptions = [
+  { code: 'zh-CN', label: '简体中文' },
+  { code: 'en', label: 'English' },
+  { code: 'ja', label: '日本語' },
+  { code: 'ko', label: '한국어' },
+  { code: 'fr', label: 'Français' },
+  { code: 'de', label: 'Deutsch' },
+  { code: 'es', label: 'Español' }
+]
+
+const aiSummaryLoading = ref(false)
+const aiTranslateLoading = ref(false)
+const aiSummaryResult = ref(null)
+const aiTranslateResult = ref(null)
+const aiTargetLang = ref(locale.value === 'en' ? 'en' : 'zh-CN')
+const foreignBannerDismissed = ref(false)
+
+const showAiToolbar = computed(() => Boolean(email.value?.emailId && settingStore.settings.aiAssistantEnabled))
+
+const foreignLangInfo = computed(() => {
+  if (!showAiToolbar.value) return null
+  return detectForeignEmail(email.value, locale.value)
+})
+
+const detectedLangLabel = computed(() => {
+  const code = foreignLangInfo.value?.code
+  if (!code) return ''
+  const key = `langName_${code}`
+  const translated = t(key)
+  return translated === key ? code.toUpperCase() : translated
+})
+
+const showForeignBanner = computed(() =>
+  Boolean(foreignLangInfo.value && !aiTranslateResult.value && !foreignBannerDismissed.value)
+)
+
+watch(() => email.value?.emailId, () => {
+  aiSummaryResult.value = null
+  aiTranslateResult.value = null
+  foreignBannerDismissed.value = false
+})
+
+function formatAiProvider(provider) {
+  return provider === 'openai' ? t('aiProviderThirdPartyShort') : 'Workers AI'
+}
+
+function getLangLabel(code) {
+  return aiLangOptions.find(item => item.code === code)?.label || code
+}
+
+async function handleAiSummarize() {
+  if (!email.value?.emailId || aiSummaryLoading.value) return
+  aiSummaryLoading.value = true
+  try {
+    const lang = locale.value === 'en' ? 'en' : 'zh'
+    aiSummaryResult.value = await emailAiSummarize(email.value.emailId, lang)
+  } finally {
+    aiSummaryLoading.value = false
+  }
+}
+
+async function handleAiTranslate(targetLang) {
+  if (!email.value?.emailId || aiTranslateLoading.value) return
+  const lang = targetLang || aiTargetLang.value
+  aiTargetLang.value = lang
+  aiTranslateLoading.value = true
+  try {
+    aiTranslateResult.value = await emailAiTranslate(email.value.emailId, lang)
+  } finally {
+    aiTranslateLoading.value = false
+  }
+}
+
+async function copyAiText(text) {
+  try {
+    await navigator.clipboard.writeText(text || '')
+    ElMessage({
+      message: t('copySuccessMsg'),
+      type: 'success',
+      plain: true
+    })
+  } catch {
+    ElMessage({
+      message: t('copyFailMsg'),
+      type: 'error',
+      plain: true
+    })
+  }
+}
 
 const handleBack = () => {
   router.back()
@@ -607,5 +760,105 @@ const handleDelete = () => {
   margin-bottom: 30px;
 }
 
+.ai-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.ai-btn-inner {
+  display: inline-flex;
+  align-items: center;
+}
+
+.foreign-lang-banner {
+  margin-top: 10px;
+  padding: 8px 12px;
+  border-radius: 9px;
+  border: 1px solid var(--el-color-primary-light-7);
+  background: var(--el-color-primary-light-9);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.foreign-lang-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  color: var(--el-text-color-primary);
+}
+
+.foreign-lang-icon {
+  color: var(--el-color-primary);
+  flex-shrink: 0;
+}
+
+.foreign-lang-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.foreign-lang-close {
+  cursor: pointer;
+  color: var(--el-text-color-secondary);
+  border-radius: 4px;
+
+  &:hover {
+    color: var(--el-text-color-primary);
+  }
+}
+
+.ai-result-card {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--light-border-color);
+  background: var(--el-fill-color-light);
+}
+
+.ai-result-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.ai-result-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--el-text-color-primary);
+}
+
+.ai-result-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.ai-translated-subject {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--el-text-color-primary);
+  margin-bottom: 6px;
+}
+
+.ai-result-body {
+  font-size: 13.5px;
+  line-height: 1.65;
+  color: var(--el-text-color-regular);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
 
 </style>

@@ -170,6 +170,9 @@
                   <div class="passkey-name">
                     {{ item.name || 'AI MCP' }}
                     <span class="mcp-prefix">{{ item.tokenPrefix }}</span>
+                    <el-tag size="small" :type="item.scope === 'read_only' ? 'info' : 'success'" effect="plain" disable-transitions style="margin-left: 6px">
+                      {{ item.scope === 'read_only' ? $t('mcpScopeReadOnly') : $t('mcpScopeReadWrite') }}
+                    </el-tag>
                   </div>
                   <div class="passkey-meta">
                     {{ item.lastUsedTime ? `${$t('passkeyLastUsed')}: ${item.lastUsedTime}` : `${$t('passkeyCreatedAt')}: ${item.createTime}` }}
@@ -183,6 +186,20 @@
             <div class="passkey-empty-box" v-else style="margin-top: 12px">
               <Icon icon="fluent:bot-20-regular" width="18" height="18"/>
               <span>{{$t('mcpTokenEmpty')}}</span>
+            </div>
+            <div class="setting-row mcp-audit-row">
+              <div class="row-meta">
+                <div class="row-label">{{$t('mcpAuditTitle')}}</div>
+                <div class="row-desc">{{$t('mcpAuditDesc')}}</div>
+              </div>
+              <div class="mcp-audit-controls">
+                <el-button size="small" plain @click="openMcpAuditDialog">{{$t('mcpAuditViewLogs')}}</el-button>
+                <el-switch
+                  v-model="mcpAuditEnabled"
+                  :loading="mcpAuditSwitching"
+                  @change="toggleMcpAudit"
+                />
+              </div>
             </div>
           </div>
         </section>
@@ -304,10 +321,51 @@
           </div>
         </el-dialog>
 
-        <el-dialog v-model="mcpCreateShow" :title="$t('mcpCreateToken')" width="380">
+        <el-dialog v-model="mcpCreateShow" :title="$t('mcpCreateToken')" width="400">
           <div class="update-pwd">
             <el-input v-model="mcpTokenName" :placeholder="$t('mcpTokenNamePlaceholder')" @keyup.enter="confirmCreateMcpToken"/>
+            <div class="mcp-scope-box">
+              <div class="mcp-scope-label">{{$t('mcpScopeLabel')}}</div>
+              <el-radio-group v-model="mcpTokenScope">
+                <el-radio value="read_write">{{$t('mcpScopeReadWrite')}}</el-radio>
+                <el-radio value="read_only">{{$t('mcpScopeReadOnly')}}</el-radio>
+              </el-radio-group>
+            </div>
             <el-button type="primary" :loading="mcpLoading" @click="confirmCreateMcpToken">{{$t('confirm')}}</el-button>
+          </div>
+        </el-dialog>
+
+        <el-dialog v-model="mcpAuditShow" :title="$t('mcpAuditLogTitle')" width="720" align-center>
+          <div class="mcp-audit-dialog">
+            <div class="mcp-audit-toolbar">
+              <span class="mcp-audit-tip">{{$t('mcpAuditRetentionTip')}}</span>
+              <div class="mcp-audit-toolbar-btns">
+                <el-button size="small" :loading="mcpAuditLoading" @click="loadMcpAuditLogs">{{$t('refresh')}}</el-button>
+                <el-button size="small" type="danger" plain :disabled="!mcpAuditLogs.length" :loading="mcpAuditClearing" @click="handleClearMcpAuditLogs">{{$t('mcpAuditClear')}}</el-button>
+              </div>
+            </div>
+            <el-table v-loading="mcpAuditLoading" :data="mcpAuditLogs" max-height="420" size="small" stripe>
+              <el-table-column prop="createTime" :label="$t('mcpAuditColTime')" width="155" />
+              <el-table-column prop="tokenName" :label="$t('mcpAuditColToken')" width="110" show-overflow-tooltip />
+              <el-table-column prop="toolName" :label="$t('mcpAuditColTool')" width="150" show-overflow-tooltip />
+              <el-table-column :label="$t('mcpAuditColStatus')" width="84">
+                <template #default="{ row }">
+                  <el-tag size="small" :type="row.status === 0 ? 'success' : 'danger'" disable-transitions>
+                    {{ row.status === 0 ? $t('mcpAuditStatusOk') : $t('mcpAuditStatusErr') }}
+                  </el-tag>
+                </template>
+              </el-table-column>
+              <el-table-column :label="$t('mcpAuditColDetail')" min-width="180" show-overflow-tooltip>
+                <template #default="{ row }">
+                  <span>{{ row.status === 1 && row.errorMsg ? row.errorMsg : (row.argsSummary || '-') }}</span>
+                </template>
+              </el-table-column>
+              <el-table-column :label="$t('mcpAuditColDuration')" width="78">
+                <template #default="{ row }">
+                  <span>{{ row.durationMs }}ms</span>
+                </template>
+              </el-table-column>
+            </el-table>
           </div>
         </el-dialog>
 
@@ -401,7 +459,7 @@
 <script setup>
 import {computed, onMounted, reactive, ref, watch, defineOptions} from 'vue'
 import {Icon} from "@iconify/vue";
-import {resetPassword, userDelete, setAvatar, deleteAvatar, mcpTokenList, mcpTokenCreate, mcpTokenDelete} from "@/request/my.js";
+import {resetPassword, userDelete, setAvatar, deleteAvatar, mcpTokenList, mcpTokenCreate, mcpTokenDelete, mcpAuditConfigGet, mcpAuditConfigSet, mcpAuditLogsList, mcpAuditLogsClear} from "@/request/my.js";
 import {cvtR2Url} from "@/utils/convert.js";
 import {useUserStore} from "@/store/user.js";
 import router from "@/router/index.js";
@@ -547,8 +605,15 @@ const mcpLoading = ref(false)
 const mcpDeletingId = ref(null)
 const mcpCreateShow = ref(false)
 const mcpTokenName = ref('')
+const mcpTokenScope = ref('read_write')
 const mcpResultShow = ref(false)
 const createdMcpToken = ref('')
+const mcpAuditEnabled = ref(false)
+const mcpAuditSwitching = ref(false)
+const mcpAuditShow = ref(false)
+const mcpAuditLoading = ref(false)
+const mcpAuditClearing = ref(false)
+const mcpAuditLogs = ref([])
 
 const mcpEndpointUrl = computed(() => {
   const base = import.meta.env.VITE_BASE_URL || '/api'
@@ -596,6 +661,7 @@ async function loadMcpTokens() {
 
 function openCreateMcpToken() {
   mcpTokenName.value = ''
+  mcpTokenScope.value = 'read_write'
   mcpCreateShow.value = true
 }
 
@@ -603,12 +669,13 @@ async function confirmCreateMcpToken() {
   if (mcpLoading.value) return
   mcpLoading.value = true
   try {
-    const res = await mcpTokenCreate(mcpTokenName.value.trim() || 'AI MCP')
+    const res = await mcpTokenCreate(mcpTokenName.value.trim() || 'AI MCP', mcpTokenScope.value)
     createdMcpToken.value = res.token
     mcpTokens.value.unshift({
       tokenId: res.tokenId,
       name: res.name,
       tokenPrefix: res.tokenPrefix,
+      scope: res.scope || 'read_write',
       createTime: res.createTime,
       lastUsedTime: res.lastUsedTime
     })
@@ -617,6 +684,71 @@ async function confirmCreateMcpToken() {
   } finally {
     mcpLoading.value = false
   }
+}
+
+async function loadMcpAuditConfig() {
+  try {
+    const res = await mcpAuditConfigGet()
+    mcpAuditEnabled.value = Boolean(res?.enabled)
+  } catch {
+    mcpAuditEnabled.value = false
+  }
+}
+
+async function toggleMcpAudit(val) {
+  if (mcpAuditSwitching.value) return
+  mcpAuditSwitching.value = true
+  try {
+    const res = await mcpAuditConfigSet(Boolean(val))
+    mcpAuditEnabled.value = Boolean(res?.enabled)
+    ElMessage({
+      message: mcpAuditEnabled.value ? t('mcpAuditEnabledMsg') : t('mcpAuditDisabledMsg'),
+      type: 'success',
+      plain: true,
+    })
+  } catch {
+    mcpAuditEnabled.value = !val
+  } finally {
+    mcpAuditSwitching.value = false
+  }
+}
+
+async function loadMcpAuditLogs() {
+  mcpAuditLoading.value = true
+  try {
+    const res = await mcpAuditLogsList({ limit: 100 })
+    mcpAuditLogs.value = res?.list || []
+  } catch {
+    mcpAuditLogs.value = []
+  } finally {
+    mcpAuditLoading.value = false
+  }
+}
+
+function openMcpAuditDialog() {
+  mcpAuditShow.value = true
+  loadMcpAuditLogs()
+}
+
+function handleClearMcpAuditLogs() {
+  ElMessageBox.confirm(t('mcpAuditClearConfirm'), {
+    confirmButtonText: t('confirm'),
+    cancelButtonText: t('cancel'),
+    type: 'warning',
+  }).then(async () => {
+    mcpAuditClearing.value = true
+    try {
+      await mcpAuditLogsClear()
+      mcpAuditLogs.value = []
+      ElMessage({
+        message: t('mcpAuditClearSuccess'),
+        type: 'success',
+        plain: true,
+      })
+    } finally {
+      mcpAuditClearing.value = false
+    }
+  }).catch(() => {})
 }
 
 function removeMcpToken(item) {
@@ -834,6 +966,7 @@ onMounted(async () => {
   loadPasskeys()
   loadTotpStatus()
   loadMcpTokens()
+  loadMcpAuditConfig()
 })
 
 // 不能在 enablePush 之前 await 任何东西：iOS 要求权限弹窗由点击直接触发。
@@ -1509,5 +1642,55 @@ function submitPwd() {
   letter-spacing: 0.06em;
   color: var(--el-text-color-primary);
   word-break: break-all;
+}
+
+.mcp-audit-row {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--light-border-color);
+}
+
+.mcp-audit-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.mcp-scope-box {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+}
+
+.mcp-scope-label {
+  font-size: 13px;
+  color: var(--secondary-text-color);
+}
+
+.mcp-audit-dialog {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.mcp-audit-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.mcp-audit-tip {
+  font-size: 12.5px;
+  color: var(--secondary-text-color);
+}
+
+.mcp-audit-toolbar-btns {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 </style>

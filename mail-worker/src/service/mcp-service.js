@@ -1,7 +1,8 @@
-import { and, desc, eq, inArray, sql } from 'drizzle-orm';
+import { and, count, desc, eq, inArray, lt, sql } from 'drizzle-orm';
 import dayjs from 'dayjs';
 import orm from '../entity/orm';
 import mcpToken from '../entity/mcp-token';
+import { mcpAuditConfig, mcpAuditLog } from '../entity/mcp-audit';
 import account from '../entity/account';
 import email from '../entity/email';
 import userService from './user-service';
@@ -9,14 +10,49 @@ import accountService from './account-service';
 import emailService from './email-service';
 import permService from './perm-service';
 import emailUtils from '../utils/email-utils';
+import { toUtc } from '../utils/date-uitil';
 import { emailConst, isDel, userConst } from '../const/entity-const';
 import BizError from '../error/biz-error';
 
 const MCP_PROTOCOL_VERSION = '2025-03-26';
+const AUDIT_RETENTION_DAYS = 7;
+const READ_ONLY_TOOLS = new Set([
+	'list_mailboxes',
+	'list_emails',
+	'get_email',
+	'get_latest_verification_code'
+]);
 const SERVER_INFO = {
 	name: 'dovailo-mcp',
-	version: '1.0.0'
+	version: '1.1.0'
 };
+
+let tablesReady = false;
+
+function normalizeScope(scope) {
+	return scope === 'read_only' ? 'read_only' : 'read_write';
+}
+
+function summarizeToolArgs(toolName, args) {
+	if (!args || typeof args !== 'object') return '';
+	const compact = {};
+	for (const [k, v] of Object.entries(args)) {
+		if (k === 'html' || k === 'text') {
+			const str = String(v || '');
+			compact[k] = str.length > 60 ? `${str.slice(0, 60)}...(${str.length})` : str;
+		} else if (Array.isArray(v)) {
+			compact[k] = v.length > 5 ? [...v.slice(0, 5), `...+${v.length - 5}`] : v;
+		} else {
+			compact[k] = v;
+		}
+	}
+	try {
+		const json = JSON.stringify(compact);
+		return json.length > 280 ? json.slice(0, 277) + '...' : json;
+	} catch {
+		return String(toolName || '');
+	}
+}
 
 function bytesToHex(bytes) {
 	return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
@@ -189,6 +225,29 @@ const TOOL_DEFINITIONS = [
 			required: ['to', 'subject'],
 			additionalProperties: false
 		}
+	},
+	{
+		name: 'reply_email',
+		description: 'Reply to an existing received email while preserving In-Reply-To and References headers.',
+		inputSchema: {
+			type: 'object',
+			properties: {
+				emailId: {
+					type: 'integer',
+					description: 'The numeric ID of the email to reply to'
+				},
+				text: {
+					type: 'string',
+					description: 'Plain text reply body'
+				},
+				html: {
+					type: 'string',
+					description: 'Optional HTML reply body'
+				}
+			},
+			required: ['emailId'],
+			additionalProperties: false
+		}
 	}
 ];
 
@@ -228,6 +287,7 @@ async function hasUserPerm(c, userRow, permKey) {
 
 const mcpService = {
 	async createTables(c) {
+		if (tablesReady) return;
 		await c.env.db.prepare(`
 			CREATE TABLE IF NOT EXISTS mcp_token (
 				token_id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -235,13 +295,49 @@ const mcpService = {
 				name TEXT NOT NULL DEFAULT '',
 				token_hash TEXT NOT NULL UNIQUE,
 				token_prefix TEXT NOT NULL DEFAULT '',
+				scope TEXT NOT NULL DEFAULT 'read_write',
 				create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
 				last_used_time DATETIME
 			)
 		`).run();
+		try {
+			await c.env.db.prepare(`ALTER TABLE mcp_token ADD COLUMN scope TEXT NOT NULL DEFAULT 'read_write';`).run();
+		} catch (e) {
+			if (!String(e?.message || '').includes('duplicate column')) {
+				console.warn('mcp_token scope column:', e?.message);
+			}
+		}
 		await c.env.db.prepare(`
 			CREATE INDEX IF NOT EXISTS idx_mcp_token_user_id ON mcp_token(user_id)
 		`).run();
+		await c.env.db.prepare(`
+			CREATE TABLE IF NOT EXISTS mcp_audit_config (
+				user_id INTEGER PRIMARY KEY,
+				enabled INTEGER NOT NULL DEFAULT 0,
+				update_time DATETIME DEFAULT CURRENT_TIMESTAMP
+			)
+		`).run();
+		await c.env.db.prepare(`
+			CREATE TABLE IF NOT EXISTS mcp_audit_log (
+				log_id INTEGER PRIMARY KEY AUTOINCREMENT,
+				user_id INTEGER NOT NULL,
+				token_id INTEGER NOT NULL DEFAULT 0,
+				token_name TEXT NOT NULL DEFAULT '',
+				tool_name TEXT NOT NULL DEFAULT '',
+				args_summary TEXT NOT NULL DEFAULT '',
+				status INTEGER NOT NULL DEFAULT 0,
+				error_msg TEXT NOT NULL DEFAULT '',
+				duration_ms INTEGER NOT NULL DEFAULT 0,
+				create_time DATETIME DEFAULT CURRENT_TIMESTAMP
+			)
+		`).run();
+		await c.env.db.prepare(`
+			CREATE INDEX IF NOT EXISTS idx_mcp_audit_user_time ON mcp_audit_log(user_id, create_time)
+		`).run();
+		await c.env.db.prepare(`
+			CREATE INDEX IF NOT EXISTS idx_mcp_audit_create_time ON mcp_audit_log(create_time)
+		`).run();
+		tablesReady = true;
 	},
 
 	async listTokens(c, userId) {
@@ -251,6 +347,7 @@ const mcpService = {
 				tokenId: mcpToken.tokenId,
 				name: mcpToken.name,
 				tokenPrefix: mcpToken.tokenPrefix,
+				scope: mcpToken.scope,
 				createTime: mcpToken.createTime,
 				lastUsedTime: mcpToken.lastUsedTime
 			})
@@ -263,6 +360,7 @@ const mcpService = {
 	async createToken(c, params, userId) {
 		await this.createTables(c);
 		const name = String(params?.name || 'AI MCP').trim().slice(0, 60) || 'AI MCP';
+		const scope = normalizeScope(params?.scope);
 		const rawToken = generateRawToken();
 		const tokenHash = await sha256Hex(rawToken);
 		const tokenPrefix = rawToken.slice(0, 10) + '...';
@@ -273,12 +371,14 @@ const mcpService = {
 				userId,
 				name,
 				tokenHash,
-				tokenPrefix
+				tokenPrefix,
+				scope
 			})
 			.returning({
 				tokenId: mcpToken.tokenId,
 				name: mcpToken.name,
 				tokenPrefix: mcpToken.tokenPrefix,
+				scope: mcpToken.scope,
 				createTime: mcpToken.createTime,
 				lastUsedTime: mcpToken.lastUsedTime
 			})
@@ -296,6 +396,109 @@ const mcpService = {
 			.delete(mcpToken)
 			.where(and(eq(mcpToken.tokenId, Number(tokenId)), eq(mcpToken.userId, userId)))
 			.run();
+	},
+
+	async getAuditConfig(c, userId) {
+		await this.createTables(c);
+		const row = await orm(c)
+			.select()
+			.from(mcpAuditConfig)
+			.where(eq(mcpAuditConfig.userId, userId))
+			.get();
+		return {
+			enabled: row ? Number(row.enabled) === 1 : false,
+			retentionDays: AUDIT_RETENTION_DAYS
+		};
+	},
+
+	async setAuditConfig(c, enabled, userId) {
+		await this.createTables(c);
+		const val = enabled ? 1 : 0;
+		const now = toUtc().format('YYYY-MM-DD HH:mm:ss');
+		await c.env.db.prepare(`
+			INSERT INTO mcp_audit_config (user_id, enabled, update_time)
+			VALUES (?, ?, ?)
+			ON CONFLICT(user_id) DO UPDATE SET enabled = excluded.enabled, update_time = excluded.update_time
+		`).bind(userId, val, now).run();
+		return {
+			enabled: Boolean(enabled),
+			retentionDays: AUDIT_RETENTION_DAYS
+		};
+	},
+
+	async listAuditLogs(c, params, userId) {
+		await this.createTables(c);
+		const limit = Math.min(Math.max(Number(params?.limit) || 50, 1), 100);
+		const offset = Math.max(Number(params?.offset) || 0, 0);
+
+		const [config, rows, totalRow] = await Promise.all([
+			this.getAuditConfig(c, userId),
+			orm(c)
+				.select()
+				.from(mcpAuditLog)
+				.where(eq(mcpAuditLog.userId, userId))
+				.orderBy(desc(mcpAuditLog.logId))
+				.limit(limit)
+				.offset(offset)
+				.all(),
+			orm(c)
+				.select({ total: count() })
+				.from(mcpAuditLog)
+				.where(eq(mcpAuditLog.userId, userId))
+				.get()
+		]);
+
+		return {
+			enabled: config.enabled,
+			retentionDays: AUDIT_RETENTION_DAYS,
+			total: Number(totalRow?.total || 0),
+			list: rows
+		};
+	},
+
+	async clearAuditLogs(c, userId) {
+		await this.createTables(c);
+		await orm(c)
+			.delete(mcpAuditLog)
+			.where(eq(mcpAuditLog.userId, userId))
+			.run();
+	},
+
+	async recordAuditLog(c, { userId, tokenRow, toolName, args, status, errorMsg, durationMs }) {
+		try {
+			const config = await this.getAuditConfig(c, userId);
+			if (!config.enabled) return;
+
+			await orm(c)
+				.insert(mcpAuditLog)
+				.values({
+					userId,
+					tokenId: tokenRow?.tokenId || 0,
+					tokenName: String(tokenRow?.name || '').slice(0, 60),
+					toolName: String(toolName || '').slice(0, 64),
+					argsSummary: summarizeToolArgs(toolName, args),
+					status: status ? 1 : 0,
+					errorMsg: String(errorMsg || '').slice(0, 200),
+					durationMs: Math.max(0, Math.round(Number(durationMs) || 0)),
+					createTime: toUtc().format('YYYY-MM-DD HH:mm:ss')
+				})
+				.run();
+		} catch (e) {
+			console.error('recordAuditLog error:', e?.message || e);
+		}
+	},
+
+	async autoCleanAuditLogs(c) {
+		try {
+			await this.createTables(c);
+			const cutoff = toUtc().subtract(AUDIT_RETENTION_DAYS, 'day').format('YYYY-MM-DD HH:mm:ss');
+			await orm(c)
+				.delete(mcpAuditLog)
+				.where(lt(mcpAuditLog.createTime, cutoff))
+				.run();
+		} catch (e) {
+			console.error('autoCleanAuditLogs error:', e?.message || e);
+		}
 	},
 
 	async authenticate(c) {
@@ -336,6 +539,7 @@ const mcpService = {
 			.where(eq(mcpToken.tokenId, tokenRow.tokenId))
 			.run();
 
+		c.set?.('mcpToken', tokenRow);
 		return userRow;
 	},
 
@@ -345,6 +549,8 @@ const mcpService = {
 		}
 
 		const { id, method, params } = payload;
+		const tokenRow = c.get?.('mcpToken') || null;
+		const scope = normalizeScope(tokenRow?.scope);
 
 		// Notifications (no id) do not require a JSON-RPC result body
 		if (method === 'notifications/initialized' || method === 'notifications/cancelled') {
@@ -363,22 +569,61 @@ const mcpService = {
 					tools: { listChanged: false }
 				},
 				serverInfo: SERVER_INFO,
-				instructions: 'Dovailo MCP server for managing mailboxes, reading/searching emails, extracting verification codes, and sending emails.'
+				instructions: 'Dovailo MCP server for managing mailboxes, reading/searching emails, extracting verification codes, and sending/replying to emails.'
 			});
 		}
 
 		if (method === 'tools/list') {
-			return jsonRpcResult(id, { tools: TOOL_DEFINITIONS });
+			const tools = scope === 'read_only'
+				? TOOL_DEFINITIONS.filter(tool => READ_ONLY_TOOLS.has(tool.name))
+				: TOOL_DEFINITIONS;
+			return jsonRpcResult(id, { tools });
 		}
 
 		if (method === 'tools/call') {
 			const toolName = params?.name;
 			const args = params?.arguments || {};
+			const start = Date.now();
 			try {
+				if (scope === 'read_only' && !READ_ONLY_TOOLS.has(toolName)) {
+					const denied = toolErr(`Permission denied: this MCP token is read-only and cannot call ${toolName}`);
+					await this.recordAuditLog(c, {
+						userId: userRow.userId,
+						tokenRow,
+						toolName,
+						args,
+						status: 1,
+						errorMsg: 'Permission denied: read-only token',
+						durationMs: Date.now() - start
+					});
+					return jsonRpcResult(id, denied);
+				}
+
 				const res = await this.callTool(c, toolName, args, userRow);
+				const isErr = Boolean(res?.isError);
+				const errText = isErr ? (res?.content?.[0]?.text || 'Tool returned error') : '';
+				await this.recordAuditLog(c, {
+					userId: userRow.userId,
+					tokenRow,
+					toolName,
+					args,
+					status: isErr ? 1 : 0,
+					errorMsg: errText,
+					durationMs: Date.now() - start
+				});
 				return jsonRpcResult(id, res);
 			} catch (e) {
-				return jsonRpcResult(id, toolErr(e?.message || String(e)));
+				const errMsg = e?.message || String(e);
+				await this.recordAuditLog(c, {
+					userId: userRow.userId,
+					tokenRow,
+					toolName,
+					args,
+					status: 1,
+					errorMsg: errMsg,
+					durationMs: Date.now() - start
+				});
+				return jsonRpcResult(id, toolErr(errMsg));
 			}
 		}
 
@@ -645,6 +890,48 @@ const mcpService = {
 				}, userId);
 
 				return toolOk({ sent: true, from: senderAcc.email, to: toList, subject: args.subject });
+			}
+
+			case 'reply_email': {
+				if (!await hasUserPerm(c, userRow, 'email:send')) {
+					return toolErr('Permission denied: email:send');
+				}
+				const targetId = Number(args.emailId);
+				if (!targetId) return toolErr('emailId is required');
+				const originRow = await orm(c)
+					.select()
+					.from(email)
+					.where(and(eq(email.emailId, targetId), eq(email.userId, userId), eq(email.isDel, isDel.NORMAL)))
+					.get();
+				if (!originRow) return toolErr('Original email not found');
+				if (!originRow.sendEmail) return toolErr('Original email has no sender address to reply to');
+
+				const senderAcc = await orm(c)
+					.select()
+					.from(account)
+					.where(and(eq(account.accountId, originRow.accountId), eq(account.userId, userId), eq(account.isDel, isDel.NORMAL)))
+					.get();
+				if (!senderAcc) return toolErr('Sender mailbox not found');
+
+				const replySubject = /^re:/i.test(String(originRow.subject || '').trim())
+					? originRow.subject
+					: `Re: ${originRow.subject || ''}`.trim();
+				const textBody = args.text || '';
+				const htmlBody = args.html || (textBody ? `<p>${textBody.replace(/\n/g, '<br/>')}</p>` : '');
+
+				await emailService.send(c, {
+					accountId: senderAcc.accountId,
+					name: senderAcc.name,
+					sendType: 'reply',
+					emailId: originRow.emailId,
+					receiveEmail: [originRow.sendEmail],
+					subject: replySubject,
+					text: textBody,
+					content: htmlBody,
+					attachments: []
+				}, userId);
+
+				return toolOk({ replied: true, emailId: originRow.emailId, from: senderAcc.email, to: [originRow.sendEmail], subject: replySubject });
 			}
 
 			default:
