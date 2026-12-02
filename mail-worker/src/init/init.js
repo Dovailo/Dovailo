@@ -45,8 +45,13 @@ const dbInit = {
 		await this.v3_8DB(c);
 		await this.v3_9DB(c);
 		await this.v3_10DB(c);
+		await this.v3_11DB(c);
 		await settingService.refresh(c);
 		return c.text('success');
+	},
+
+	async v3_11DB(c) {
+		await emailService.ensureRawHeadersColumn(c);
 	},
 
 	async v3_10DB(c) {

@@ -569,6 +569,15 @@ const en = {
     mcpAuditFilterAll: 'All',
     mcpAuditFilterTool: 'Filter by tool',
     mcpAuditTotal: '{total} total',
+    viewRawEmail: 'Show Original',
+    downloadEmail: 'Download (.eml)',
+    downloadEmailFail: 'Failed to download email',
+    rawEmailTitle: 'Original Message',
+    rawAuthLabel: 'Authentication',
+    rawReconstructedTip: 'Original transport headers are unavailable for historical/sent mail; showing RFC 5322 reconstructed source',
+    rawModeFull: 'Full Source (.eml)',
+    rawModeHeaders: 'Headers Only',
+    rawCopySource: 'Copy Source',
 }
 
 export default en

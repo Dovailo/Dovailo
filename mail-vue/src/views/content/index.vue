@@ -14,6 +14,12 @@
       </span>
       <Icon class="icon" v-if="emailStore.contentData.showReply" v-perm="'email:send'"  @click="openReply" icon="fluent-mdl2:reply" width="19" height="19" />
       <Icon class="icon" v-if="emailStore.contentData.showReply" v-perm="'email:send'"  @click="openForward" icon="iconoir:arrow-up-right" width="20" height="20" />
+      <el-tooltip effect="dark" :content="$t('viewRawEmail')">
+        <Icon class="icon" icon="fluent:code-20-regular" width="20" height="20" @click="openRawEmail" />
+      </el-tooltip>
+      <el-tooltip effect="dark" :content="$t('downloadEmail')">
+        <Icon class="icon" :class="{ 'is-disabled': downloadLoading }" icon="system-uicons:push-down" width="20" height="20" @click="handleDownloadEmail" />
+      </el-tooltip>
     </div>
     <div></div>
     <el-scrollbar class="scrollbar">
@@ -146,6 +152,62 @@
         show-progress
         @close="showPreview = false"
     />
+    <el-dialog
+        v-model="rawEmailVisible"
+        :title="$t('rawEmailTitle')"
+        width="min(860px, 94vw)"
+        align-center
+        class="raw-email-dialog"
+    >
+      <div v-loading="rawEmailLoading" class="raw-email-body">
+        <div v-if="rawEmailData" class="raw-meta-grid">
+          <div class="raw-meta-row" v-if="rawEmailData.messageId">
+            <span class="raw-meta-label">Message-ID</span>
+            <code class="raw-meta-val">{{ rawEmailData.messageId }}</code>
+          </div>
+          <div class="raw-meta-row">
+            <span class="raw-meta-label">{{ $t('from') }}</span>
+            <span class="raw-meta-val">{{ rawEmailData.from }}</span>
+          </div>
+          <div class="raw-meta-row">
+            <span class="raw-meta-label">{{ $t('recipient') }}</span>
+            <span class="raw-meta-val">{{ rawEmailData.to }}</span>
+          </div>
+          <div class="raw-meta-row">
+            <span class="raw-meta-label">{{ $t('rawAuthLabel') }}</span>
+            <div class="raw-auth-tags">
+              <template v-if="rawEmailData.hasOriginalHeaders">
+                <el-tag size="small" :type="authTagType(rawEmailData.authResults?.spf)" disable-transitions>
+                  SPF: {{ formatAuthStatus(rawEmailData.authResults?.spf) }}
+                </el-tag>
+                <el-tag size="small" :type="authTagType(rawEmailData.authResults?.dkim)" disable-transitions>
+                  DKIM: {{ formatAuthStatus(rawEmailData.authResults?.dkim) }}
+                </el-tag>
+                <el-tag size="small" :type="authTagType(rawEmailData.authResults?.dmarc)" disable-transitions>
+                  DMARC: {{ formatAuthStatus(rawEmailData.authResults?.dmarc) }}
+                </el-tag>
+              </template>
+              <span v-else class="raw-reconstructed-tip">{{ $t('rawReconstructedTip') }}</span>
+            </div>
+          </div>
+        </div>
+        <div class="raw-toolbar">
+          <el-radio-group v-model="rawViewMode" size="small">
+            <el-radio-button value="full">{{ $t('rawModeFull') }}</el-radio-button>
+            <el-radio-button value="headers">{{ $t('rawModeHeaders') }}</el-radio-button>
+          </el-radio-group>
+          <div class="raw-toolbar-actions">
+            <el-button size="small" :disabled="!displayedRawSource" @click="copyAiText(displayedRawSource)">
+              {{ $t('rawCopySource') }}
+            </el-button>
+            <el-button size="small" type="primary" :loading="downloadLoading" @click="handleDownloadEmail">
+              {{ $t('downloadEmail') }}
+            </el-button>
+          </div>
+        </div>
+        <pre class="raw-source-pre">{{ displayedRawSource }}</pre>
+      </div>
+    </el-dialog>
   </div>
 </template>
 <script setup>
@@ -153,7 +215,7 @@ import ShadowHtml from '@/components/shadow-html/index.vue'
 import {computed, reactive, ref, watch, onMounted, onUnmounted, nextTick} from "vue";
 import {useRouter} from 'vue-router'
 import {ElMessage, ElMessageBox} from 'element-plus'
-import {emailDelete, emailPermanentDelete, emailRead, emailRestore, emailAiSummarize, emailAiTranslate} from "@/request/email.js";
+import {emailDelete, emailPermanentDelete, emailRead, emailRestore, emailAiSummarize, emailAiTranslate, emailRaw, emailDownload} from "@/request/email.js";
 import {Icon} from "@iconify/vue";
 import {useEmailStore} from "@/store/email.js";
 import {useUnreadStore} from "@/store/unread.js";
@@ -291,7 +353,7 @@ onUnmounted(() => {
 
 function handleKeyDown(event) {
   if (event.key !== 'Escape') return;
-  if (showPreview.value) return;
+  if (showPreview.value || rawEmailVisible.value) return;
   if (document.querySelector('.el-message-box')) return;
   const writeBox = document.querySelector('.write-box');
   if (writeBox && writeBox.offsetParent !== null) return;
@@ -379,6 +441,18 @@ const aiSummaryResult = ref(null)
 const aiTranslateResult = ref(null)
 const aiTargetLang = ref(locale.value === 'en' ? 'en' : 'zh-CN')
 const foreignBannerDismissed = ref(false)
+const rawEmailVisible = ref(false)
+const rawEmailLoading = ref(false)
+const rawEmailData = ref(null)
+const rawViewMode = ref('full')
+const downloadLoading = ref(false)
+
+const displayedRawSource = computed(() => {
+  if (!rawEmailData.value) return ''
+  return rawViewMode.value === 'headers'
+    ? (rawEmailData.value.rawHeaders || '')
+    : (rawEmailData.value.rawEml || '')
+})
 
 const showAiToolbar = computed(() => Boolean(email.value?.emailId && settingStore.settings.aiAssistantEnabled))
 
@@ -403,7 +477,52 @@ watch(() => email.value?.emailId, () => {
   aiSummaryResult.value = null
   aiTranslateResult.value = null
   foreignBannerDismissed.value = false
+  rawEmailVisible.value = false
+  rawEmailData.value = null
 })
+
+function authTagType(status) {
+  if (status === 'pass') return 'success'
+  if (status === 'fail' || status === 'permerror') return 'danger'
+  if (status === 'softfail' || status === 'temperror') return 'warning'
+  return 'info'
+}
+
+function formatAuthStatus(status) {
+  return status ? String(status).toUpperCase() : '—'
+}
+
+async function openRawEmail() {
+  const id = email.value?.emailId
+  if (!id) return
+  rawEmailVisible.value = true
+  rawViewMode.value = 'full'
+  if (rawEmailData.value?.emailId === id) return
+  rawEmailLoading.value = true
+  try {
+    rawEmailData.value = await emailRaw(id)
+  } finally {
+    rawEmailLoading.value = false
+  }
+}
+
+async function handleDownloadEmail() {
+  const id = email.value?.emailId
+  if (!id || downloadLoading.value) return
+  downloadLoading.value = true
+  try {
+    const fallback = `${(email.value.subject || `email-${id}`).replace(/[\\/:*?"<>|]+/g, ' ').trim().slice(0, 60) || `email-${id}`}.eml`
+    await emailDownload(id, fallback)
+  } catch (e) {
+    ElMessage({
+      message: e?.message || t('downloadEmailFail'),
+      type: 'error',
+      plain: true
+    })
+  } finally {
+    downloadLoading.value = false
+  }
+}
 
 function formatAiProvider(provider) {
   return provider === 'openai' ? t('aiProviderThirdPartyShort') : 'Workers AI'
@@ -859,6 +978,88 @@ const handleDelete = () => {
   color: var(--el-text-color-regular);
   white-space: pre-wrap;
   word-break: break-word;
+}
+
+.icon.is-disabled {
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+.raw-email-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 220px;
+}
+
+.raw-meta-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--light-border-color);
+  background: var(--el-fill-color-light);
+  font-size: 12.5px;
+}
+
+.raw-meta-row {
+  display: grid;
+  grid-template-columns: 88px 1fr;
+  gap: 8px;
+  align-items: center;
+}
+
+.raw-meta-label {
+  color: var(--el-text-color-secondary);
+  font-weight: 600;
+}
+
+.raw-meta-val {
+  color: var(--el-text-color-primary);
+  word-break: break-all;
+}
+
+.raw-auth-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.raw-reconstructed-tip {
+  color: var(--el-text-color-secondary);
+  font-size: 12px;
+}
+
+.raw-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.raw-toolbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.raw-source-pre {
+  margin: 0;
+  padding: 12px 14px;
+  max-height: 52vh;
+  overflow: auto;
+  border-radius: 8px;
+  border: 1px solid var(--light-border-color);
+  background: var(--el-fill-color-darker);
+  color: var(--el-text-color-primary);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 12px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  word-break: break-all;
 }
 
 </style>

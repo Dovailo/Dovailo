@@ -569,5 +569,14 @@ const zh = {
     mcpAuditFilterAll: '全部状态',
     mcpAuditFilterTool: '按工具名筛选',
     mcpAuditTotal: '共 {total} 条',
+    viewRawEmail: '查看原始邮件',
+    downloadEmail: '下载邮件 (.eml)',
+    downloadEmailFail: '下载邮件失败',
+    rawEmailTitle: '原始邮件',
+    rawAuthLabel: '邮件认证',
+    rawReconstructedTip: '历史/已发邮件无原始传输头，当前展示标准 RFC 5322 重构源码',
+    rawModeFull: '完整源码 (.eml)',
+    rawModeHeaders: '仅邮件头',
+    rawCopySource: '复制源码',
 }
 export default zh

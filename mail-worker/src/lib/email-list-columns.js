@@ -15,8 +15,9 @@ function sqlStripWhitespace(column) {
 		'> <', '><'))`;
 }
 
-/** 完整查询：全部字段 */
-export const emailListColumns = getTableColumns(email);
+/** 完整查询：列表与详情字段（排除体积较大的 rawHeaders，按需通过 /email/raw 查询） */
+const { rawHeaders: _omitRawHeaders, ...restEmailColumns } = getTableColumns(email);
+export const emailListColumns = restEmailColumns;
 
 /** 摘要查询：列表 + 详情头部；有 text 则不读 content，没有才查 content（去空白），响应里不返回 content */
 export const emailBriefColumns = {

@@ -70,3 +70,21 @@ app.post('/email/ai/translate', async (c) => {
 	return c.json(result.ok(data));
 });
 
+app.get('/email/raw', async (c) => {
+	const data = await emailService.getRaw(c, c.req.query(), userContext.getUserId(c));
+	return c.json(result.ok(data));
+});
+
+app.get('/email/download', async (c) => {
+	const { eml, filename } = await emailService.downloadEml(c, c.req.query(), userContext.getUserId(c));
+	const asciiFallback = filename.replace(/[^\x20-\x7E]/g, '_').replace(/["\\]/g, '_') || 'email.eml';
+	return new Response(eml, {
+		status: 200,
+		headers: {
+			'Content-Type': 'message/rfc822; charset=utf-8',
+			'Content-Disposition': `attachment; filename="${asciiFallback}"; filename*=UTF-8''${encodeURIComponent(filename)}`,
+			'Cache-Control': 'no-store'
+		}
+	});
+});
+
