@@ -77,7 +77,7 @@ export function getBrandAvatarUrl(email) {
     const domain = getBrandDomain(email);
     if (!domain || failedDomains.has(domain)) return '';
     const base = (import.meta.env.VITE_BASE_URL || '/api').replace(/\/$/, '');
-    return `${base}/avatar?domain=${encodeURIComponent(domain)}`;
+    return `${base}/avatar?domain=${encodeURIComponent(domain)}&v=2`;
 }
 
 export function markAvatarDomainFailed(domain) {

@@ -14,10 +14,13 @@
           v-if="showLogoImg"
           class="avatar-brand-wrap"
           :class="{ 'is-loaded': imgLoaded }"
+          :style="brandWrapStyle"
         >
           <img
             :src="brandUrl"
+            :style="brandImgStyle"
             alt=""
+            crossorigin="anonymous"
             loading="lazy"
             decoding="async"
             referrerpolicy="no-referrer"
@@ -46,6 +49,7 @@ import {
   markAvatarDomainFailed,
   markAvatarDomainLoaded
 } from '@/utils/sender-avatar.js';
+import { analyzeAvatarShape, getCachedAvatarFrame } from '@/utils/avatar-shape.js';
 
 const props = defineProps({
   name: {
@@ -75,10 +79,12 @@ const initial = computed(() => getSenderInitial(props.name, props.email));
 
 const imgFailed = ref(false);
 const imgLoaded = ref(isAvatarDomainLoaded(domain.value));
+const avatarFrame = ref(getCachedAvatarFrame(domain.value));
 
 watch(() => props.email, () => {
   imgFailed.value = false;
   imgLoaded.value = isAvatarDomainLoaded(domain.value);
+  avatarFrame.value = getCachedAvatarFrame(domain.value);
 });
 
 const showLogoImg = computed(() => Boolean(brandUrl.value && !imgFailed.value));
@@ -90,7 +96,29 @@ const initialStyle = computed(() => {
     : { backgroundColor: palette.lightBg, color: palette.lightText };
 });
 
-function onImgLoad() {
+const brandWrapStyle = computed(() => {
+  const frame = avatarFrame.value;
+  if (!frame) return {};
+  return {
+    backgroundColor: frame.bg,
+    padding: frame.padding
+  };
+});
+
+const brandImgStyle = computed(() => {
+  const frame = avatarFrame.value;
+  if (!frame) return {};
+  return {
+    objectFit: frame.fit,
+    transform: frame.scale !== 1 ? `scale(${frame.scale})` : 'none'
+  };
+});
+
+function onImgLoad(event) {
+  const img = event?.target;
+  if (img && domain.value) {
+    avatarFrame.value = analyzeAvatarShape(img, domain.value);
+  }
   imgLoaded.value = true;
   markAvatarDomainLoaded(domain.value);
 }
@@ -98,6 +126,7 @@ function onImgLoad() {
 function onImgError() {
   imgFailed.value = true;
   imgLoaded.value = false;
+  avatarFrame.value = null;
   markAvatarDomainFailed(domain.value);
 }
 
@@ -173,9 +202,10 @@ function handleToggle() {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 6px;
+  padding: 5px;
   background: #ffffff;
   border-radius: 50%;
+  overflow: hidden;
   opacity: 0;
   transition: opacity 180ms ease;
 
@@ -187,8 +217,8 @@ function handleToggle() {
     width: 100%;
     height: 100%;
     object-fit: contain;
-    border-radius: 4px;
     display: block;
+    transform-origin: center;
   }
 }
 
