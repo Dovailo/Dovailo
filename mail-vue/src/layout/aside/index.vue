@@ -96,6 +96,9 @@ const logoUrl = `${import.meta.env.BASE_URL}mail.png`
 const titleUsesDisplayFont = computed(() => !/\p{Script=Han}/u.test(settingStore.settings.title || ''))
 
 function openCompose() {
+  if (window.innerWidth < 1025) {
+    uiStore.asideShow = false
+  }
   uiStore.writerRef.open()
 }
 
@@ -291,6 +294,11 @@ function openCompose() {
 }
 
 .scroll {
-
+  height: 100%;
+  padding-top: var(--safe-top);
+  padding-bottom: calc(16px + var(--safe-bottom));
+  padding-left: var(--safe-left);
+  box-sizing: border-box;
+  background: var(--aside-bg-gradient, var(--aside-backgound));
 }
 </style>

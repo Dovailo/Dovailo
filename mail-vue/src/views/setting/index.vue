@@ -1715,5 +1715,37 @@ function submitPwd() {
   display: flex;
   align-items: center;
   gap: 8px;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 640px) {
+  .setting-scroll {
+    padding-bottom: calc(20px + var(--safe-bottom));
+  }
+
+  .mcp-endpoint-box {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .mcp-endpoint-url {
+    width: 100%;
+    word-break: break-all;
+  }
+
+  .mcp-audit-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .mcp-audit-controls {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .mcp-audit-toolbar-btns {
+    width: 100%;
+  }
 }
 </style>

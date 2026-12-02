@@ -614,10 +614,13 @@ path[fill="#ffdda1"] {
 
   .scrollbar {
     width: 100%;
+    flex: 1;
+    min-height: 0;
     height: calc(100% - 40px);
     overflow: auto;
     @media (max-width: 767px) {
-      height: calc(100% - 98px);
+      height: calc(100% - 44px);
+      padding-bottom: calc(12px + var(--safe-bottom));
     }
 
     .empty {
@@ -709,8 +712,10 @@ path[fill="#ffdda1"] {
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        border-radius: 6px;
-        padding: 2px;
+        border-radius: 8px;
+        padding: 4px;
+        min-width: 30px;
+        min-height: 30px;
         transition: background-color 0.15s ease, transform 0.15s ease;
 
         &:hover {

@@ -1,25 +1,41 @@
 <template>
   <div class="box">
     <div class="header-actions">
-      <Icon class="icon" icon="material-symbols-light:arrow-back-ios-new" width="20" height="20" @click="handleBack"/>
-      <el-tooltip v-if="emailStore.contentData.showRestore" effect="dark" :content="$t('restore')">
-        <Icon class="icon" icon="fluent:arrow-undo-20-regular" width="20" height="20" @click="handleRestore"/>
-      </el-tooltip>
-      <el-tooltip effect="dark" :content="emailStore.contentData.delType === 'trash' ? $t('permanentDelete') : $t('delete')">
-        <Icon v-perm="'email:delete'" class="icon" icon="uiw:delete" width="16" height="16" @click="handleDelete"/>
-      </el-tooltip>
-      <span class="star" v-if="emailStore.contentData.showStar">
-        <Icon class="icon" @click="changeStar" v-if="email.isStar" icon="fluent-color:star-16" width="20" height="20"/>
-        <Icon class="icon" @click="changeStar" v-else icon="solar:star-line-duotone" width="18.5" height="18.5"/>
+      <span class="action-btn back-btn" @click="handleBack">
+        <Icon class="icon" icon="material-symbols-light:arrow-back-ios-new" width="20" height="20"/>
       </span>
-      <Icon class="icon" v-if="emailStore.contentData.showReply" v-perm="'email:send'"  @click="openReply" icon="fluent-mdl2:reply" width="19" height="19" />
-      <Icon class="icon" v-if="emailStore.contentData.showReply" v-perm="'email:send'"  @click="openForward" icon="iconoir:arrow-up-right" width="20" height="20" />
-      <el-tooltip effect="dark" :content="$t('viewRawEmail')">
-        <Icon class="icon" icon="fluent:code-20-regular" width="20" height="20" @click="openRawEmail" />
-      </el-tooltip>
-      <el-tooltip effect="dark" :content="$t('downloadEmail')">
-        <Icon class="icon" :class="{ 'is-disabled': downloadLoading }" icon="system-uicons:push-down" width="20" height="20" @click="handleDownloadEmail" />
-      </el-tooltip>
+      <div class="header-actions-group">
+        <el-tooltip v-if="emailStore.contentData.showRestore" effect="dark" :content="$t('restore')">
+          <span class="action-btn" @click="handleRestore">
+            <Icon class="icon" icon="fluent:arrow-undo-20-regular" width="20" height="20"/>
+          </span>
+        </el-tooltip>
+        <el-tooltip effect="dark" :content="emailStore.contentData.delType === 'trash' ? $t('permanentDelete') : $t('delete')">
+          <span v-perm="'email:delete'" class="action-btn" @click="handleDelete">
+            <Icon class="icon" icon="uiw:delete" width="16" height="16"/>
+          </span>
+        </el-tooltip>
+        <span class="star action-btn" v-if="emailStore.contentData.showStar" @click="changeStar">
+          <Icon class="icon" v-if="email.isStar" icon="fluent-color:star-16" width="20" height="20"/>
+          <Icon class="icon" v-else icon="solar:star-line-duotone" width="18.5" height="18.5"/>
+        </span>
+        <span class="action-btn" v-if="emailStore.contentData.showReply" v-perm="'email:send'" @click="openReply">
+          <Icon class="icon" icon="fluent-mdl2:reply" width="19" height="19" />
+        </span>
+        <span class="action-btn" v-if="emailStore.contentData.showReply" v-perm="'email:send'" @click="openForward">
+          <Icon class="icon" icon="iconoir:arrow-up-right" width="20" height="20" />
+        </span>
+        <el-tooltip effect="dark" :content="$t('viewRawEmail')">
+          <span class="action-btn" @click="openRawEmail">
+            <Icon class="icon" icon="fluent:code-20-regular" width="20" height="20" />
+          </span>
+        </el-tooltip>
+        <el-tooltip effect="dark" :content="$t('downloadEmail')">
+          <span class="action-btn" :class="{ 'is-disabled': downloadLoading }" @click="handleDownloadEmail">
+            <Icon class="icon" icon="system-uicons:push-down" width="20" height="20" />
+          </span>
+        </el-tooltip>
+      </div>
     </div>
     <div></div>
     <el-scrollbar class="scrollbar">
@@ -643,22 +659,73 @@ const handleDelete = () => {
 <style scoped lang="scss">
 .box {
   height: 100%;
+  display: flex;
+  flex-direction: column;
   overflow: hidden;
 }
 
 .header-actions {
-  padding: 9px 15px 9px;
+  flex-shrink: 0;
+  padding: 5px 12px;
+  min-height: 44px;
   display: flex;
   align-items: center;
-  gap: 20px;
+  gap: 8px;
   box-shadow: var(--header-actions-border);
   font-size: 18px;
-  .star {
+
+  .header-actions-group {
     display: flex;
     align-items: center;
-    justify-content: center;
-    min-width: 21px;
+    gap: 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    &::-webkit-scrollbar {
+      display: none;
+    }
+    @media (max-width: 767px) {
+      margin-left: auto;
+      gap: 2px;
+    }
   }
+
+  .action-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background-color 0.15s ease, transform 0.12s ease;
+
+    &:hover {
+      background: var(--base-fill);
+    }
+
+    &:active {
+      background: var(--base-fill);
+      transform: scale(0.92);
+    }
+
+    &.is-disabled {
+      opacity: 0.45;
+      pointer-events: none;
+    }
+
+    @media (max-width: 767px) {
+      width: 36px;
+      height: 36px;
+    }
+  }
+
+  .star {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
   .icon {
     cursor: pointer;
   }
@@ -666,24 +733,27 @@ const handleDelete = () => {
 
 
 .scrollbar {
-  height: calc(100% - 38px);
+  flex: 1;
+  min-height: 0;
   width: 100%;
 }
 
 .container {
   font-size: 14px;
-  padding-left: 20px;
-  padding-right: 20px;
-  padding-top: 10px;
+  padding: 12px 20px calc(24px + var(--safe-bottom));
   @media (max-width: 1023px) {
-    padding-left: 15px;
-    padding-right: 15px;
+    padding: 10px 14px calc(28px + var(--safe-bottom));
   }
 
   .email-title {
     font-size: 20px;
     font-weight: bold;
     margin-bottom: 10px;
+    line-height: 1.35;
+    word-break: break-word;
+    @media (max-width: 767px) {
+      font-size: 18px;
+    }
   }
 
   .htm-scrollbar {
@@ -1008,6 +1078,25 @@ const handleDelete = () => {
   grid-template-columns: 88px 1fr;
   gap: 8px;
   align-items: center;
+
+  @media (max-width: 560px) {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+}
+
+@media (max-width: 767px) {
+  .container .content .att {
+    width: 100%;
+    margin-top: 20px;
+    margin-bottom: 16px;
+    padding: 12px;
+
+    .att-box {
+      min-width: 0;
+      width: 100%;
+    }
+  }
 }
 
 .raw-meta-label {

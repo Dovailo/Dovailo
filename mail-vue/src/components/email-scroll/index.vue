@@ -1500,6 +1500,43 @@ function renderHighlight(value) {
     margin-top: 8px;
     margin-left: 15px;
   }
+
+  @media (max-width: 767px) {
+    min-height: 44px;
+    padding: 4px 12px;
+    gap: 10px;
+
+    .header-left {
+      column-gap: 16px;
+    }
+
+    .icon {
+      padding: 6px;
+      margin: -6px;
+      box-sizing: content-box;
+      border-radius: 8px;
+    }
+
+    .more-icon {
+      margin-top: 2px;
+      margin-left: 8px;
+    }
+  }
+}
+
+@media (max-width: 767px) {
+  .email-row {
+    &:active {
+      background-color: var(--email-hover-background);
+    }
+
+    .title .email-text .code-tag {
+      height: 24px;
+      line-height: 22px;
+      padding: 0 9px;
+      font-size: 13px;
+    }
+  }
 }
 
 .del-status {

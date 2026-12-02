@@ -20,10 +20,9 @@ const darkMediaQuery = window.matchMedia('(prefers-color-scheme: dark)')
 
 function applyResolvedDark(nextIsDark) {
   document.documentElement.classList.toggle('dark', nextIsDark)
-  const isMobile = !window.matchMedia('(pointer: fine) and (hover: hover)').matches
   document.getElementById('theme-color-meta')?.setAttribute(
     'content',
-    nextIsDark ? (isMobile ? '#141414' : '#0A0A0A') : (isMobile ? '#0F172A' : '#F4F7FB')
+    nextIsDark ? '#141414' : '#FFFFFF'
   )
   uiStore.dark = nextIsDark
 }
