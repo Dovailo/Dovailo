@@ -595,7 +595,7 @@ path[fill="#ffdda1"] {
 <style scoped lang="scss">
 .account-box {
   border-right: 1px solid var(--light-border-color) !important;
-  background-color: var(--extra-light-fill);
+  background-color: var(--account-panel-background);
   height: 100%;
   overflow: hidden;
   display: flex;
@@ -676,7 +676,7 @@ path[fill="#ffdda1"] {
   }
 
   .item {
-    background-color: var(--el-bg-color);
+    background-color: var(--account-card-background);
     border-radius: 12px;
     border: 1px solid var(--light-border-color);
     box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
@@ -686,7 +686,7 @@ path[fill="#ffdda1"] {
     transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
 
     &:hover {
-      border-color: rgba(37, 99, 235, 0.28);
+      border-color: rgba(var(--accent-rgb), 0.28);
       box-shadow: 0 4px 12px -4px rgba(15, 23, 42, 0.08);
     }
 
@@ -749,7 +749,7 @@ path[fill="#ffdda1"] {
         transition: background-color 0.15s ease, transform 0.15s ease;
 
         &:hover {
-          background: rgba(37, 99, 235, 0.08);
+          background: rgba(var(--accent-rgb), 0.08);
           transform: translateY(-1px);
         }
 
@@ -781,7 +781,7 @@ path[fill="#ffdda1"] {
 
     .account {
       font-weight: 600;
-      color: var(--el-color-primary);
+      color: var(--accent-active-text);
     }
   }
 }

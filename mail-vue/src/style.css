@@ -139,6 +139,8 @@ button, input, select, textarea {
     --regular-text-color: #475569;
     --light-border-color: #E2E8F0;
     --aside-right-border: 1px 0 0 rgba(15, 23, 42, 0.08);
+    --account-panel-background: #F8FAFC;
+    --account-card-background: #FFFFFF;
     --choose-account-background: #EFF6FF;
     --el-text-color-regular: var(--el-text-color-primary);
     --email-scroll-content-color: rgba(15, 23, 42, 0.45);
@@ -216,6 +218,8 @@ html.dark {
     --regular-text-color: #BFBDBC;
     --light-border-color: #2A2A2D;
     --aside-right-border: 1px 0 0 #262628;
+    --account-panel-background: #141414;
+    --account-card-background: #1A1A1C;
     --choose-account-background: #262628;
     --email-scroll-content-color: rgba(255, 255, 255, 0.36);
     --search-hit-background: #8A6A12;
