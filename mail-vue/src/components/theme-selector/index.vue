@@ -189,7 +189,7 @@ function changeDark(nextIsDark, origin) {
       background: #0f0f10;
 
       i:first-child {
-        background: #3b82f6;
+        background: var(--el-color-primary);
       }
     }
   }
@@ -220,7 +220,7 @@ function changeDark(nextIsDark, origin) {
         background: #0f0f10;
 
         i:first-child {
-          background: #3b82f6;
+          background: var(--el-color-primary);
         }
       }
     }

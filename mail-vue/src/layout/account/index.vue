@@ -682,7 +682,7 @@ path[fill="#ffdda1"] {
         height: 20px;
         padding: 0 6px;
         border-radius: 999px;
-        background: linear-gradient(135deg, #38bdf8, #2563eb);
+        background: var(--dovailo-badge-grad);
         color: #fff;
         font-size: 11.5px;
         font-weight: 700;
@@ -746,8 +746,8 @@ path[fill="#ffdda1"] {
 
   .item-choose {
     background: var(--choose-account-background);
-    border-color: rgba(37, 99, 235, 0.38);
-    box-shadow: 0 4px 14px -6px rgba(37, 99, 235, 0.25);
+    border-color: rgba(var(--accent-rgb), 0.38);
+    box-shadow: 0 4px 14px -6px rgba(var(--accent-rgb), 0.25);
 
     .account {
       font-weight: 600;

@@ -578,6 +578,16 @@ const en = {
     rawModeFull: 'Full Source (.eml)',
     rawModeHeaders: 'Headers Only',
     rawCopySource: 'Copy Source',
+    accentColor: 'Accent Color',
+    accentBlue: 'Sky Blue (Default)',
+    accentIndigo: 'Indigo',
+    accentPurple: 'Violet',
+    accentRose: 'Rose',
+    accentOrange: 'Sunset Orange',
+    accentAmber: 'Amber',
+    accentEmerald: 'Emerald',
+    accentTeal: 'Teal',
+    accentCustom: 'Custom',
 }
 
 export default en

@@ -234,9 +234,9 @@ function go(name) {
       rgba(232, 241, 255, 0.78) 100%
     );
     box-shadow:
-      0 3px 12px rgba(37, 99, 235, 0.16),
+      0 3px 12px rgba(var(--accent-rgb), 0.16),
       inset 0 1px 0 rgba(255, 255, 255, 1),
-      inset 0 -0.5px 0 rgba(37, 99, 235, 0.14);
+      inset 0 -0.5px 0 rgba(var(--accent-rgb), 0.14);
     transition:
       transform 380ms cubic-bezier(0.32, 1.28, 0.48, 1),
       width 320ms cubic-bezier(0.32, 1.28, 0.48, 1),
@@ -289,13 +289,13 @@ function go(name) {
     height: 16px;
     padding: 0 4px;
     border-radius: 999px;
-    background: linear-gradient(135deg, #38bdf8, #2563eb);
+    background: var(--dovailo-badge-grad);
     color: #fff;
     font-size: 10px;
     font-weight: 700;
     line-height: 16px;
     text-align: center;
-    box-shadow: 0 2px 8px rgba(37, 99, 235, 0.45);
+    box-shadow: 0 2px 8px rgba(var(--accent-rgb), 0.45);
   }
 
   .tab-label {
@@ -350,7 +350,7 @@ function go(name) {
     color: rgba(235, 238, 245, 0.68);
 
     &.active {
-      color: #60a5fa;
+      color: var(--accent-active-text);
     }
   }
 }

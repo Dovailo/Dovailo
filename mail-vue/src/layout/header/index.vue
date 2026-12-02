@@ -568,7 +568,7 @@ onBeforeUnmount(() => {
 
     .avatar-text {
       box-sizing: border-box;
-      background: linear-gradient(135deg, rgba(56, 189, 248, 0.15), rgba(99, 102, 241, 0.18));
+      background: rgba(var(--accent-rgb), 0.14);
       color: var(--el-color-primary);
       font-weight: 700;
       font-size: 13.5px;
@@ -578,7 +578,7 @@ onBeforeUnmount(() => {
       justify-content: center;
       align-items: center;
       border-radius: 50%;
-      border: 1.5px solid rgba(37, 99, 235, 0.22);
+      border: 1.5px solid rgba(var(--accent-rgb), 0.28);
       overflow: hidden;
 
       .avatar-img {

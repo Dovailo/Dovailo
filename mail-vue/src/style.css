@@ -120,8 +120,11 @@ button, input, select, textarea {
     --el-color-primary-light-5: #93C5FD;
     --el-color-primary-light-7: #BFDBFE;
     --el-color-primary-light-9: #EFF6FF;
+    --accent-rgb: 37, 99, 235;
+    --accent-active-text: #2563EB;
 
     --dovailo-grad: linear-gradient(135deg, #38BDF8 0%, #2563EB 55%, #6366F1 100%);
+    --dovailo-badge-grad: linear-gradient(135deg, #38BDF8, #2563EB);
     --extra-light-fill: #F8FAFC;
     --settings-page-background: #F4F7FB;
     --light-ill: #F1F5F9;
@@ -167,6 +170,8 @@ html.dark {
     --el-color-primary-light-8: #1E293B;
     --el-color-primary-light-9: rgba(59, 130, 246, 0.12);
     --el-color-primary-dark-2: #60A5FA;
+    --accent-rgb: 59, 130, 246;
+    --accent-active-text: #60A5FA;
 
     --el-bg-color-page: #0A0A0A;
     --el-bg-color: #141414;

@@ -578,5 +578,15 @@ const zh = {
     rawModeFull: '完整源码 (.eml)',
     rawModeHeaders: '仅邮件头',
     rawCopySource: '复制源码',
+    accentColor: '主题色',
+    accentBlue: '晴空蓝（默认）',
+    accentIndigo: '星夜靛',
+    accentPurple: '紫罗兰',
+    accentRose: '绯樱粉',
+    accentOrange: '落日橘',
+    accentAmber: '琥珀金',
+    accentEmerald: '翡翠绿',
+    accentTeal: '松石青',
+    accentCustom: '自定义',
 }
 export default zh

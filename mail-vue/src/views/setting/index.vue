@@ -233,6 +233,56 @@
               <div class="row-label" style="margin-bottom: 12px">{{$t('themeStyle')}}</div>
               <ThemeSelector/>
             </div>
+            <div class="theme-block accent-block">
+              <div class="accent-header">
+                <div class="row-label">{{$t('accentColor')}}</div>
+                <div class="accent-meta">
+                  <span class="accent-current-label">{{ currentAccentLabel }}</span>
+                  <el-button
+                    v-if="uiStore.accentColor && uiStore.accentColor !== 'blue'"
+                    size="small"
+                    text
+                    type="primary"
+                    @click="selectAccentColor('blue')"
+                  >{{$t('reset')}}</el-button>
+                </div>
+              </div>
+              <div class="accent-swatches" role="radiogroup" :aria-label="$t('accentColor')">
+                <button
+                  v-for="preset in accentPresets"
+                  :key="preset.id"
+                  type="button"
+                  class="accent-swatch"
+                  :class="{ active: activeAccentId === preset.id }"
+                  :style="{
+                    '--swatch-color': uiStore.dark ? preset.dark : preset.light,
+                    backgroundColor: uiStore.dark ? preset.dark : preset.light
+                  }"
+                  :title="$t(preset.labelKey)"
+                  :aria-label="$t(preset.labelKey)"
+                  :aria-checked="activeAccentId === preset.id"
+                  role="radio"
+                  @click="selectAccentColor(preset.id)"
+                >
+                  <Icon v-if="activeAccentId === preset.id" icon="fluent:checkmark-16-filled" width="15" height="15"/>
+                </button>
+                <label
+                  class="accent-swatch accent-swatch-custom"
+                  :class="{ active: isCustomAccentActive }"
+                  :style="isCustomAccentActive ? { '--swatch-color': customAccentHex, background: customAccentHex } : {}"
+                  :title="$t('accentCustom')"
+                >
+                  <input
+                    type="color"
+                    class="accent-color-input"
+                    :value="customAccentHex"
+                    @input="onCustomAccentInput"
+                  />
+                  <Icon v-if="isCustomAccentActive" icon="fluent:checkmark-16-filled" width="15" height="15"/>
+                  <Icon v-else icon="fluent:color-20-regular" width="16" height="16"/>
+                </label>
+              </div>
+            </div>
             <div class="setting-row">
               <div class="row-meta">
                 <div class="row-label">{{$t('darkModeCompat')}}</div>
@@ -484,6 +534,7 @@ import {useSettingStore} from "@/store/setting.js";
 import {useUiStore} from "@/store/ui.js";
 import ThemeSelector from "@/components/theme-selector/index.vue";
 import AvatarCropper from "@/components/avatar-cropper/index.vue";
+import {ACCENT_PRESETS, DEFAULT_ACCENT_COLOR, isCustomHexAccent} from "@/utils/theme-color.js";
 import QRCode from "qrcode";
 import {totpStatus, totpSetup, totpEnable, totpDisable} from "@/request/totp.js";
 import {PUSH_STATE, clearLocalPush, disablePush, enablePush, getPushState, getPushShowEmail, setPushShowEmail} from "@/push/push.js";
@@ -503,6 +554,28 @@ const avatarInputRef = ref(null)
 const avatarLoading = ref(false)
 
 const avatarLoadError = ref(false)
+
+const accentPresets = ACCENT_PRESETS
+const activeAccentId = computed(() => uiStore.accentColor || DEFAULT_ACCENT_COLOR)
+const isCustomAccentActive = computed(() => isCustomHexAccent(activeAccentId.value))
+const customAccentHex = computed(() => (isCustomAccentActive.value ? activeAccentId.value : '#2563EB'))
+const currentAccentLabel = computed(() => {
+  const matched = accentPresets.find(item => item.id === activeAccentId.value)
+  if (matched) return t(matched.labelKey)
+  if (isCustomAccentActive.value) return `${t('accentCustom')} ${activeAccentId.value.toUpperCase()}`
+  return t('accentBlue')
+})
+
+function selectAccentColor(value) {
+  uiStore.accentColor = value || DEFAULT_ACCENT_COLOR
+}
+
+function onCustomAccentInput(event) {
+  const val = String(event?.target?.value || '').trim().toUpperCase()
+  if (isCustomHexAccent(val)) {
+    uiStore.accentColor = val
+  }
+}
 const userAvatarUrl = computed(() => {
   return userStore.user.avatar ? cvtR2Url(userStore.user.avatar) : ''
 })
@@ -1262,13 +1335,13 @@ function submitPwd() {
   font-size: 22px;
   font-weight: 700;
   color: var(--el-color-primary);
-  background: linear-gradient(135deg, rgba(56, 189, 248, 0.16), rgba(99, 102, 241, 0.18));
-  border: 2px solid rgba(37, 99, 235, 0.22);
+  background: rgba(var(--accent-rgb), 0.14);
+  border: 2px solid rgba(var(--accent-rgb), 0.28);
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 
   &:hover {
     transform: scale(1.03);
-    box-shadow: 0 8px 20px -6px rgba(37, 99, 235, 0.35);
+    box-shadow: 0 8px 20px -6px rgba(var(--accent-rgb), 0.35);
 
     .avatar-hover-mask {
       opacity: 1;
@@ -1585,8 +1658,87 @@ function submitPwd() {
 /* 新邮件通知子开关 */
 .push-sub-row {
   padding-left: 16px;
-  border-left: 2px solid rgba(37, 99, 235, 0.28);
+  border-left: 2px solid rgba(var(--accent-rgb), 0.32);
   margin-top: -2px;
+}
+
+.accent-block {
+  padding-top: 14px;
+  border-top: 1px solid var(--light-border-color);
+}
+
+.accent-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.accent-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.accent-current-label {
+  font-size: 12.5px;
+  color: var(--secondary-text-color);
+}
+
+.accent-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 11px;
+
+  @media (max-width: 767px) {
+    gap: 9px;
+  }
+}
+
+.accent-swatch {
+  position: relative;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  cursor: pointer;
+  flex-shrink: 0;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.16);
+  transition: transform 0.16s ease, box-shadow 0.18s ease;
+
+  &:hover {
+    transform: scale(1.08);
+  }
+
+  &:active {
+    transform: scale(0.92);
+  }
+
+  &.active {
+    box-shadow: 0 0 0 2px var(--el-bg-color), 0 0 0 4px var(--swatch-color, var(--el-color-primary));
+  }
+}
+
+.accent-swatch-custom {
+  background: conic-gradient(from 0deg, #ef4444, #f59e0b, #10b981, #3b82f6, #8b5cf6, #ec4899, #ef4444);
+  color: #ffffff;
+  overflow: hidden;
+}
+
+.accent-color-input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+  width: 100%;
+  height: 100%;
 }
 
 /* 两步验证 (2FA) */

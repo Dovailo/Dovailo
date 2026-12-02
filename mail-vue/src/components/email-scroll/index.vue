@@ -1403,8 +1403,8 @@ function renderHighlight(value) {
         font-variant-numeric: tabular-nums;
         letter-spacing: 0.03em;
         color: var(--el-color-primary);
-        background: rgba(37, 99, 235, 0.1);
-        border: 1px solid rgba(37, 99, 235, 0.18);
+        background: rgba(var(--accent-rgb), 0.1);
+        border: 1px solid rgba(var(--accent-rgb), 0.18);
         overflow: hidden;
         white-space: nowrap;
         text-overflow: ellipsis;
@@ -1412,7 +1412,7 @@ function renderHighlight(value) {
         transition: background-color 0.15s ease;
 
         &:hover {
-          background: rgba(37, 99, 235, 0.16);
+          background: rgba(var(--accent-rgb), 0.16);
         }
       }
 

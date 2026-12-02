@@ -194,8 +194,8 @@ function handleToggle() {
 
 .avatar-back {
   transform: rotateY(180deg);
-  background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+  background: var(--dovailo-badge-grad);
   color: #ffffff;
-  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
+  box-shadow: 0 4px 12px rgba(var(--accent-rgb), 0.35);
 }
 </style>

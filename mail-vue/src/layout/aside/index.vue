@@ -174,7 +174,7 @@ function openCompose() {
   margin: 4px 14px 16px;
   border: 0;
   border-radius: 12px;
-  background: linear-gradient(135deg, #38bdf8 0%, #2563eb 55%, #6366f1 100%);
+  background: var(--dovailo-grad);
   background-size: 160% 100%;
   color: #ffffff;
   font-family: inherit;
@@ -182,7 +182,7 @@ function openCompose() {
   font-weight: 600;
   line-height: 1;
   cursor: pointer;
-  box-shadow: 0 8px 20px -6px rgba(37, 99, 235, 0.55);
+  box-shadow: 0 8px 20px -6px rgba(var(--accent-rgb), 0.55);
   transition: background-position 0.35s ease, transform 0.2s ease, box-shadow 0.25s ease;
 
   &:hover {
@@ -256,14 +256,14 @@ function openCompose() {
   height: 20px;
   padding: 0 6px;
   border-radius: 999px;
-  background: linear-gradient(135deg, #38bdf8, #2563eb);
+  background: var(--dovailo-badge-grad);
   color: #fff;
   font-size: 11.5px;
   font-weight: 700;
   line-height: 20px;
   text-align: center;
   flex-shrink: 0;
-  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.45);
+  box-shadow: 0 2px 8px rgba(var(--accent-rgb), 0.45);
 }
 
 .menu-name {
