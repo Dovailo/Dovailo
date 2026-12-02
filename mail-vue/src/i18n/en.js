@@ -566,6 +566,9 @@ const en = {
     mcpAuditColDuration: 'Duration',
     mcpAuditStatusOk: 'OK',
     mcpAuditStatusErr: 'Error',
+    mcpAuditFilterAll: 'All',
+    mcpAuditFilterTool: 'Filter by tool',
+    mcpAuditTotal: '{total} total',
 }
 
 export default en

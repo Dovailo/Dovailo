@@ -11,14 +11,26 @@ import verifyRecordService from './verify-record-service';
 import userContext from '../security/user-context';
 import domainUtils from '../utils/domain-uitls';
 
+function isMissingColumnError(e) {
+	return [e?.message, e?.cause?.message].some(
+		msg => typeof msg === 'string' && (msg.includes('no such column') || msg.includes('has no column named'))
+	);
+}
+
+function isDuplicateColumnError(e) {
+	return [e?.message, e?.cause?.message].some(
+		msg => typeof msg === 'string' && msg.includes('duplicate column')
+	);
+}
+
 const settingService = {
 
 	async ensureLoginUiColumn(c) {
 		try {
 			await c.env.db.prepare(`ALTER TABLE setting ADD COLUMN login_ui TEXT NOT NULL DEFAULT '{}';`).run();
 		} catch (e) {
-			if (!String(e?.message || '').includes('duplicate column')) {
-				console.warn('ensureLoginUiColumn:', e?.message);
+			if (!isDuplicateColumnError(e)) {
+				console.warn('ensureLoginUiColumn:', e?.cause?.message || e?.message);
 			}
 		}
 	},
@@ -27,8 +39,8 @@ const settingService = {
 		try {
 			await c.env.db.prepare(`ALTER TABLE setting ADD COLUMN ai_config TEXT NOT NULL DEFAULT '{}';`).run();
 		} catch (e) {
-			if (!String(e?.message || '').includes('duplicate column')) {
-				console.warn('ensureAiConfigColumn:', e?.message);
+			if (!isDuplicateColumnError(e)) {
+				console.warn('ensureAiConfigColumn:', e?.cause?.message || e?.message);
 			}
 		}
 	},
@@ -59,8 +71,14 @@ const settingService = {
 		let settingRow;
 		try {
 			settingRow = await orm(c).select().from(setting).get();
+			// D1 DQS fallback: missing columns in SELECT can silently return the literal column name
+			if (settingRow && (settingRow.loginUi === 'login_ui' || settingRow.aiConfig === 'ai_config')) {
+				await this.ensureLoginUiColumn(c);
+				await this.ensureAiConfigColumn(c);
+				settingRow = await orm(c).select().from(setting).get();
+			}
 		} catch (e) {
-			if (String(e?.message || '').includes('no such column')) {
+			if (isMissingColumnError(e)) {
 				await this.ensureLoginUiColumn(c);
 				await this.ensureAiConfigColumn(c);
 				settingRow = await orm(c).select().from(setting).get();
@@ -233,7 +251,7 @@ const settingService = {
 		try {
 			await orm(c).update(setting).set({ ...params }).returning().get();
 		} catch (e) {
-			if (String(e?.message || '').includes('no such column')) {
+			if (isMissingColumnError(e)) {
 				await this.ensureLoginUiColumn(c);
 				await this.ensureAiConfigColumn(c);
 				await orm(c).update(setting).set({ ...params }).returning().get();

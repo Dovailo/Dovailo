@@ -566,5 +566,8 @@ const zh = {
     mcpAuditColDuration: '耗时',
     mcpAuditStatusOk: '成功',
     mcpAuditStatusErr: '失败',
+    mcpAuditFilterAll: '全部状态',
+    mcpAuditFilterTool: '按工具名筛选',
+    mcpAuditTotal: '共 {total} 条',
 }
 export default zh

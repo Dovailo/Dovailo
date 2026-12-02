@@ -335,11 +335,25 @@
           </div>
         </el-dialog>
 
-        <el-dialog v-model="mcpAuditShow" :title="$t('mcpAuditLogTitle')" width="720" align-center>
+        <el-dialog v-model="mcpAuditShow" :title="$t('mcpAuditLogTitle')" width="780" align-center>
           <div class="mcp-audit-dialog">
             <div class="mcp-audit-toolbar">
-              <span class="mcp-audit-tip">{{$t('mcpAuditRetentionTip')}}</span>
+              <span class="mcp-audit-tip">{{$t('mcpAuditRetentionTip')}} ({{$t('mcpAuditTotal', { total: mcpAuditTotal })}})</span>
               <div class="mcp-audit-toolbar-btns">
+                <el-input
+                  v-model="mcpAuditToolFilter"
+                  size="small"
+                  clearable
+                  :placeholder="$t('mcpAuditFilterTool')"
+                  style="width: 160px"
+                  @keyup.enter="loadMcpAuditLogs"
+                  @clear="loadMcpAuditLogs"
+                />
+                <el-select v-model="mcpAuditStatusFilter" size="small" style="width: 96px" @change="loadMcpAuditLogs">
+                  <el-option value="" :label="$t('mcpAuditFilterAll')" />
+                  <el-option value="0" :label="$t('mcpAuditStatusOk')" />
+                  <el-option value="1" :label="$t('mcpAuditStatusErr')" />
+                </el-select>
                 <el-button size="small" :loading="mcpAuditLoading" @click="loadMcpAuditLogs">{{$t('refresh')}}</el-button>
                 <el-button size="small" type="danger" plain :disabled="!mcpAuditLogs.length" :loading="mcpAuditClearing" @click="handleClearMcpAuditLogs">{{$t('mcpAuditClear')}}</el-button>
               </div>
@@ -614,6 +628,9 @@ const mcpAuditShow = ref(false)
 const mcpAuditLoading = ref(false)
 const mcpAuditClearing = ref(false)
 const mcpAuditLogs = ref([])
+const mcpAuditTotal = ref(0)
+const mcpAuditStatusFilter = ref('')
+const mcpAuditToolFilter = ref('')
 
 const mcpEndpointUrl = computed(() => {
   const base = import.meta.env.VITE_BASE_URL || '/api'
@@ -716,10 +733,15 @@ async function toggleMcpAudit(val) {
 async function loadMcpAuditLogs() {
   mcpAuditLoading.value = true
   try {
-    const res = await mcpAuditLogsList({ limit: 100 })
+    const params = { limit: 100 }
+    if (mcpAuditStatusFilter.value !== '') params.status = mcpAuditStatusFilter.value
+    if (mcpAuditToolFilter.value.trim()) params.toolName = mcpAuditToolFilter.value.trim()
+    const res = await mcpAuditLogsList(params)
     mcpAuditLogs.value = res?.list || []
+    mcpAuditTotal.value = Number(res?.total || 0)
   } catch {
     mcpAuditLogs.value = []
+    mcpAuditTotal.value = 0
   } finally {
     mcpAuditLoading.value = false
   }
@@ -740,6 +762,7 @@ function handleClearMcpAuditLogs() {
     try {
       await mcpAuditLogsClear()
       mcpAuditLogs.value = []
+      mcpAuditTotal.value = 0
       ElMessage({
         message: t('mcpAuditClearSuccess'),
         type: 'success',

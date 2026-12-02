@@ -143,7 +143,11 @@ Dovailo
 }
 ```
 
-内置工具包括：`list_mailboxes`、`create_mailbox`、`list_emails`、`get_email`、`get_latest_verification_code`、`mark_email_read`、`delete_email`、`send_email`。
+内置工具覆盖四大场景（按密钥只读/读写权限与用户 RBAC 权限动态下发并支持 7 天自动清理审计日志）：
+- **邮件查询与读取**：`list_mailboxes`、`list_emails`、`get_email`、`get_latest_verification_code`，以及管理员全局检索 `admin_search_emails`、`admin_get_email`
+- **发送、回复与删除**：`send_email`、`reply_email`、`mark_email_read`、`star_email`、`delete_email`、`restore_email`、`permanent_delete_email`、`admin_delete_email`
+- **账户与管理查询**：`create_mailbox`、`delete_mailbox`、`get_my_profile`、`admin_list_users`、`admin_get_user_mailboxes`、`admin_list_roles`、`admin_list_reg_keys`、`admin_get_settings`
+- **邮件统计分析**：`get_mailbox_stats`、`admin_get_analytics`
 
 ## 开源协议
 
