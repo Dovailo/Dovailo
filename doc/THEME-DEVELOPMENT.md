@@ -145,6 +145,8 @@ export default function defineTheme(ctx) {
 - `layout`：主应用外壳（访问 `/system-settings` 时受管理员保护机制强制回退默认布局）
 - `aside`：左侧导航栏
 - `header`：顶部工具栏
+- `mobile-subnav`：移动端顶部次级导航条
+- `mobile-tabbar`：移动端底部导航栏（Tabbar）
 - `login`：登录 / 注册页
 - `email`：收件箱
 - `content`：邮件详情页

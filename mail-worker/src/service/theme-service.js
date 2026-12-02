@@ -10,6 +10,8 @@ const ALLOWED_SLOTS = new Set([
 	'layout',
 	'aside',
 	'header',
+	'mobile-subnav',
+	'mobile-tabbar',
 	'login',
 	'email',
 	'content',

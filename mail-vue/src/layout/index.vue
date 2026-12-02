@@ -14,9 +14,9 @@
         <el-header class="layout-header">
             <ThemeViewSlot name="header" :fallback="Header" :protect-admin="true" />
         </el-header>
-        <MobileSubnav />
+        <ThemeViewSlot name="mobile-subnav" :fallback="MobileSubnav" />
         <Main />
-        <MobileTabbar />
+        <ThemeViewSlot name="mobile-tabbar" :fallback="MobileTabbar" />
       </el-main>
     </el-container>
   </el-container>
