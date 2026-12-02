@@ -1,19 +1,20 @@
 <template>
   <el-container class="layout">
+    <div
+        :class="(uiStore.asideShow && isMobile)? 'overlay-show':'overlay-hide'"
+        @click="uiStore.asideShow = false"
+    ></div>
     <el-aside
         class="aside"
         :class="uiStore.asideShow ? 'aside-show' : 'el-aside-hide'">
       <Aside />
     </el-aside>
-    <div
-        :class="(uiStore.asideShow && isMobile)? 'overlay-show':'overlay-hide'"
-        @click="uiStore.asideShow = false"
-    ></div>
     <el-container class="main-container">
       <el-main class="layout-main">
         <el-header class="layout-header">
             <Header />
         </el-header>
+        <MobileSubnav />
         <Main />
         <MobileTabbar />
       </el-main>
@@ -26,6 +27,7 @@
 import Aside from '@/layout/aside/index.vue'
 import Header from '@/layout/header/index.vue'
 import Main from '@/layout/main/index.vue'
+import MobileSubnav from '@/layout/mobile-subnav/index.vue'
 import MobileTabbar from '@/layout/mobile-tabbar/index.vue'
 import { ref, onMounted, onBeforeUnmount, watch } from 'vue'
 import {useUiStore} from "@/store/ui.js";
@@ -80,17 +82,18 @@ onBeforeUnmount(() => {
   height: 100%;
   height: 100dvh;
   z-index: 100;
-  transform: translateX(-100%);
+  transform: translate3d(-100%, 0, 0);
+  pointer-events: none;
   transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .aside-show {
   -webkit-box-shadow: var(--aside-right-border);
   box-shadow: var(--aside-right-border);
-  transform: translateX(0);
+  transform: translate3d(0, 0, 0);
   transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
   z-index: 101;
-  @media (max-width: 1025px) {
+  @media (max-width: 1024px) {
     position: fixed;
     top: 0;
     left: 0;
@@ -135,6 +138,8 @@ onBeforeUnmount(() => {
 
 .el-header,
 .layout-header {
+  position: relative;
+  z-index: 80;
   flex-shrink: 0;
   height: 60px;
   background: var(--el-bg-color);
@@ -168,5 +173,15 @@ onBeforeUnmount(() => {
   display: flex;
   pointer-events: none;
   opacity: 0;
+}
+
+@media (max-width: 767px) {
+  .aside,
+  .aside-show,
+  .el-aside-hide,
+  .overlay-show,
+  .overlay-hide {
+    display: none !important;
+  }
 }
 </style>

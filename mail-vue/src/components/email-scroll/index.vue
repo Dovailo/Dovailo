@@ -21,10 +21,14 @@
         <Icon class="icon reload mobile-hide-refresh" icon="ion:reload" width="18" height="18" @click="refresh"/>
         <slot name="first"></slot>
         <el-tooltip v-if="props.type === 'trash' && getSelectedMailsIds().length > 0" effect="dark" :content="t('restore')">
-          <Icon class="icon" icon="fluent:arrow-undo-20-regular" width="19" height="19" @click="handleRestore"/>
+          <span class="icon-trigger" role="button" tabindex="0" @click="handleRestore">
+            <Icon class="icon" icon="fluent:arrow-undo-20-regular" width="19" height="19"/>
+          </span>
         </el-tooltip>
-        <el-tooltip v-if="getSelectedMailsIds().length > 0" effect="dark" :content="props.type === 'trash' ? t('permanentDelete') : t('delete')">
-          <Icon v-perm="'email:delete'" class="icon delete" icon="uiw:delete" width="16" height="16" @click="handleDelete"/>
+        <el-tooltip v-if="getSelectedMailsIds().length > 0" v-perm="'email:delete'" effect="dark" :content="props.type === 'trash' ? t('permanentDelete') : t('delete')">
+          <span class="icon-trigger" role="button" tabindex="0" @click="handleDelete">
+            <Icon class="icon delete" icon="uiw:delete" width="16" height="16"/>
+          </span>
         </el-tooltip>
         <Icon v-perm="'email:delete'" class="icon delete" icon="fluent:mail-read-20-regular" width="21" height="21"
               v-if="getSelectedMailsIds().length > 0 && showUnread"
@@ -1566,6 +1570,13 @@ function renderHighlight(value) {
       white-space: nowrap;
       line-height: 1;
     }
+  }
+
+  .icon-trigger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
   }
 
   .icon {

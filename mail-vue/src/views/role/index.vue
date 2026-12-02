@@ -558,6 +558,11 @@ window.onresize = () => {
 
 :deep(.el-scrollbar__view) {
   height: 100%;
+  @media (max-width: 767px) {
+    height: auto;
+    min-height: 100%;
+    padding-bottom: calc(88px + var(--safe-bottom));
+  }
 }
 
 .btn {

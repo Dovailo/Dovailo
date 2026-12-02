@@ -593,5 +593,7 @@ const zh = {
     refreshing: '正在刷新...',
     refreshed: '已刷新',
     securitySettings: '安全设置',
+    tabStarred: '星标',
+    tabSettings: '设置',
 }
 export default zh

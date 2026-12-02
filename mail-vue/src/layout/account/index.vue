@@ -38,12 +38,10 @@
                   <Icon icon="fluent:settings-24-filled" width="21" height="21" color="#909399"/>
                 </span>
               </el-tooltip>
-              <el-dropdown v-else>
-                <el-tooltip effect="dark" :content="$t('mailboxSettingTip')" placement="bottom" :show-after="250">
-                  <span class="opt-icon-wrap">
-                    <Icon icon="fluent:settings-24-filled" width="21" height="21" color="#909399"/>
-                  </span>
-                </el-tooltip>
+              <el-dropdown v-else trigger="click" placement="bottom-end">
+                <span class="opt-icon-wrap" role="button" tabindex="0" :title="$t('mailboxSettingTip')" :aria-label="$t('mailboxSettingTip')">
+                  <Icon icon="fluent:settings-24-filled" width="21" height="21" color="#909399"/>
+                </span>
                 <template #dropdown>
                   <el-dropdown-menu>
                     <el-dropdown-item v-if="hasPerm('email:send')" @click="openSetName(item)">{{ $t('rename') }}</el-dropdown-item>

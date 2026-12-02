@@ -43,8 +43,10 @@
               </div>
             </div>
             <div class="info-right">
-              <el-dropdown class="setting">
-                <Icon icon="fluent:settings-24-filled" width="21" height="21" style="color: var(--secondary-text-color)"/>
+              <el-dropdown class="setting" trigger="click" placement="bottom-end">
+                <span class="setting-trigger" role="button" tabindex="0" :aria-label="$t('tabSetting')">
+                  <Icon icon="fluent:settings-24-filled" width="21" height="21" style="color: var(--secondary-text-color)"/>
+                </span>
                 <template #dropdown>
                   <el-dropdown-menu>
                     <el-dropdown-item @click="copyCode(item.code)">{{ $t('copy') }}</el-dropdown-item>
@@ -428,6 +430,11 @@ function openAdd() {
     grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
     gap: 15px;
 
+    @media (max-width: 767px) {
+      grid-template-columns: 1fr;
+      padding-bottom: calc(88px + var(--safe-bottom));
+    }
+
     .code-item {
       background: var(--el-bg-color);
       border-radius: 8px;
@@ -545,6 +552,21 @@ function openAdd() {
 
 .setting {
   cursor: pointer;
+}
+
+.setting-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+
+  &:hover {
+    background: var(--base-fill);
+  }
 }
 
 .gen-code {

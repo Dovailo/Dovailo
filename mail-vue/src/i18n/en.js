@@ -593,6 +593,8 @@ const en = {
     refreshing: 'Refreshing...',
     refreshed: 'Updated',
     securitySettings: 'Security',
+    tabStarred: 'Starred',
+    tabSettings: 'Settings',
 }
 
 export default en

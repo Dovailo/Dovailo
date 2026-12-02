@@ -72,6 +72,68 @@ function samplePatch(data, fx, fy) {
     };
 }
 
+/**
+ * Verify that all 4 sides of the square's perimeter are genuinely one flat solid background color.
+ * Photos, illustrations, and textured/gradient icons fail this check even if their 4 corners happen
+ * to share a similar tint — preventing them from ever being shrunk into an inscribed square.
+ */
+function hasFlatSolidPerimeter(data, minX, maxX, minY, maxY, bgR, bgG, bgB) {
+    const bw = maxX - minX + 1;
+    const bh = maxY - minY + 1;
+    if (bw < 10 || bh < 10) return false;
+
+    // Inspect both outer rim (inset 1) and slightly deeper rim (inset 3) along the middle 64% of each edge
+    // so even an illustration with a thin solid outer frame is correctly rejected as non-flat.
+    const insets = [1, 3];
+    const xStart = Math.round(minX + bw * 0.18);
+    const xEnd = Math.round(maxX - bw * 0.18);
+    const yStart = Math.round(minY + bh * 0.18);
+    const yEnd = Math.round(maxY - bh * 0.18);
+
+    const checkLine = (coords) => {
+        let total = 0;
+        let matching = 0;
+        for (const [x, y] of coords) {
+            const idx = (y * SAMPLE_SIZE + x) * 4;
+            const a = data[idx + 3];
+            if (a < 140) continue;
+            total++;
+            if (colorDist(data[idx], data[idx + 1], data[idx + 2], bgR, bgG, bgB) <= 26) {
+                matching++;
+            }
+        }
+        return total >= 4 && matching / total >= 0.9;
+    };
+
+    for (const inset of insets) {
+        const topY = clamp(minY + inset, 0, SAMPLE_SIZE - 1);
+        const botY = clamp(maxY - inset, 0, SAMPLE_SIZE - 1);
+        const leftX = clamp(minX + inset, 0, SAMPLE_SIZE - 1);
+        const rightX = clamp(maxX - inset, 0, SAMPLE_SIZE - 1);
+
+        const top = [];
+        const bottom = [];
+        for (let x = xStart; x <= xEnd; x++) {
+            top.push([x, topY]);
+            bottom.push([x, botY]);
+        }
+
+        const left = [];
+        const right = [];
+        for (let y = yStart; y <= yEnd; y++) {
+            left.push([leftX, y]);
+            right.push([rightX, y]);
+        }
+
+        // Every single one of the 4 sides must be flat solid background color
+        if (!checkLine(top) || !checkLine(bottom) || !checkLine(left) || !checkLine(right)) {
+            return false;
+        }
+    }
+
+    return true;
+}
+
 export function getCachedAvatarFrame(domain) {
     if (!domain) return null;
     return shapeCache.get(domain) || null;
@@ -251,7 +313,13 @@ export function analyzeAvatarShape(img, domain) {
         const maxCornerSpread = Math.max(
             ...opaqueDiags.map(s => colorDist(s.r, s.g, s.b, avgR, avgG, avgB))
         );
-        const isUniformBg = maxCornerSpread <= 44;
+
+        // Require BOTH tight corner uniformity AND genuinely flat 4-sided solid perimeter
+        // so full-bleed photos/illustrations ALWAYS cover-crop seamlessly into the circle instead of shrinking into a box.
+        const isTrulyFlatSolidBg =
+            opaqueDiags.length === 4 &&
+            maxCornerSpread <= 28 &&
+            hasFlatSolidPerimeter(data, minX, maxX, minY, maxY, avgR, avgG, avgB);
 
         const extremeCornerAlpha = Math.min(
             data[3],
@@ -263,13 +331,13 @@ export function analyzeAvatarShape(img, domain) {
             extremeCornerAlpha < 230 || minX > 0 || minY > 0 || maxX < SAMPLE_SIZE - 1 || maxY < SAMPLE_SIZE - 1;
 
         let frame;
-        if (isUniformBg) {
+        if (isTrulyFlatSolidBg) {
             const isNearWhite = avgR > 236 && avgG > 236 && avgB > 236;
             const bgCss = isNearWhite
                 ? '#ffffff'
                 : `rgb(${Math.round(avgR)}, ${Math.round(avgG)}, ${Math.round(avgB)})`;
 
-            // Measure foreground logo's maximum radial extent from center (ignoring 2px outer anti-aliasing/frame rim)
+            // Measure foreground logo's maximum radial extent from center (ignoring 2px outer anti-aliasing rim)
             let maxFgR = 0;
             let fgPixels = 0;
             const scanMinX = Math.min(maxX, minX + 2);
@@ -293,16 +361,12 @@ export function analyzeAvatarShape(img, domain) {
 
             let scale = 1.02;
             if (isNearWhite) {
-                // White square blends seamlessly into white circle; scale down proportionally if logo hugs corners
                 scale = fgRatio > 0.78 ? clamp(0.76 / fgRatio, 0.72, 0.96) : 0.94;
             } else if (fgRatio > 0.82) {
-                // Foreground reaches near square corners -> proportionally scale down inside matching colored circle
-                scale = clamp(0.78 / fgRatio, 0.70, 0.96);
+                scale = clamp(0.78 / fgRatio, 0.72, 0.96);
             } else if (hasOuterTransparency && fgRatio <= 0.74) {
-                // Rounded-square / padded colored icon with compact center mark -> zoom gently to eliminate any outer fringe
                 scale = clamp(0.78 / Math.max(fgRatio, 0.56), 1.05, 1.18);
             } else {
-                // Colored square with naturally centered mark -> subtle bleed to avoid subpixel edge seams
                 scale = hasOuterTransparency ? 1.06 : 1.02;
             }
 
@@ -314,7 +378,7 @@ export function analyzeAvatarShape(img, domain) {
                 fit: 'contain'
             };
         } else {
-            // Full-bleed gradient / photo / multi-color square -> fill circle seamlessly via cover
+            // Full-bleed photo, illustration, gradient, or complex square -> always fill circle edge-to-edge
             const coverScale = clamp(SAMPLE_SIZE / Math.max(1, Math.min(bw, bh)), 1.03, 1.24);
             frame = {
                 kind: 'square-cover',

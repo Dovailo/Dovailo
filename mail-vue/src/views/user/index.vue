@@ -95,7 +95,7 @@
           <el-table-column :label="$t('tabSetting')" :width="settingWidth">
             <template #default="props">
               <el-button size="small" type="primary" v-if="(props.row.type === 0 && userStore.user.type !== 0)" >{{ $t('action') }}</el-button>
-              <el-dropdown v-else >
+              <el-dropdown v-else trigger="click" placement="bottom-end">
                 <el-button size="small" type="primary">{{ $t('action') }}</el-button>
                 <template #dropdown>
                   <el-dropdown-menu>
@@ -1184,6 +1184,12 @@ function adjustWidth() {
   width: 100%;
   overflow: auto;
   height: 100%;
+
+  @media (max-width: 767px) {
+    :deep(.el-scrollbar__view) {
+      padding-bottom: calc(88px + var(--safe-bottom));
+    }
+  }
 }
 
 .details {

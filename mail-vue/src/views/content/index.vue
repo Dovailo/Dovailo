@@ -73,7 +73,7 @@
                 <Icon v-if="!aiSummaryLoading" icon="fluent:sparkle-20-regular" width="16" height="16" style="margin-right: 4px" />
                 {{ $t('aiSummarize') }}
               </el-button>
-              <el-dropdown split-button size="small" :disabled="aiTranslateLoading" @click="handleAiTranslate(aiTargetLang)" @command="handleAiTranslate">
+              <el-dropdown split-button trigger="click" size="small" :disabled="aiTranslateLoading" @click="handleAiTranslate(aiTargetLang)" @command="handleAiTranslate">
                 <span class="ai-btn-inner">
                   <Icon v-if="!aiTranslateLoading" icon="fluent:translate-20-regular" width="16" height="16" style="margin-right: 4px" />
                   {{ aiTranslateLoading ? $t('aiTranslating') : $t('aiTranslate') }}

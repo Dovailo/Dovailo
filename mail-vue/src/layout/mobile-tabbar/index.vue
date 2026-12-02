@@ -4,7 +4,7 @@
     <nav
       ref="dockRef"
       class="mobile-tabbar"
-      :class="{ 'is-pressing': isPressing }"
+      :class="{ 'is-pressing': isPressing, 'is-compact': visibleTabs.length >= 6 }"
       aria-label="Primary navigation"
       @pointerdown="isPressing = true"
       @pointerup="isPressing = false"
@@ -27,7 +27,7 @@
         :ref="el => setTabRef(tab.name, el)"
         type="button"
         class="tab-item"
-        :class="{ active: activeName === tab.name }"
+        :class="{ active: activeTabName === tab.name }"
         @click="go(tab.name)"
       >
         <span class="tab-icon-wrap">
@@ -48,16 +48,20 @@ import { useRoute, useRouter } from 'vue-router';
 import { Icon } from '@iconify/vue';
 import { useUnreadStore } from '@/store/unread.js';
 import { useUiStore } from '@/store/ui.js';
+import { useUserStore } from '@/store/user.js';
 import { hasPerm } from '@/perm/perm.js';
+import { getPermittedManageItems, MANAGE_ROUTE_NAMES } from '@/utils/mobile-nav.js';
 
 const route = useRoute();
 const router = useRouter();
 const unreadStore = useUnreadStore();
 const uiStore = useUiStore();
+const userStore = useUserStore();
 
 const dockRef = ref(null);
 const isPressing = ref(false);
 const tabRefs = new Map();
+const lastManageRoute = ref('');
 
 const pillStyle = reactive({
   left: 0,
@@ -65,20 +69,48 @@ const pillStyle = reactive({
   visible: false
 });
 
-const allTabs = [
-  { name: 'email', labelKey: 'inbox', icon: 'hugeicons:mailbox-01', size: 20 },
-  { name: 'send', labelKey: 'sent', icon: 'cil:send', size: 19, perm: 'email:send' },
-  { name: 'star', labelKey: 'starred', icon: 'solar:star-line-duotone', size: 20 },
-  { name: 'trash', labelKey: 'trash', icon: 'hugeicons:delete-02', size: 19 },
-  { name: 'setting', labelKey: 'settings', icon: 'fluent:settings-48-regular', size: 20 }
-];
+const permittedManageItems = computed(() => {
+  void userStore.user?.permKeys?.length;
+  return getPermittedManageItems();
+});
 
-const visibleTabs = computed(() =>
-  allTabs.filter(tab => !tab.perm || hasPerm(tab.perm))
-);
+const canManage = computed(() => permittedManageItems.value.length > 0);
 
-const activeName = computed(() => route.meta?.name || '');
-const showTabbar = computed(() => activeName.value !== 'content');
+const visibleTabs = computed(() => {
+  void userStore.user?.permKeys?.length;
+  const tabs = [
+    { name: 'email', labelKey: 'inbox', icon: 'hugeicons:mailbox-01', size: 20 }
+  ];
+  if (hasPerm('email:send')) {
+    tabs.push({ name: 'send', labelKey: 'sent', icon: 'cil:send', size: 19 });
+  }
+  tabs.push(
+    { name: 'star', labelKey: 'tabStarred', icon: 'solar:star-line-duotone', size: 20 },
+    { name: 'trash', labelKey: 'trash', icon: 'hugeicons:delete-02', size: 19 }
+  );
+  if (canManage.value) {
+    tabs.push({ name: 'manage', labelKey: 'manage', icon: 'fluent:shield-task-20-regular', size: 20 });
+  }
+  tabs.push({ name: 'setting', labelKey: 'tabSettings', icon: 'fluent:settings-48-regular', size: 20 });
+  return tabs;
+});
+
+const routeMetaName = computed(() => route.meta?.name || '');
+
+const activeTabName = computed(() => {
+  const current = routeMetaName.value;
+  if (MANAGE_ROUTE_NAMES.has(current)) return 'manage';
+  if (current === 'draft') return 'send';
+  return current;
+});
+
+const showTabbar = computed(() => routeMetaName.value !== 'content');
+
+watch(routeMetaName, (name) => {
+  if (MANAGE_ROUTE_NAMES.has(name)) {
+    lastManageRoute.value = name;
+  }
+}, { immediate: true });
 
 function setTabRef(name, el) {
   if (el) {
@@ -90,7 +122,7 @@ function setTabRef(name, el) {
 
 function updatePill() {
   const dockEl = dockRef.value;
-  const activeEl = tabRefs.get(activeName.value);
+  const activeEl = tabRefs.get(activeTabName.value);
   if (!dockEl || !activeEl) {
     pillStyle.visible = false;
     return;
@@ -116,7 +148,7 @@ onBeforeUnmount(() => {
   window.removeEventListener('resize', updatePill);
 });
 
-watch([activeName, () => visibleTabs.value.length, showTabbar], () => {
+watch([activeTabName, () => visibleTabs.value.length, showTabbar], () => {
   nextTick(() => {
     if (resizeObserver && dockRef.value) {
       resizeObserver.disconnect();
@@ -129,8 +161,21 @@ watch([activeName, () => visibleTabs.value.length, showTabbar], () => {
 function go(name) {
   uiStore.accountShow = false;
   uiStore.asideShow = false;
+
+  if (name === 'manage') {
+    const allowed = permittedManageItems.value;
+    if (!allowed.length) return;
+    const target = allowed.some(item => item.name === lastManageRoute.value)
+      ? lastManageRoute.value
+      : allowed[0].name;
+    if (route.name !== target) {
+      router.push({ name: target }).catch(() => {});
+    }
+    return;
+  }
+
   if (route.name !== name) {
-    router.push({ name });
+    router.push({ name }).catch(() => {});
   }
 }
 </script>
@@ -197,6 +242,12 @@ function go(name) {
       inset 0 -1px 0 rgba(15, 23, 42, 0.06);
     transition: transform 220ms cubic-bezier(0.32, 1.26, 0.48, 1);
 
+    &.is-compact {
+      width: min(440px, calc(100vw - 18px - var(--safe-left) - var(--safe-right)));
+      height: 58px;
+      padding: 4px;
+    }
+
     /* Curved specular lens reflection along the upper rim */
     &::before {
       content: '';
@@ -241,6 +292,11 @@ function go(name) {
       transform 380ms cubic-bezier(0.32, 1.28, 0.48, 1),
       width 320ms cubic-bezier(0.32, 1.28, 0.48, 1),
       opacity 180ms ease;
+  }
+
+  .mobile-tabbar.is-compact .liquid-active-pill {
+    top: 4px;
+    bottom: 4px;
   }
 
   .tab-item {
@@ -301,11 +357,15 @@ function go(name) {
   .tab-label {
     font-size: 10.5px;
     line-height: 1.15;
-    max-width: 92%;
+    max-width: 94%;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
     letter-spacing: -0.01em;
+  }
+
+  .mobile-tabbar.is-compact .tab-label {
+    font-size: 10px;
   }
 
   /* Dark-mode Liquid Glass optics */

@@ -1,7 +1,7 @@
 <template>
   <div class="header">
     <div class="header-btn">
-      <hanburger @click="changeAside"></hanburger>
+      <hanburger class="mobile-hide-hamburger" @click="changeAside"></hanburger>
       <span class="breadcrumb-item">{{ $t(route.meta.title) }}</span>
     </div>
     <div v-perm="'email:send'" class="writer-box">
@@ -42,7 +42,7 @@
       <el-dropdown
         ref="userDropdownRef"
         trigger="click"
-        :teleported="false"
+        placement="bottom-end"
         popper-class="detail-dropdown"
         @visible-change="userCardVisible = $event"
       >
@@ -131,6 +131,7 @@ const userDropdownRef = ref(null)
 const userCardVisible = ref(false)
 const outsidePointerEvents = ['mousedown', 'pointerup', 'mouseup', 'click', 'pointercancel']
 let blockOutsideClick = false
+let blockOutsideTimer = null
 const inboxSearchOptions = computed(() => [
   {label: t('subject'), type: 'subject'},
   {label: t('searchSummaryContent'), type: 'content'},
@@ -288,6 +289,14 @@ function handleUserCardPointerDown(event) {
   blockOutsideClick = userCardVisible.value && !isInsideUserCard(event.target)
   if (!blockOutsideClick) return
 
+  if (blockOutsideTimer) {
+    window.clearTimeout(blockOutsideTimer)
+  }
+  blockOutsideTimer = window.setTimeout(() => {
+    blockOutsideClick = false
+    blockOutsideTimer = null
+  }, 400)
+
   event.preventDefault()
   event.stopPropagation()
   userDropdownRef.value?.handleClose()
@@ -297,9 +306,13 @@ function handleUserCardPointerEvent(event) {
   if (!blockOutsideClick) return
   event.preventDefault()
   event.stopPropagation()
-  if (event.type === 'pointerup' || event.type === 'pointercancel') {
+  if (event.type === 'click' || event.type === 'pointerup' || event.type === 'pointercancel') {
     setTimeout(() => {
       blockOutsideClick = false
+      if (blockOutsideTimer) {
+        window.clearTimeout(blockOutsideTimer)
+        blockOutsideTimer = null
+      }
     })
   }
 }
@@ -323,14 +336,14 @@ onBeforeUnmount(() => {
 .detail-dropdown {
   color: var(--el-text-color-primary) !important;
 }
-</style>
-<style lang="scss" scoped>
 
-:deep(.el-popper.is-pure) {
+.detail-dropdown.el-popper.is-pure {
   border-radius: 16px;
   border: 1px solid var(--light-border-color);
   box-shadow: 0 18px 40px -12px rgba(15, 23, 42, 0.16);
 }
+</style>
+<style lang="scss" scoped>
 
 .user-details {
   width: 264px;
@@ -471,8 +484,18 @@ onBeforeUnmount(() => {
     align-items: center;
   }
 
+  .mobile-hide-hamburger {
+    display: none !important;
+  }
+
   .header-btn {
     flex: 1;
+    padding-left: 14px;
+  }
+
+  .breadcrumb-item {
+    font-size: 17px;
+    font-weight: 700;
   }
 
   .toolbar {
